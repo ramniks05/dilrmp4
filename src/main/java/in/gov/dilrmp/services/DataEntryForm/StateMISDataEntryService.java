@@ -2,6 +2,7 @@ package in.gov.dilrmp.services.DataEntryForm;
 import in.gov.dilrmp.repositories.DistrictMISDataEntryForm.DistrictMISDataEntryRepository;
 import in.gov.dilrmp.repositories.DistrictMISDataEntryForm.StateMISDataEntryRepository;
 import in.gov.dilrmp.utils.DateUtils;
+import in.gov.dilrmp.utils.StateMISIncreaseOnlyEnforcer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,6 +31,8 @@ public class StateMISDataEntryService {
     LoogedInUserUtility loogedInUserUtility;
     @Autowired
     StateRepositry stateRepositry;
+    @Autowired
+    StateIgrMisDataEntryPermissionService permissionService;
 
 
     @Transactional
@@ -48,13 +51,15 @@ public class StateMISDataEntryService {
             stateMISDataEntry.setState(state);
             stateMISDataEntry.setUser(loogedInUserUtility.getLoggedinUser().getUser());
 
-            // Check if a record already exists for the same state and user
-            Optional<StateMISDataEntry> existingEntry = stateMISDataEntryRepository
-                    .findByStateIdAndUserId(state.getId(), loogedInUserUtility.getLoggedinUser().getUser().getId());
+            // The logged-in state user's own state is the only record that may be updated.
+            StateMISDataEntry existingRecord = stateMISDataEntryRepository.findByState_Id(state.getId());
 
-            if (existingEntry.isPresent() && stateMISDataEntry.getId() == null) {
-                // Duplicate found, throw an exception or handle the update logic
+            if (existingRecord != null && stateMISDataEntry.getId() == null) {
                 throw new IllegalStateException("An entry already exists for this state and user.");
+            }
+            if (existingRecord != null && stateMISDataEntry.getId() != null
+                    && !existingRecord.getId().equals(stateMISDataEntry.getId())) {
+                throw new IllegalStateException("State MIS entry does not belong to the logged-in user's state.");
             }
 
             // Handle new or existing records
@@ -74,9 +79,19 @@ public class StateMISDataEntryService {
                 stateMISDataEntry.setUpdateOnDate(LocalDate.now());
             }
 
+            boolean allowDecrease = permissionService.isStateMisDecreaseAllowed(state.getId());
+            int revertedFields = StateMISIncreaseOnlyEnforcer.enforce(stateMISDataEntry, existingRecord, allowDecrease);
+            if (revertedFields > 0) {
+                logger.info("Increase-only policy kept {} State MIS field(s) unchanged for state ID: {}",
+                        revertedFields, state.getId());
+            }
+
             // Save the entity
             stateMISDataEntryRepository.save(stateMISDataEntry);
             logger.info("StateMISDataEntry with ID {} saved successfully.", stateMISDataEntry.getId());
+            if (revertedFields > 0) {
+                return "success-increase-only";
+            }
 
         } catch (DataAccessException e) {
             logger.error("Data access error while saving StateMISDataEntry.", e);

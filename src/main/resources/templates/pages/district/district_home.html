@@ -5,6 +5,8 @@
 <head>
   <meta charset="UTF-8">
   <title>DILRMP-MIS-4.0</title>
+  <script defer th:src="@{/static/nlrmpmap/highcharts.js}"></script>
+  <script defer th:src="@{/static/nlrmpmap/monthlyProgress.js}"></script>
   <style>
     body{background-color:var(--ux4g-bg-neutral);font-size:14px;}
         .table-bordered th, .table-bordered td {
@@ -157,187 +159,149 @@
   <!-- Content Header (Page header) -->
   <section class="content">
     <div class="container-fluid">
-      <div class="row">
+      <div class="row" th:with="d=${districtdashBoardList[0]}">
         <div class="col-md-12">
           <div class="card card-info">
-              <div class="card-header">
-              <div >
+            <div class="card-header">
+              <div class="row">
                 <div class="col-sm-10">
-                  <h3 class="card-title" style="font-size: 1.125rem">District Master Summary</h3>
+                  <h3 class="card-title" style="font-size: 1.125rem">
+                    <span th:text="${d.district_name != null ? #strings.toUpperCase(d.district_name) : ''}">ARWAL</span>
+                    District Master Summary
+                    <span th:if="${d.name != null}" th:text="'(' + #strings.toUpperCase(d.name) + ')'">(BIHAR)</span>
+                  </h3>
                 </div>
               </div>
             </div>
             <div class="card-body">
-              <div>
-                <form>
+              <script th:inline="javascript">
+                (function () {
+                  var place = document.getElementById('misPagePlace');
+                  if (!place) { return; }
+                  var district = /*[[${d.district_name != null ? d.district_name : ''}]]*/ '';
+                  var state = /*[[${d.name != null ? d.name : ''}]]*/ '';
+                  var parts = [];
+                  if (district) { parts.push(district); }
+                  if (state) { parts.push(state); }
+                  place.textContent = parts.join(', ');
+                })();
+              </script>
+              <section class="mis-stats" aria-labelledby="districtStatsCoverage">
+                <h3 class="mis-stats__title" id="districtStatsCoverage">Coverage</h3>
+                <div class="mis-stats__grid">
+                  <article class="mis-stat" data-tone="navy">
+                    <span class="mis-stat__icon"><i class="fas fa-landmark" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Tehsils</span>
+                      <b class="mis-stat__value" th:text="${d.totalTehsil != null ? #numbers.formatInteger(d.totalTehsil, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="navy">
+                    <span class="mis-stat__icon"><i class="fas fa-home" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Villages</span>
+                      <b class="mis-stat__value" th:text="${d.totalVillage != null ? #numbers.formatInteger(d.totalVillage, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                </div>
 
-                  <!-- Main content -->
-                  <div class="content" >
-                    <div class="row">
+                <h3 class="mis-stats__title" id="districtStatsProgress">Physical progress</h3>
+                <div class="mis-stats__grid" aria-labelledby="districtStatsProgress">
+                  <article class="mis-stat" data-tone="green">
+                    <span class="mis-stat__icon"><i class="fas fa-sitemap" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">CLR completed (villages)</span>
+                      <b class="mis-stat__value" th:text="${d.villagesComputerizationCompleted != null ? #numbers.formatInteger(d.villagesComputerizationCompleted, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="saffron">
+                    <span class="mis-stat__icon"><i class="fas fa-map" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Digitized mapsheets / FMBs / tippans</span>
+                      <b class="mis-stat__value" th:text="${d.totalDigitizedMapsFmbTippans != null ? #numbers.formatInteger(d.totalDigitizedMapsFmbTippans, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="teal">
+                    <span class="mis-stat__icon"><i class="fas fa-archive" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Modern Record Rooms completed</span>
+                      <b class="mis-stat__value" th:text="${d.mrrCompleted != null ? #numbers.formatInteger(d.mrrCompleted, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="navy">
+                    <span class="mis-stat__icon"><i class="fas fa-satellite" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Surveyed villages</span>
+                      <b class="mis-stat__value" th:text="${d.villagesMap1Generated != null ? #numbers.formatInteger(d.villagesMap1Generated, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="saffron">
+                    <span class="mis-stat__icon"><i class="fas fa-balance-scale" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">e-RCMS computerized courts</span>
+                      <b class="mis-stat__value" th:text="${d.revenueCourtsComputerized != null ? #numbers.formatInteger(d.revenueCourtsComputerized, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="teal">
+                    <span class="mis-stat__icon"><i class="fas fa-link" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Villages with Aadhaar linked to RoR</span>
+                      <b class="mis-stat__value" th:text="${d.villagesWith100PercentRorLinkedAadhaar != null ? #numbers.formatInteger(d.villagesWith100PercentRorLinkedAadhaar, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="navy">
+                    <span class="mis-stat__icon"><i class="fas fa-fingerprint" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Villages with ULPIN</span>
+                      <b class="mis-stat__value" th:text="${d.villagesWithUlipn != null ? #numbers.formatInteger(d.villagesWithUlipn, 1, 'COMMA') : 'N/A'}">0</b>
+                    </span>
+                  </article>
+                </div>
 
-
-                      <!-- ./col -->
-                      <div class="col-lg-3 col-6" >
-                        <!-- small box -->
-                        <div class="small-box bg-success" style="background-color: var(--dilrmp-tile-2) !important;" >
-                          <div class="inner">
-                            <h3 style="font-weight: bold; margin-right: 5px;"
-                                th:text="${districtdashBoardList[0].totalTehsil != null ? districtdashBoardList[0].totalTehsil : 'N/A'}"></h3>
-                            <p>Total <br>Tehsils</p>
-                          </div>
-                          <div class="icon">
-                            <i class="ion ion-stats-bars"></i>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-lg-1 col-6">
-                      </div>
-                      <div class="col-lg-3 col-6">
-                        <!-- small box -->
-                        <div class="small-box bg-info" style="background-color: var(--dilrmp-tile-4) !important;">
-
-                          <div class="inner">
-                            <h3 style="font-weight: bold; margin-right: 5px;"
-                                th:text="${districtdashBoardList[0].totalVillage != null ? districtdashBoardList[0].totalVillage : 'N/A'}"></h3>
-                            <p>Total<br> Villages</p>
-                          </div>
-                          <div class="icon">
-                            <i class="ion ion-person-add"></i>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-lg-1.5 col-6">
-                      </div>
-                      <hr>
-                    </div>
-
-
-
-                    <div class="row">
-                      <div class="container-fluid">
-                        <div>
-                          <div class="section-title aos-init aos-animate" data-aos="fade-up">
-
-                          </div><!-- /.col -->
-                        </div><!-- /.row -->
-                        <hr>
-                      </div>
-
-
-                      <div class="col-lg-3 col-6">
-
-                        <!-- small box -->
-                        <div class="small-box bg-info" style="background-color: var(--ux4g-color-green-700) !important;">
-                          <div class="inner">
-                            <h3 style="font-weight: bold; margin-right: 5px;"
-                                th:text="${districtdashBoardList[0].villagesComputerizationCompleted != null ? districtdashBoardList[0].villagesComputerizationCompleted : 'N/A'}"></h3>
-                            <p>Total <br>CLR Completed(Villages)</p>
-                          </div>
-                          <div class="icon">
-                            <i class="fa-solid fa-file-import iconContent"></i>
-                          </div>
-
-                        </div>
-                      </div>
-                      <div class="col-lg-1 col-6">
-                      </div>
-                      <div class="col-lg-3 col-6">
-                        <!-- small box -->
-                        <div class="small-box bg-info" style="background-color: var(--dilrmp-tile-3) !important;">
-
-                          <div class="inner">
-                            <h3 style="font-weight: bold; margin-right: 5px;"
-                                th:text="${districtdashBoardList[0].totalDigitizedMapsFmbTippans != null ? districtdashBoardList[0].totalDigitizedMapsFmbTippans : 'N/A'}"></h3>
-                            <p>Total<br> Digitized Mapsheets</p>
-                          </div>
-                          <div class="icon">
-                            <i class="fa-solid fa-map-location-dot iconContent"></i>
-                          </div>
-
-                        </div>
-                      </div>
-                      <div class="col-lg-1 col-6">
-                      </div>
-                      <div class="col-lg-3 col-6">
-                        <!-- small box -->
-                        <div class="small-box bg-info" style="background-color: var(--ux4g-bg-primary-strong) !important">
-
-                          <div class="inner">
-                            <h3 style="font-weight: bold; margin-right: 5px;"
-                                th:text="${districtdashBoardList[0].villagesMap1Generated != null ? districtdashBoardList[0].villagesMap1Generated : 'N/A'}"></h3>
-                            <p>Total <br>Surveyed Villages</p>
-                          </div>
-                          <div class="icon">
-                            <i class="fa fa-camera-retro iconContent"></i>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-lg-1 col-6">
-                      </div>
-                    </div>
-
-                    <!-- 3rd Row Started -->
-                    <div class="content" >
-
-                      <div class="row">
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-lg-3 col-6">
-                        <!-- small box -->
-                        <div class="small-box bg-info" style="background-color:var(--ux4g-color-skyblue-700) !important;">
-                          <div class="inner">
-                            <h3 style="font-weight: bold; margin-right: 5px;"
-                                th:text="${districtdashBoardList[0].sroComputerized != null ? districtdashBoardList[0].sroComputerized : 'N/A'}"></h3>
-                            <p>Total<br> SRO's Computerized</p>
-                          </div>
-                          <div class="icon">
-                            <i class="fa-solid fa-laptop iconContent"></i>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-lg-1 col-6">
-                      </div>
-                      <div class="col-lg-3 col-6">
-                        <!-- small box -->
-                        <div class="small-box bg-info" style="background-color: var(--ux4g-color-neutral-600) !important;">
-                          <div class="inner">
-                            <h3 style="font-weight: bold; margin-right: 5px;"
-                                th:text="${districtdashBoardList[0].mrrCompleted != null ? districtdashBoardList[0].mrrCompleted : 'N/A'}"></h3>
-                            <p>Total<br> MRR Completed</p>
-                          </div>
-                          <div class="icon">
-                            <i class="fa-solid fa-location-pin iconContent"></i>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="col-lg-1 col-6">
-                      </div>
-
-                      <div class="col-lg-3 col-6">
-                        <!-- small box -->
-                        <div class="small-box bg-info" style="background-color: var(--dilrmp-tile-5) !important;">
-
-                          <div class="inner">
-                            <h3 style="font-weight: bold; margin-right: 5px;"
-                                th:text="${districtdashBoardList[0].villagesWithUlipn != null ? districtdashBoardList[0].villagesWithUlipn : 'N/A'}"></h3>
-                            <p>Total<br> ULPIN Generated</p>
-                          </div>
-                          <div class="icon">
-                            <i class="fa-solid fa-location-pin iconContent"></i>
-                          </div>
-                        </div>
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                </form>
-
-
-              </div>
+                <h3 class="mis-stats__title" id="districtStatsNew">New components</h3>
+                <div class="mis-stats__grid mis-stats__grid--3" aria-labelledby="districtStatsNew">
+                  <article class="mis-stat" data-tone="green">
+                    <span class="mis-stat__icon"><i class="fas fa-file-alt" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Legacy registered documents: pages digitised<em class="mis-stat__new">New</em></span>
+                      <b class="mis-stat__value" th:text="${legacyReport != null and legacyReport.legacyTotalDigitisedPages != null ? #numbers.formatInteger(legacyReport.legacyTotalDigitisedPages, 1, 'COMMA') : 'N/A'}">0</b>
+                      <small class="mis-stat__sub">
+                        <span th:text="${legacyReport != null and legacyReport.legacyTotalDigitisedPercent != null ? #numbers.formatDecimal(legacyReport.legacyTotalDigitisedPercent, 1, 1) + '%' : 'N/A'}">0%</span>
+                        of
+                        <span th:text="${legacyReport != null and legacyReport.legacyTotalPages != null ? #numbers.formatInteger(legacyReport.legacyTotalPages, 1, 'COMMA') : 'N/A'}">0</span>
+                        pages
+                      </small>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="navy">
+                    <span class="mis-stat__icon"><i class="fas fa-scroll" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">Legacy revenue records: pages digitised<em class="mis-stat__new">New</em></span>
+                      <b class="mis-stat__value" th:text="${revenueReport != null and revenueReport.totalDigitisedPages != null ? #numbers.formatInteger(revenueReport.totalDigitisedPages, 1, 'COMMA') : 'N/A'}">0</b>
+                      <small class="mis-stat__sub">
+                        <span th:text="${revenueReport != null and revenueReport.totalDigitisedPercent != null ? #numbers.formatDecimal(revenueReport.totalDigitisedPercent, 1, 1) + '%' : 'N/A'}">0%</span>
+                        of
+                        <span th:text="${revenueReport != null and revenueReport.totalPages != null ? #numbers.formatInteger(revenueReport.totalPages, 1, 'COMMA') : 'N/A'}">0</span>
+                        pages
+                      </small>
+                    </span>
+                  </article>
+                  <article class="mis-stat" data-tone="saffron">
+                    <span class="mis-stat__icon"><i class="fas fa-building" aria-hidden="true"></i></span>
+                    <span class="mis-stat__body">
+                      <span class="mis-stat__label">SROs modernised<em class="mis-stat__new">New</em></span>
+                      <b class="mis-stat__value" th:text="${sroModernReport != null and sroModernReport.srosModernisedTotal != null ? #numbers.formatInteger(sroModernReport.srosModernisedTotal, 1, 'COMMA') : 'N/A'}">0</b>
+                      <small class="mis-stat__sub">
+                        <span th:text="${sroModernReport != null and sroModernReport.srosModernisedTotalPercent != null ? #numbers.formatDecimal(sroModernReport.srosModernisedTotalPercent, 1, 1) + '%' : 'N/A'}">0%</span>
+                        of
+                        <span th:text="${sroModernReport != null and sroModernReport.srosUsingOnlineRegistration != null ? #numbers.formatInteger(sroModernReport.srosUsingOnlineRegistration, 1, 'COMMA') : 'N/A'}">0</span>
+                        SROs using online registration
+                      </small>
+                    </span>
+                  </article>
+                </div>
+              </section>
+              <div th:replace="~{fragments/monthly-progress :: panel('district', ${monthlyStateName}, ${monthlyDistrictName}, null)}"></div>
             </div>
           </div>
         </div>

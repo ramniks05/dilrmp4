@@ -28,6 +28,8 @@
         var title = document.getElementById('misPageTitle');
         var label = linkLabel(link);
         if (title && label) { title.textContent = label; }
+        var place = document.getElementById('misPagePlace');
+        if (place && link.hasAttribute('hx-get')) { place.textContent = ''; }
     }
 
     function initMenu() {

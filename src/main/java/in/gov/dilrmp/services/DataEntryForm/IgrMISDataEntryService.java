@@ -5,6 +5,7 @@ import in.gov.dilrmp.models.dataEntryModel.StateRegistrationSystem;
 import in.gov.dilrmp.repositories.DistrictMISDataEntryForm.IgrMISDataEntryRepository;
 import in.gov.dilrmp.repositories.administrativeBoundry.StateRepositry;
 import in.gov.dilrmp.utils.DateUtils;
+import in.gov.dilrmp.utils.IgrMISIncreaseOnlyEnforcer;
 import in.gov.dilrmp.utils.LoogedInUserUtility;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
@@ -27,22 +28,39 @@ public class IgrMISDataEntryService {
     LoogedInUserUtility loogedInUserUtility;
     @Autowired
     StateRepositry stateRepositry;
+    @Autowired
+    StateIgrMisDataEntryPermissionService permissionService;
 
+
+    /**
+     * State login uses the user's state. IGR login uses the IGR user's state.
+     * The form value is never trusted for this id.
+     */
+    public Long resolveLoggedInStateId() {
+        if (loogedInUserUtility.getLoggedinUser() == null) {
+            return null;
+        }
+        if (loogedInUserUtility.hasRole("ROLE_IGR")
+                && loogedInUserUtility.getLoggedinUser().getIgr() != null
+                && loogedInUserUtility.getLoggedinUser().getIgr().getState() != null) {
+            return loogedInUserUtility.getLoggedinUser().getIgr().getState().getId();
+        }
+        if (loogedInUserUtility.getLoggedinUser().getBoundry() != null) {
+            return loogedInUserUtility.getLoggedinUser().getBoundry().getId();
+        }
+        if (loogedInUserUtility.getLoggedinUser().getIgr() != null
+                && loogedInUserUtility.getLoggedinUser().getIgr().getState() != null) {
+            return loogedInUserUtility.getLoggedinUser().getIgr().getState().getId();
+        }
+        return null;
+    }
 
     @Transactional
     public String save(StateRegistrationSystem stateRegistrationSystem) {
         Logger logger = LoggerFactory.getLogger(StateMISDataEntryService.class);
 
         try {
-            Long stateId = null;
-            // Check if the user is an IGR user or a State user
-            if (loogedInUserUtility.getLoggedinUser().getBoundry() != null) {
-                // State login
-                stateId = loogedInUserUtility.getLoggedinUser().getBoundry().getId();
-            } else if (loogedInUserUtility.getLoggedinUser().getIgr() != null) {
-                // IGR login
-                stateId = loogedInUserUtility.getLoggedinUser().getIgr().getState().getId();
-            }
+            Long stateId = resolveLoggedInStateId();
 
             // If no stateId is found, throw an exception
             if (stateId == null) {
@@ -53,10 +71,14 @@ public class IgrMISDataEntryService {
             State state = stateRepositry.findById(stateId)
                     .orElseThrow(() -> new IllegalStateException("State not found for ID: " + finalStateId));
 
-            // Check if a record already exists for this state
+            // Check if a record already exists for this state. The state id comes from the login, not the form.
             Optional<StateRegistrationSystem> existingRecord = igrMISDataEntryRepository.findByStateId(stateId);
             if (existingRecord.isPresent() && stateRegistrationSystem.getId() == null) {
                 throw new IllegalStateException("Duplicate entry: StateRegistrationSystem already exists for state ID: " + stateId);
+            }
+            if (existingRecord.isPresent() && stateRegistrationSystem.getId() != null
+                    && !existingRecord.get().getId().equals(stateRegistrationSystem.getId())) {
+                throw new IllegalStateException("IGR MIS entry does not belong to the logged-in user's state.");
             }
 
             stateRegistrationSystem.setState(state);
@@ -94,9 +116,20 @@ public class IgrMISDataEntryService {
                 stateRegistrationSystem.setNumberOfSROsIntegratedWithLandRecords(0);
             }
 
+            boolean allowDecrease = permissionService.isIgrMisDecreaseAllowed(stateId);
+            int revertedFields = IgrMISIncreaseOnlyEnforcer.enforce(
+                    stateRegistrationSystem, existingRecord.orElse(null), allowDecrease);
+            if (revertedFields > 0) {
+                logger.info("Increase-only policy kept {} IGR MIS field(s) unchanged for state ID: {}",
+                        revertedFields, stateId);
+            }
+
             // Save the entity
             igrMISDataEntryRepository.save(stateRegistrationSystem);
             logger.info("StateRegistrationSystem with ID {} saved successfully.", stateRegistrationSystem.getId());
+            if (revertedFields > 0) {
+                return "success-increase-only";
+            }
 
         } catch (DataAccessException e) {
             logger.error("Data access error while saving StateRegistrationSystem.", e);

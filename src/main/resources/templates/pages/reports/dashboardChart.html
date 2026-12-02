@@ -9,6 +9,7 @@
   <script type="text/javascript" th:src="@{/static/js/jquery.min.js}"></script>
   <script type="text/javascript" th:src="@{/static/nlrmpmap/dashboardChart.js}"></script>
   <script type="text/javascript" th:src="@{/static/nlrmpmap/highcharts.js}"></script>
+  <script type="text/javascript" th:src="@{/static/nlrmpmap/componentProgressChart.js}"></script>
 
 
 
@@ -510,18 +511,17 @@ table, th, td {
                     <label  class="col-sm-2 col-form-label">Select State/UT:</label>
                     <div class="col-sm-6">
                       <select class="form-control" id="stateId" name="stateId" onchange="fetchStateData();" required style="max-height: 120px; overflow-y: auto;">
-
+                        <option value="all" selected>All</option>
                         <option th:each="state : ${stateList}"
                                 th:value="${state.id}"
-                                th:text="${state.name}"
-                                th:selected="${state.id == 24}">
+                                th:text="${state.name}">
                         </option>
 
                       </select>
                     </div>
                   </div>
                 </form>
-                <div id="stateColumnChart" style="height: 500px; width: 100%;"></div>
+                <div id="stateColumnChart" style="height: 560px; width: 100%;"></div>
                </div>
 
             </div>

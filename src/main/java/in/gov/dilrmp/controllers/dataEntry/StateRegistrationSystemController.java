@@ -2,9 +2,10 @@ package in.gov.dilrmp.controllers.dataEntry;
 
 
 
+import in.gov.dilrmp.models.dataEntryModel.DistrictMISPermissionStatus;
 import in.gov.dilrmp.models.dataEntryModel.StateRegistrationSystem;
 import in.gov.dilrmp.services.DataEntryForm.IgrMISDataEntryService;
-import in.gov.dilrmp.utils.LoogedInUserUtility;
+import in.gov.dilrmp.services.DataEntryForm.StateIgrMisDataEntryPermissionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,25 +24,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class StateRegistrationSystemController {
 
     @Autowired
-    LoogedInUserUtility loogedInUserUtility;
-    @Autowired
     IgrMISDataEntryService igrMISDataEntryService;
+    @Autowired
+    private StateIgrMisDataEntryPermissionService permissionService;
 
 
     @GetMapping("/igr-mis-data/form")
     public String showIGRForm(Model model) {
-        Long stateId = null;
-        Long stateID = null;
-
         try {
-            if (loogedInUserUtility.getLoggedinUser().getBoundry() != null) {
-                stateId = loogedInUserUtility.getLoggedinUser().getBoundry().getId();
-            }
-
-            if (loogedInUserUtility.getLoggedinUser().getIgr() != null) {
-                stateID = loogedInUserUtility.getLoggedinUser().getIgr().getState().getId();
-            }
-            Long effectiveStateId = stateID != null ? stateID : stateId;
+            Long effectiveStateId = igrMISDataEntryService.resolveLoggedInStateId();
 
             if (effectiveStateId == null) {
                 throw new IllegalStateException("No state ID found for the logged-in user.");
@@ -51,6 +42,7 @@ public class StateRegistrationSystemController {
                 igrMISDataEntry = new StateRegistrationSystem();
             }
             model.addAttribute("igrMISDataEntry", igrMISDataEntry);
+            addPermissionAttributes(model, effectiveStateId);
 
             return "pages/igr/igr_mis_data_entry_form::igr-mis-data";
 
@@ -72,6 +64,8 @@ public class StateRegistrationSystemController {
 
             if ("success".equals(message)) {
                 return ResponseEntity.ok(" IGR MIS Data Saved successfully!.");
+            } else if ("success-increase-only".equals(message)) {
+                return ResponseEntity.ok("IGR MIS Data Saved successfully. Decrease is not permitted for the number of SROs in the State, SROs using online registration, and SROs integrated with Land Records; those values were left unchanged.");
             } else {
 
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong. Please try again.");
@@ -81,6 +75,19 @@ public class StateRegistrationSystemController {
             // Return an internal server error response
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong. Please try again or contact technical support for MIS.");
         }
+    }
+
+    private void addPermissionAttributes(Model model, Long stateId) {
+        DistrictMISPermissionStatus permissionStatus = permissionService.getIgrMisPermissionStatus(stateId);
+        model.addAttribute("allowDecrease", permissionStatus.isAllowDecrease());
+        model.addAttribute("increaseOnlyPolicyActive", stateId != null && !permissionStatus.isAllowDecrease());
+        model.addAttribute("decreaseAllowedUntilDisplay", permissionStatus.getDecreaseAllowedUntilDisplay());
+        model.addAttribute("decreaseAllowedUntilEpoch", permissionStatus.getDecreaseAllowedUntil() != null
+                ? permissionStatus.getDecreaseAllowedUntil()
+                        .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                : 0);
+        model.addAttribute("showPermissionExpiredAlert", permissionStatus.isPermissionJustExpired());
+        model.addAttribute("showPermissionAllowedAlert", stateId != null && permissionStatus.isAllowDecrease());
     }
 
 }

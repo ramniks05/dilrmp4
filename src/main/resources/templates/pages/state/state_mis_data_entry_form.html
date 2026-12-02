@@ -16,7 +16,23 @@
 <!--                                id="auto-close-message"></div>-->
 <!--                        </div>-->
                         <div class="card-body">
-                            <form th:action="@{/state/state-mis-data/save}"th:object="${stateMISDataEntry}" method="post" onsubmit="return validateForm()" id="stateMisDataForm">
+                            <div id="stateMisPermissionBanner">
+                                <div th:if="${increaseOnlyPolicyActive}" class="alert alert-warning" role="alert">
+                                    <i class="fas fa-lock"></i>
+                                    <strong>Increase Only:</strong> For this state, question numbers
+                                    [14] Total number of Revenue Courts and [15] Revenue Courts computerized
+                                    cannot be decreased. Contact the administrator to enable decrease permission.
+                                </div>
+                                <div th:if="${allowDecrease}" class="alert alert-success" role="alert">
+                                    <i class="fas fa-lock-open"></i>
+                                    <strong>Increase &amp; Decrease (24 hours):</strong> Question numbers [14] and [15]
+                                    may be updated upward or downward until
+                                    <strong th:text="${decreaseAllowedUntilDisplay}"></strong>.
+                                    After 24 hours, permission automatically reverts to Increase Only.
+                                </div>
+                            </div>
+                            <form th:action="@{/state/state-mis-data/save}" th:object="${stateMISDataEntry}" method="post" onsubmit="return validateForm()" id="stateMisDataForm"
+                                  th:attr="data-increase-only=${increaseOnlyPolicyActive} ? 'true' : 'false',data-decrease-until-epoch=${decreaseAllowedUntilEpoch}">
 
                            <!-- <form th:object="${stateMISDataEntry}" hx-post="/state/state-mis-data/save" method="post" hx-target="#content" onsubmit="return handleSubmit(event)">-->
                                 <input type="hidden" th:field="*{id}" />
@@ -360,7 +376,9 @@
                                             <div class="col-md-4">
                                                 <input type="number" id="totalRevenueCourts" name="totalRevenueCourts"
                                                     th:field="*{totalRevenueCourts}" class="form-control" required
-                                                    min="0" oninput="validateRevenueNumbers()" onchange="validateAndResetField()">
+                                                    min="0"
+                                                    th:attr="data-original-value=${stateMISDataEntry.totalRevenueCourts != null ? stateMISDataEntry.totalRevenueCourts : 0}"
+                                                    onchange="validateAndResetField()">
                                                 <small id="totalRevenueError" class="text-danger"></small>
                                             </div>
                                         </div>
@@ -375,7 +393,9 @@
                                                 <input type="number" id="computerizedRevenueCourts"
                                                     name="computerizedRevenueCourts"
                                                     th:field="*{computerizedRevenueCourts}" class="form-control"
-                                                    required min="0" oninput="validateRevenueNumbers()" onchange="validateAndResetField()">
+                                                    required min="0"
+                                                    th:attr="data-original-value=${stateMISDataEntry.computerizedRevenueCourts != null ? stateMISDataEntry.computerizedRevenueCourts : 0}"
+                                                    onchange="validateAndResetField()">
                                                 <small id="computerizedError" class="text-danger"></small>
                                             </div>
                                         </div>
@@ -856,26 +876,203 @@ document.addEventListener('htmx:load', initializeToggleField);
 
 
 
+(function () {
+    var restrictedFieldQuestionNos = {
+        totalRevenueCourts: 14,
+        computerizedRevenueCourts: 15
+    };
+
+    function isStateMisIncreaseOnly() {
+        var form = document.getElementById('stateMisDataForm');
+        return form && form.getAttribute('data-increase-only') === 'true';
+    }
+
+    function isRestrictedField(field) {
+        return field && field.id && Object.prototype.hasOwnProperty.call(restrictedFieldQuestionNos, field.id);
+    }
+
+    function formatRestoredValue(value) {
+        return value === Math.floor(value) ? String(Math.floor(value)) : String(value);
+    }
+
+    function showDecreaseNotAllowedMessage(questionNo, original) {
+        var restoredValue = formatRestoredValue(original);
+        var message = 'Question No. ' + questionNo + ': Decrease is not allowed for this state. '
+            + 'The value has been restored to ' + restoredValue + '.';
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Increase Only',
+                text: message,
+                icon: 'warning',
+                confirmButtonText: 'OK',
+                position: 'center',
+                allowOutsideClick: true
+            });
+        } else {
+            alert('Increase Only\n\n' + message);
+        }
+    }
+
+    function enforceIncreaseOnly(field) {
+        if (!isStateMisIncreaseOnly() || !isRestrictedField(field)) {
+            return;
+        }
+        var original = parseFloat(field.getAttribute('data-original-value') || '0');
+        var current = parseFloat(field.value);
+        if (isNaN(current)) {
+            current = 0;
+        }
+        if (current < original) {
+            field.value = formatRestoredValue(original);
+            showDecreaseNotAllowedMessage(restrictedFieldQuestionNos[field.id], original);
+        }
+    }
+
+    window.refreshStateMisOriginalValues = function () {
+        if (!isStateMisIncreaseOnly()) {
+            return;
+        }
+        Object.keys(restrictedFieldQuestionNos).forEach(function (id) {
+            var field = document.getElementById(id);
+            if (field) {
+                field.setAttribute('data-original-value', field.value || '0');
+            }
+        });
+    };
+
+    function showPermissionExpiredMessage() {
+        var message = 'Increase & Decrease permission has expired after 24 hours. '
+            + 'This state is now Increase Only. Decrease is not allowed for question numbers 14 and 15.';
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Permission Expired',
+                text: message,
+                icon: 'warning',
+                confirmButtonText: 'OK',
+                position: 'center'
+            });
+        } else {
+            alert('Permission Expired\n\n' + message);
+        }
+    }
+
+    function showPermissionAllowedMessage(allowedUntilDisplay) {
+        var message = 'Increase & Decrease permission is active for this state until '
+            + allowedUntilDisplay + '. You may update question numbers 14 and 15 upward or downward.';
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Increase & Decrease',
+                text: message,
+                icon: 'success',
+                confirmButtonText: 'OK',
+                position: 'center'
+            });
+        } else {
+            alert('Increase & Decrease\n\n' + message);
+        }
+    }
+
+    function applyIncreaseOnlyMode() {
+        var form = document.getElementById('stateMisDataForm');
+        if (form) {
+            form.setAttribute('data-increase-only', 'true');
+            form.removeAttribute('data-decrease-until-epoch');
+        }
+        var banner = document.getElementById('stateMisPermissionBanner');
+        if (banner) {
+            banner.innerHTML = '<div class="alert alert-warning" role="alert">'
+                + '<i class="fas fa-lock"></i> '
+                + '<strong>Increase Only:</strong> Increase &amp; Decrease permission has expired after 24 hours. '
+                + 'Question numbers [14] and [15] cannot be decreased.'
+                + '</div>';
+        }
+        window.refreshStateMisOriginalValues();
+    }
+
+    function checkDecreasePermissionExpiry() {
+        var form = document.getElementById('stateMisDataForm');
+        if (!form || form.getAttribute('data-increase-only') === 'true') {
+            return;
+        }
+        var untilEpoch = parseInt(form.getAttribute('data-decrease-until-epoch') || '0', 10);
+        if (!untilEpoch || untilEpoch <= Date.now()) {
+            applyIncreaseOnlyMode();
+            showPermissionExpiredMessage();
+        }
+    }
+
+    window.onStateMisPermissionLoaded = function (showExpiredAlert, showAllowedAlert, allowedUntilDisplay) {
+        window.refreshStateMisOriginalValues();
+        if (showExpiredAlert) {
+            showPermissionExpiredMessage();
+        } else if (showAllowedAlert) {
+            showPermissionAllowedMessage(allowedUntilDisplay || '');
+        } else {
+            checkDecreasePermissionExpiry();
+        }
+    };
+
+    if (!window.stateMisIncreaseOnlyInit) {
+        window.stateMisIncreaseOnlyInit = true;
+        document.body.addEventListener('change', function (evt) {
+            if (isRestrictedField(evt.target)) {
+                enforceIncreaseOnly(evt.target);
+            }
+        }, true);
+        document.body.addEventListener('blur', function (evt) {
+            if (isRestrictedField(evt.target)) {
+                enforceIncreaseOnly(evt.target);
+            }
+        }, true);
+        document.body.addEventListener('htmx:afterSwap', function (evt) {
+            if (evt.detail.target && evt.detail.target.id === 'content') {
+                window.refreshStateMisOriginalValues();
+            }
+        });
+        setInterval(checkDecreasePermissionExpiry, 60 * 1000);
+    }
+
+    window.refreshStateMisOriginalValues();
+})();
+
 function validateAndResetField(){
+var totalField = document.getElementById('totalRevenueCourts');
+var computerizedField = document.getElementById('computerizedRevenueCourts');
+var increaseOnly = document.getElementById('stateMisDataForm')
+    && document.getElementById('stateMisDataForm').getAttribute('data-increase-only') === 'true';
 
-const totalRevenueCourts = parseInt(document.getElementById('totalRevenueCourts').value || 0);
-const computerizedRevenueCourts = parseInt(document.getElementById('computerizedRevenueCourts').value || 0);
+const totalRevenueCourts = parseInt(totalField.value || 0);
+const computerizedRevenueCourts = parseInt(computerizedField.value || 0);
 
-      if (totalRevenueCourts === '' || totalRevenueCourts === null) {
-        document.getElementById("totalRevenueCourts").value = 0;
+      if (isNaN(totalRevenueCourts)) {
+        totalField.value = increaseOnly ? (totalField.getAttribute('data-original-value') || 0) : 0;
         }
 
-       if (computerizedRevenueCourts === '' || computerizedRevenueCourts === null) {
-        document.getElementById("computerizedRevenueCourts").value = 0;
+       if (isNaN(computerizedRevenueCourts)) {
+        computerizedField.value = increaseOnly ? (computerizedField.getAttribute('data-original-value') || 0) : 0;
         }
 
-        if (parseInt(computerizedRevenueCourts) > parseInt(totalRevenueCourts)) {
+        if (parseInt(computerizedField.value || 0) > parseInt(totalField.value || 0)) {
            alert("S.No. [15] must be equal to or lesser than S.No. [14].");
-           document.getElementById("computerizedRevenueCourts").value = 0;
+           if (increaseOnly) {
+               computerizedField.value = computerizedField.getAttribute('data-original-value') || 0;
+           } else {
+               computerizedField.value = 0;
+           }
           }
 
 }
 
+</script>
+<script th:inline="javascript">
+    (function () {
+        var showExpired = /*[[${showPermissionExpiredAlert}]]*/ false;
+        var showAllowed = /*[[${showPermissionAllowedAlert}]]*/ false;
+        var allowedUntil = /*[[${decreaseAllowedUntilDisplay}]]*/ '';
+        if (typeof window.onStateMisPermissionLoaded === 'function') {
+            window.onStateMisPermissionLoaded(showExpired, showAllowed, allowedUntil);
+        }
+    })();
 </script>
 
 

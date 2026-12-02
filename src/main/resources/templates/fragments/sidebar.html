@@ -330,15 +330,27 @@
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
-                    <a href="#" hx-get="/userProfile/reset-password" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
-                        <i class="nav-icon fas fa-user-lock"></i>
-                        <p>Reset User Password</p>
+                    <a href="#" hx-get="/dolr/add-new-district" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
+                        <i class="nav-icon fas fa-map-marker-alt"></i>
+                        <p>Add New District</p>
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
                     <a href="#" hx-get="/dolr/district-mis-permissions" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-lock-open"></i>
-                        <p>District MIS Entry Permissions</p>
+                        <p>MIS Entry Permissions</p>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
+                    <a href="#" hx-get="/dolr/site/banners" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
+                        <i class="nav-icon fas fa-images"></i>
+                        <p>Home Page Management</p>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
+                    <a href="#" hx-get="/dolr/site/contacts" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
+                        <i class="nav-icon fas fa-address-card"></i>
+                        <p>Contact Us Management</p>
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
@@ -351,12 +363,6 @@
                     <a href="#" hx-get="/dolr/get-timeline-backup" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-history"></i>
                         <p>Timeline Backup</p>
-                    </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
-                    <a href="#" hx-get="/dolr/add-new-district" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
-                        <i class="nav-icon fas fa-map-marker-alt"></i>
-                        <p>Add New District</p>
                     </a>
                 </li>
 

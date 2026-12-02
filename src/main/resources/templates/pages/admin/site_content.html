@@ -1,0 +1,556 @@
+<th:block th:fragment="saved-alert">
+    <script th:if="${message != null}" th:inline="javascript">
+        Swal.fire({
+            title: 'Success',
+            text: /*[[${message}]]*/ '',
+            icon: 'success',
+            confirmButtonText: 'OK',
+            position: 'center'
+        });
+        function confirmSiteDelete(event, form) {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'This record will be deleted.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Delete',
+                cancelButtonText: 'Cancel',
+                position: 'center'
+            }).then(function (result) {
+                if (result.isConfirmed && window.htmx) {
+                    htmx.ajax('POST', form.getAttribute('hx-post'), {
+                        target: '#content',
+                        swap: 'innerHTML',
+                        values: { id: form.querySelector('[name=id]').value }
+                    });
+                }
+            });
+            return false;
+        }
+    </script>
+    <script th:unless="${message != null}">
+        function confirmSiteDelete(event, form) {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'This record will be deleted.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Delete',
+                cancelButtonText: 'Cancel',
+                position: 'center'
+            }).then(function (result) {
+                if (result.isConfirmed && window.htmx) {
+                    htmx.ajax('POST', form.querySelector ? form.getAttribute('hx-post') : '', {
+                        target: '#content',
+                        swap: 'innerHTML',
+                        values: { id: form.querySelector('[name=id]').value }
+                    });
+                }
+            });
+            return false;
+        }
+    </script>
+</th:block>
+
+<div th:fragment="home-content">
+    <section class="content">
+        <div class="container-fluid">
+            <div th:replace="~{pages/admin/site_content :: saved-alert}"></div>
+            <div class="card card-info card-outline card-outline-tabs">
+                <div class="card-header p-0 border-bottom-0">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activeTab == 'banners'} ? 'active'"
+                               data-toggle="tab" href="#home-banners" role="tab">Banner Management</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activeTab == 'ministry'} ? 'active'"
+                               data-toggle="tab" href="#home-ministry" role="tab">Ministry URL Management</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activeTab == 'whats-new'} ? 'active'"
+                               data-toggle="tab" href="#home-whats-new" role="tab">What's New Management</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activeTab == 'announcements'} ? 'active'"
+                               data-toggle="tab" href="#home-announcements" role="tab">Announcements Management</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane fade" id="home-banners" role="tabpanel"
+                             th:classappend="${activeTab == 'banners'} ? 'show active'">
+                    <form th:object="${bannerForm}" hx-post="/dolr/site/banners/save" hx-target="#content" hx-swap="innerHTML">
+                        <input type="hidden" th:field="*{id}"/>
+                        <div class="form-group">
+                            <label>Banner image URL <span style="color:red">*</span></label>
+                            <input class="form-control" th:field="*{imageUrl}" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Alt text</label>
+                            <input class="form-control" th:field="*{altText}"/>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label>Caption title</label>
+                                <input class="form-control" th:field="*{title}"/>
+                            </div>
+                            <div class="form-group col-md-5">
+                                <label>Caption</label>
+                                <input class="form-control" th:field="*{caption}"/>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label>Caption date</label>
+                                <input class="form-control" th:field="*{captionDate}" placeholder="10.09.2026"/>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-2">
+                                <label>Width</label>
+                                <input class="form-control" type="number" th:field="*{imageWidth}"/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Height</label>
+                                <input class="form-control" type="number" th:field="*{imageHeight}"/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Order</label>
+                                <input class="form-control" type="number" th:field="*{sortOrder}" required/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Display</label>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" th:field="*{active}"/>
+                                    <label class="form-check-label">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save banner</button>
+                        <a class="btn btn-outline-secondary" href="#" hx-get="/dolr/site/banners" hx-target="#content" hx-swap="innerHTML">Clear</a>
+                    </form>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead>
+                            <tr><th>Order</th><th>Image URL</th><th>Active</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${banners}">
+                                <td th:text="${item.sortOrder}"></td>
+                                <td th:text="${item.imageUrl}"></td>
+                                <td th:text="${item.active} ? 'Yes' : 'No'"></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="#"
+                                       th:attr="hx-get=@{/dolr/site/banners(id=${item.id})}" hx-target="#content" hx-swap="innerHTML">Edit</a>
+                                    <form style="display:inline" hx-post="/dolr/site/banners/delete" hx-target="#content" hx-swap="innerHTML"
+                                          onsubmit="return confirmSiteDelete(event, this);">
+                                        <input type="hidden" name="id" th:value="${item.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="home-ministry" role="tabpanel"
+                             th:classappend="${activeTab == 'ministry'} ? 'show active'">
+                    <form th:object="${ministryForm}" hx-post="/dolr/site/ministry/save" hx-target="#content" hx-swap="innerHTML">
+                        <input type="hidden" th:field="*{id}"/>
+                        <div class="form-group">
+                            <label>Name <span style="color:red">*</span></label>
+                            <input class="form-control" th:field="*{name}" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Designation</label>
+                            <input class="form-control" th:field="*{designation}"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Image URL <span style="color:red">*</span></label>
+                            <input class="form-control" th:field="*{imageUrl}" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Profile / ministry URL</label>
+                            <input class="form-control" th:field="*{linkUrl}" placeholder="https://"/>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-2">
+                                <label>Order</label>
+                                <input class="form-control" type="number" th:field="*{sortOrder}" required/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Display</label>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" th:field="*{active}"/>
+                                    <label class="form-check-label">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                        <a class="btn btn-outline-secondary" href="#" hx-get="/dolr/site/ministry" hx-target="#content" hx-swap="innerHTML">Clear</a>
+                    </form>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead><tr><th>Order</th><th>Name</th><th>URL</th><th>Active</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="item : ${ministryLinks}">
+                                <td th:text="${item.sortOrder}"></td>
+                                <td th:text="${item.name}"></td>
+                                <td th:text="${item.linkUrl}"></td>
+                                <td th:text="${item.active} ? 'Yes' : 'No'"></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="#"
+                                       th:attr="hx-get=@{/dolr/site/ministry(id=${item.id})}" hx-target="#content" hx-swap="innerHTML">Edit</a>
+                                    <form style="display:inline" hx-post="/dolr/site/ministry/delete" hx-target="#content" hx-swap="innerHTML"
+                                          onsubmit="return confirmSiteDelete(event, this);">
+                                        <input type="hidden" name="id" th:value="${item.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="home-whats-new" role="tabpanel"
+                             th:classappend="${activeTab == 'whats-new'} ? 'show active'">
+                    <form th:object="${whatsNewForm}" hx-post="/dolr/site/whats-new/save" hx-target="#content" hx-swap="innerHTML">
+                        <input type="hidden" th:field="*{id}"/>
+                        <div class="form-group">
+                            <label>Text <span style="color:red">*</span></label>
+                            <input class="form-control" th:field="*{text}" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>URL</label>
+                            <input class="form-control" th:field="*{linkUrl}" placeholder="Optional"/>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-2">
+                                <label>Order</label>
+                                <input class="form-control" type="number" th:field="*{sortOrder}" required/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Display</label>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" th:field="*{active}"/>
+                                    <label class="form-check-label">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                        <a class="btn btn-outline-secondary" href="#" hx-get="/dolr/site/whats-new" hx-target="#content" hx-swap="innerHTML">Clear</a>
+                    </form>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead><tr><th>Order</th><th>Text</th><th>Active</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="item : ${whatsNewItems}">
+                                <td th:text="${item.sortOrder}"></td>
+                                <td th:text="${item.text}"></td>
+                                <td th:text="${item.active} ? 'Yes' : 'No'"></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="#"
+                                       th:attr="hx-get=@{/dolr/site/whats-new(id=${item.id})}" hx-target="#content" hx-swap="innerHTML">Edit</a>
+                                    <form style="display:inline" hx-post="/dolr/site/whats-new/delete" hx-target="#content" hx-swap="innerHTML"
+                                          onsubmit="return confirmSiteDelete(event, this);">
+                                        <input type="hidden" name="id" th:value="${item.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="home-announcements" role="tabpanel"
+                             th:classappend="${activeTab == 'announcements'} ? 'show active'">
+                    <form th:object="${announcementForm}" hx-post="/dolr/site/announcements/save" hx-target="#content" hx-swap="innerHTML">
+                        <input type="hidden" th:field="*{id}"/>
+                        <div class="form-group">
+                            <label>Announcement text <span style="color:red">*</span></label>
+                            <input class="form-control" th:field="*{text}" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>URL</label>
+                            <input class="form-control" th:field="*{linkUrl}" placeholder="Optional"/>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-2">
+                                <label>Order</label>
+                                <input class="form-control" type="number" th:field="*{sortOrder}" required/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Display status</label>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" th:field="*{active}"/>
+                                    <label class="form-check-label">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                        <a class="btn btn-outline-secondary" href="#" hx-get="/dolr/site/announcements" hx-target="#content" hx-swap="innerHTML">Clear</a>
+                    </form>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead><tr><th>Order</th><th>Text</th><th>URL</th><th>Active</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="item : ${announcements}">
+                                <td th:text="${item.sortOrder}"></td>
+                                <td th:text="${item.text}"></td>
+                                <td th:text="${item.linkUrl}"></td>
+                                <td th:text="${item.active} ? 'Yes' : 'No'"></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="#"
+                                       th:attr="hx-get=@{/dolr/site/announcements(id=${item.id})}" hx-target="#content" hx-swap="innerHTML">Edit</a>
+                                    <form style="display:inline" hx-post="/dolr/site/announcements/delete" hx-target="#content" hx-swap="innerHTML"
+                                          onsubmit="return confirmSiteDelete(event, this);">
+                                        <input type="hidden" name="id" th:value="${item.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div th:fragment="contacts">
+    <section class="content">
+        <div class="container-fluid">
+            <div th:replace="~{pages/admin/site_content :: saved-alert}"></div>
+            <div class="card card-info card-outline card-outline-tabs">
+                <div class="card-header p-0 border-bottom-0">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activeTab == 'contacts'} ? 'active'"
+                               id="contact-mgmt-tab" data-toggle="tab" href="#contact-mgmt" role="tab">Contact Us Management</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activeTab == 'office'} ? 'active'"
+                               id="office-address-tab" data-toggle="tab" href="#office-address" role="tab">Office address</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activeTab == 'helpdesk'} ? 'active'"
+                               id="helpdesk-tab" data-toggle="tab" href="#helpdesk-detail" role="tab">DILRMP-MIS helpdesk</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane fade" id="contact-mgmt" role="tabpanel"
+                             th:classappend="${activeTab == 'contacts'} ? 'show active'">
+                    <p class="text-muted">Contact for DILRMP Technical Support. Active contacts are shown on the Contact Us page.</p>
+                    <form th:object="${form}" hx-post="/dolr/site/contacts/save" hx-target="#content" hx-swap="innerHTML">
+                        <input type="hidden" th:field="*{id}"/>
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label>Designation / role <span style="color:red">*</span></label>
+                                <input class="form-control" th:field="*{role}" required placeholder="Director"/>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Name <span style="color:red">*</span></label>
+                                <input class="form-control" th:field="*{name}" required/>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Additional designation</label>
+                                <input class="form-control" th:field="*{designation}" placeholder="Scientist-F and HOD"/>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label>Email</label>
+                                <input class="form-control" th:field="*{email}"/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Initials</label>
+                                <input class="form-control" th:field="*{initials}" maxlength="8"/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Card colour</label>
+                                <select class="form-control" th:field="*{tone}">
+                                    <option value="navy">Navy</option>
+                                    <option value="saffron">Saffron</option>
+                                    <option value="green">Green</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Order</label>
+                                <input class="form-control" type="number" th:field="*{sortOrder}" required/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Display</label>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" th:field="*{active}"/>
+                                    <label class="form-check-label">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-3">
+                                <label>Phone</label>
+                                <input class="form-control" th:field="*{phone}"/>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label>Phone dial (tel)</label>
+                                <input class="form-control" th:field="*{phoneTel}" placeholder="+911124011527"/>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label>Second phone</label>
+                                <input class="form-control" th:field="*{phone2}"/>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label>Second phone dial (tel)</label>
+                                <input class="form-control" th:field="*{phone2Tel}"/>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save contact</button>
+                        <a class="btn btn-outline-secondary" href="#" hx-get="/dolr/site/contacts?tab=contacts" hx-target="#content" hx-swap="innerHTML">Clear</a>
+                    </form>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead><tr><th>Order</th><th>Role</th><th>Name</th><th>Phone</th><th>Active</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="item : ${items}">
+                                <td th:text="${item.sortOrder}"></td>
+                                <td th:text="${item.role}"></td>
+                                <td th:text="${item.name}"></td>
+                                <td th:text="${item.phone}"></td>
+                                <td th:text="${item.active} ? 'Yes' : 'No'"></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="#"
+                                       th:attr="hx-get=@{/dolr/site/contacts(id=${item.id})}" hx-target="#content" hx-swap="innerHTML">Edit</a>
+                                    <form style="display:inline" hx-post="/dolr/site/contacts/delete" hx-target="#content" hx-swap="innerHTML"
+                                          onsubmit="return confirmSiteDelete(event, this);">
+                                        <input type="hidden" name="id" th:value="${item.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="office-address" role="tabpanel"
+                             th:classappend="${activeTab == 'office'} ? 'show active'">
+                    <form th:object="${officeForm}" hx-post="/dolr/site/offices/save" hx-target="#content" hx-swap="innerHTML">
+                        <input type="hidden" th:field="*{id}"/>
+                        <div class="form-group">
+                            <label>Address <span style="color:red">*</span></label>
+                            <textarea class="form-control" rows="3" th:field="*{address}" required></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-2">
+                                <label>Order</label>
+                                <input class="form-control" type="number" th:field="*{sortOrder}" required/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Display</label>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" th:field="*{active}"/>
+                                    <label class="form-check-label">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save office address</button>
+                        <a class="btn btn-outline-secondary" href="#" hx-get="/dolr/site/contacts?tab=office" hx-target="#content" hx-swap="innerHTML">Clear</a>
+                    </form>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead><tr><th>Order</th><th>Address</th><th>Active</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="office : ${offices}">
+                                <td th:text="${office.sortOrder}"></td>
+                                <td th:text="${office.address}"></td>
+                                <td th:text="${office.active} ? 'Yes' : 'No'"></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="#"
+                                       th:attr="hx-get=@{/dolr/site/contacts(officeId=${office.id})}" hx-target="#content" hx-swap="innerHTML">Edit</a>
+                                    <form style="display:inline" hx-post="/dolr/site/offices/delete" hx-target="#content" hx-swap="innerHTML"
+                                          onsubmit="return confirmSiteDelete(event, this);">
+                                        <input type="hidden" name="id" th:value="${office.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="helpdesk-detail" role="tabpanel"
+                             th:classappend="${activeTab == 'helpdesk'} ? 'show active'">
+                    <form th:object="${helpdeskForm}" hx-post="/dolr/site/helpdesks/save" hx-target="#content" hx-swap="innerHTML">
+                        <input type="hidden" th:field="*{id}"/>
+                        <div class="form-row">
+                            <div class="form-group col-md-3">
+                                <label>Phone</label>
+                                <input class="form-control" th:field="*{phone}"/>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label>Phone dial (tel)</label>
+                                <input class="form-control" th:field="*{phoneTel}" placeholder="+911123063224"/>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Email</label>
+                                <input class="form-control" th:field="*{email}"/>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label>Order</label>
+                                <input class="form-control" type="number" th:field="*{sortOrder}" required/>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" th:field="*{active}"/>
+                            <label class="form-check-label">Active</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save helpdesk</button>
+                        <a class="btn btn-outline-secondary" href="#" hx-get="/dolr/site/contacts?tab=helpdesk" hx-target="#content" hx-swap="innerHTML">Clear</a>
+                    </form>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead><tr><th>Order</th><th>Phone</th><th>Email</th><th>Active</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="desk : ${helpdesks}">
+                                <td th:text="${desk.sortOrder}"></td>
+                                <td th:text="${desk.phone}"></td>
+                                <td th:text="${desk.email}"></td>
+                                <td th:text="${desk.active} ? 'Yes' : 'No'"></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="#"
+                                       th:attr="hx-get=@{/dolr/site/contacts(helpdeskId=${desk.id})}" hx-target="#content" hx-swap="innerHTML">Edit</a>
+                                    <form style="display:inline" hx-post="/dolr/site/helpdesks/delete" hx-target="#content" hx-swap="innerHTML"
+                                          onsubmit="return confirmSiteDelete(event, this);">
+                                        <input type="hidden" name="id" th:value="${desk.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

@@ -316,6 +316,13 @@ table.table > tbody:first-child > tr:first-child > th:where(:not(.dilrmp-legacy,
     color: #d46b08;
 }
 
+.mis-topbar__page-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+}
+
 .mis-topbar__page {
     max-width: 42vw;
     overflow: hidden;
@@ -325,6 +332,18 @@ table.table > tbody:first-child > tr:first-child > th:where(:not(.dilrmp-legacy,
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.mis-topbar__place {
+    max-width: 36vw;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ux4g-color-neutral-700);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mis-topbar__place:empty { display: none; }
 
 .mis-topbar__end { gap: 10px; }
 

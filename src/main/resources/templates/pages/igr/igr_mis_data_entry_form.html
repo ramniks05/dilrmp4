@@ -13,7 +13,26 @@
 <!--              <div th:if="${message}" class="alert alert-success" th:text="${message}" id="auto-close-message"></div>-->
 <!--            </div>-->
             <div class="card-body">
-              <form th:action="@{/igr/igr-mis-data/save}" th:object="${igrMISDataEntry}"  method="post" hx-target="#content" id="igrMisDataForm">
+              <div id="igrMisPermissionBanner">
+                <div th:if="${increaseOnlyPolicyActive and showPermissionExpiredAlert}" class="alert alert-warning" role="alert">
+                  <i class="fas fa-lock"></i>
+                  <strong>Increase Only:</strong> Increase &amp; Decrease permission has expired after 24 hours.
+                  Values for question numbers 1, 2, and 21 cannot be decreased.
+                </div>
+                <div th:if="${increaseOnlyPolicyActive and !showPermissionExpiredAlert}" class="alert alert-warning" role="alert">
+                  <i class="fas fa-lock"></i>
+                  <strong>Increase Only:</strong> For this state, values for question numbers
+                  1, 2, and 21 cannot be decreased. Contact the administrator to enable decrease permission.
+                </div>
+                <div th:if="${allowDecrease}" class="alert alert-success" role="alert">
+                  <i class="fas fa-lock-open"></i>
+                  <strong>Increase &amp; Decrease (24 hours):</strong> SRO counts for this state may be updated upward or downward
+                  until <strong th:text="${decreaseAllowedUntilDisplay}"></strong>.
+                  After 24 hours, permission automatically reverts to Increase Only.
+                </div>
+              </div>
+              <form th:action="@{/igr/igr-mis-data/save}" th:object="${igrMISDataEntry}"  method="post" hx-target="#content" id="igrMisDataForm"
+                    th:attr="data-increase-only=${increaseOnlyPolicyActive} ? 'true' : 'false',data-decrease-until-epoch=${decreaseAllowedUntilEpoch}">
                 <input type="hidden" th:field="*{id}" />
                 <input type="hidden" th:field="*{version}" />
 
@@ -42,6 +61,7 @@
                       <div class="col-md-4">
                         <input type="number" id="numberOfSROsInState" name="numberOfSROsInState"
                           th:field="*{numberOfSROsInState}" class="form-control"  min="0"
+                          th:attr="data-original-value=${igrMISDataEntry.numberOfSROsInState != null ? igrMISDataEntry.numberOfSROsInState : 0}"
                           oninput="validateSRONumbers()" onchange="validateAndResetField()">
                         <small id="stateError" class="text-danger"></small>
                       </div>
@@ -57,7 +77,9 @@
                       <div class="col-md-4">
                         <input type="number" id="numberOfSROsUsingOnlineRegistration"
                           name="numberOfSROsUsingOnlineRegistration" th:field="*{numberOfSROsUsingOnlineRegistration}"
-                          class="form-control"  min="0" value="0" oninput="validateSRONumbers()" onchange="validateAndResetField()">
+                          class="form-control"  min="0" value="0"
+                          th:attr="data-original-value=${igrMISDataEntry.numberOfSROsUsingOnlineRegistration != null ? igrMISDataEntry.numberOfSROsUsingOnlineRegistration : 0}"
+                          oninput="validateSRONumbers()" onchange="validateAndResetField()">
                         <small id="registrationError" class="text-danger"></small>
                       </div>
                     </div>
@@ -482,7 +504,9 @@
                       <div class="col-md-4">
                         <input type="number" id="numberOfSROsIntegratedWithLandRecords"
                           name="numberOfSROsIntegratedWithLandRecords" th:field="*{numberOfSROsIntegratedWithLandRecords}"
-                          class="form-control" min="0" step="1" oninput="validateSrosIntegratedWithLandRecords()">
+                          class="form-control" min="0" step="1"
+                          th:attr="data-original-value=${igrMISDataEntry.numberOfSROsIntegratedWithLandRecords != null ? igrMISDataEntry.numberOfSROsIntegratedWithLandRecords : 0}"
+                          oninput="validateSrosIntegratedWithLandRecords()" onchange="validateSrosIntegratedWithLandRecords()">
                         <small id="srosIntegratedWithLandRecordsError" class="text-danger"></small>
                       </div>
                     </div>
@@ -610,48 +634,233 @@
         </script>
 
             <script>
+  (function () {
+    var restrictedFieldQuestionNos = {
+      numberOfSROsInState: 1,
+      numberOfSROsUsingOnlineRegistration: 2,
+      numberOfSROsIntegratedWithLandRecords: 21
+    };
+
+    function isIgrMisIncreaseOnly() {
+      var form = document.getElementById('igrMisDataForm');
+      return form && form.getAttribute('data-increase-only') === 'true';
+    }
+
+    function isRestrictedField(field) {
+      return field && field.id && Object.prototype.hasOwnProperty.call(restrictedFieldQuestionNos, field.id);
+    }
+
+    function formatRestoredValue(value) {
+      return value === Math.floor(value) ? String(Math.floor(value)) : String(value);
+    }
+
+    function showDecreaseNotAllowedMessage(questionNo, original) {
+      var restoredValue = formatRestoredValue(original);
+      var message = 'Question No. ' + questionNo + ': Decrease is not allowed for this state. '
+          + 'The value has been restored to ' + restoredValue + '.';
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          title: 'Increase Only',
+          text: message,
+          icon: 'warning',
+          confirmButtonText: 'OK',
+          position: 'center',
+          allowOutsideClick: true
+        });
+      } else {
+        alert('Increase Only\n\n' + message);
+      }
+    }
+
+    function enforceIncreaseOnly(field) {
+      if (!isIgrMisIncreaseOnly() || !isRestrictedField(field)) {
+        return;
+      }
+      var original = parseFloat(field.getAttribute('data-original-value') || '0');
+      var current = parseFloat(field.value);
+      if (isNaN(current)) {
+        current = 0;
+      }
+      if (current < original) {
+        field.value = formatRestoredValue(original);
+        showDecreaseNotAllowedMessage(restrictedFieldQuestionNos[field.id], original);
+      }
+    }
+
+    window.refreshIgrMisOriginalValues = function () {
+      if (!isIgrMisIncreaseOnly()) {
+        return;
+      }
+      Object.keys(restrictedFieldQuestionNos).forEach(function (id) {
+        var field = document.getElementById(id);
+        if (field) {
+          field.setAttribute('data-original-value', field.value || '0');
+        }
+      });
+    };
+
+    window.enforceIgrMisIncreaseOnly = enforceIncreaseOnly;
+
+    function showPermissionExpiredMessage() {
+      var message = 'Increase & Decrease permission has expired after 24 hours. '
+          + 'Values for question numbers 1, 2, and 21 cannot be decreased.';
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          title: 'Increase Only',
+          text: message,
+          icon: 'warning',
+          confirmButtonText: 'OK',
+          position: 'center'
+        });
+      } else {
+        alert('Increase Only\n\n' + message);
+      }
+    }
+
+    function showPermissionAllowedMessage(allowedUntilDisplay) {
+      var message = 'Increase & Decrease permission is active for this state until '
+          + allowedUntilDisplay + '. You may update question numbers 1, 2, and 21 upward or downward.';
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          title: 'Increase & Decrease',
+          text: message,
+          icon: 'success',
+          confirmButtonText: 'OK',
+          position: 'center'
+        });
+      } else {
+        alert('Increase & Decrease\n\n' + message);
+      }
+    }
+
+    function applyIncreaseOnlyMode() {
+      var form = document.getElementById('igrMisDataForm');
+      if (form) {
+        form.setAttribute('data-increase-only', 'true');
+        form.removeAttribute('data-decrease-until-epoch');
+      }
+      var banner = document.getElementById('igrMisPermissionBanner');
+      if (banner) {
+        banner.innerHTML = '<div class="alert alert-warning" role="alert">'
+            + '<i class="fas fa-lock"></i> '
+            + '<strong>Increase Only:</strong> Increase &amp; Decrease permission has expired after 24 hours. '
+            + 'Values for question numbers 1, 2, and 21 cannot be decreased.'
+            + '</div>';
+      }
+      window.refreshIgrMisOriginalValues();
+    }
+
+    function checkDecreasePermissionExpiry() {
+      var form = document.getElementById('igrMisDataForm');
+      if (!form || form.getAttribute('data-increase-only') === 'true') {
+        return;
+      }
+      var untilEpoch = parseInt(form.getAttribute('data-decrease-until-epoch') || '0', 10);
+      if (!untilEpoch || untilEpoch <= Date.now()) {
+        applyIncreaseOnlyMode();
+        showPermissionExpiredMessage();
+      }
+    }
+
+    window.onIgrMisPermissionLoaded = function (showExpiredAlert, showAllowedAlert, allowedUntilDisplay) {
+      window.refreshIgrMisOriginalValues();
+      if (showExpiredAlert) {
+        showPermissionExpiredMessage();
+      } else if (showAllowedAlert) {
+        showPermissionAllowedMessage(allowedUntilDisplay || '');
+      } else {
+        checkDecreasePermissionExpiry();
+      }
+    };
+
+    if (!window.igrMisIncreaseOnlyInit) {
+      window.igrMisIncreaseOnlyInit = true;
+      document.body.addEventListener('change', function (evt) {
+        if (isRestrictedField(evt.target)) {
+          enforceIncreaseOnly(evt.target);
+        }
+      }, true);
+      document.body.addEventListener('blur', function (evt) {
+        if (isRestrictedField(evt.target)) {
+          enforceIncreaseOnly(evt.target);
+        }
+      }, true);
+      document.body.addEventListener('htmx:afterSwap', function (evt) {
+        if (evt.detail.target && evt.detail.target.id === 'content') {
+          window.refreshIgrMisOriginalValues();
+        }
+      });
+      setInterval(checkDecreasePermissionExpiry, 60 * 1000);
+    }
+
+    window.refreshIgrMisOriginalValues();
+  })();
+
+  function igrIncreaseOnlyValue(field) {
+    var form = document.getElementById('igrMisDataForm');
+    if (form && form.getAttribute('data-increase-only') === 'true') {
+      return field.getAttribute('data-original-value') || 0;
+    }
+    return 0;
+  }
+
   function validateSrosIntegratedWithLandRecords() {
     const input = document.getElementById('numberOfSROsIntegratedWithLandRecords');
+    const totalField = document.getElementById('numberOfSROsInState');
     const error = document.getElementById('srosIntegratedWithLandRecordsError');
-    const totalSros = parseInt(document.getElementById('numberOfSROsInState').value || 0);
+    const totalSros = parseInt(totalField.value || 0);
     const integrated = parseInt(input.value || 0);
     error.textContent = '';
     if (integrated < 0) {
-      input.value = 0;
+      input.value = igrIncreaseOnlyValue(input);
       error.textContent = 'Number of SROs cannot be negative.';
     } else if (totalSros > 0 && integrated > totalSros) {
-      input.value = 0;
+      input.value = igrIncreaseOnlyValue(input);
       error.textContent = 'Cannot exceed the total number of SROs in the State (' + totalSros + ').';
     }
   }
 
   function validateSRONumbers() {
-    const numberOfSROsInState = parseInt(document.getElementById('numberOfSROsInState').value || 0);
-    const numberOfSROsUsingOnlineRegistration = parseInt(document.getElementById('numberOfSROsUsingOnlineRegistration').value || 0);
+    const stateField = document.getElementById('numberOfSROsInState');
+    const onlineField = document.getElementById('numberOfSROsUsingOnlineRegistration');
+    const numberOfSROsInState = parseInt(stateField.value || 0);
+    const numberOfSROsUsingOnlineRegistration = parseInt(onlineField.value || 0);
 
     document.getElementById('stateError').textContent = '';
     document.getElementById('registrationError').textContent = '';
 
     if (numberOfSROsUsingOnlineRegistration > numberOfSROsInState) {
-      document.getElementById('numberOfSROsUsingOnlineRegistration').value = 0;
+      onlineField.value = igrIncreaseOnlyValue(onlineField);
       document.getElementById('registrationError').textContent = 'Number of SROs using online registration cannot exceed the total number of SROs in the state.';
     }
   }
 </script>
+<script th:inline="javascript">
+  (function () {
+    var showExpired = /*[[${showPermissionExpiredAlert}]]*/ false;
+    var showAllowed = /*[[${showPermissionAllowedAlert}]]*/ false;
+    var allowedUntil = /*[[${decreaseAllowedUntilDisplay}]]*/ '';
+    if (typeof window.onIgrMisPermissionLoaded === 'function') {
+      window.onIgrMisPermissionLoaded(showExpired, showAllowed, allowedUntil);
+    }
+  })();
+</script>
             <script>
     $(document).ready(function() {
-      // Store the original value when the page loads
+      if (window.refreshIgrMisOriginalValues) {
+        window.refreshIgrMisOriginalValues();
+      }
       window.originalNumberOfSROsInState = document.getElementById('numberOfSROsInState').value;
-       window.originalNumberOfSROsUsingOnlineRegistration = document.getElementById('numberOfSROsUsingOnlineRegistration').value;
+      window.originalNumberOfSROsUsingOnlineRegistration = document.getElementById('numberOfSROsUsingOnlineRegistration').value;
     });
 
     function validateAndResetField() {
       let inputField = document.getElementById('numberOfSROsInState');
-       let inputField1 = document.getElementById('numberOfSROsUsingOnlineRegistration');
+      let inputField1 = document.getElementById('numberOfSROsUsingOnlineRegistration');
       if (inputField.value.trim() === '') {
         inputField.value = window.originalNumberOfSROsInState;
       }
-       if (inputField1.value.trim() === '') {
+      if (inputField1.value.trim() === '') {
         inputField1.value = window.originalNumberOfSROsUsingOnlineRegistration;
       }
     }

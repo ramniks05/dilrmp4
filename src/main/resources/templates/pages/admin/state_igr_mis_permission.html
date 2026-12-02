@@ -1,0 +1,283 @@
+<div th:fragment="state-igr-mis-permission">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title" style="font-size: 1.125rem">
+                                State MIS &amp; IGR MIS Data Entry Permissions
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">
+                                Select a state, then grant or revoke each permission separately.
+                                The two options are independent, and each state is independent of the others.
+                                By default both are <strong>Increase Only</strong>.
+                                <br><strong>Note:</strong> Increase &amp; Decrease permission is valid for <strong>24 hours</strong> only.
+                                After 24 hours, permission automatically reverts to <strong>Increase Only</strong>.
+                                Saving permissions does not decrease, delete, or otherwise change existing MIS data.
+                            </p>
+                            <ul class="text-muted">
+                                <li>
+                                    <strong>State MIS Data Entry</strong> controls question numbers
+                                    <strong>[14]</strong> Total number of Revenue Courts in the State and
+                                    <strong>[15]</strong> Revenue Courts computerized.
+                                    State login users can update only their own state.
+                                </li>
+                                <li>
+                                    <strong>IGR MIS Data Entry</strong> controls
+                                    <strong>[1]</strong> Number of SROs in the State,
+                                    <strong>[2]</strong> Number of SROs using online registration application, and
+                                    <strong>[21]</strong> Number of SROs integrated with Land Records.
+                                    State login and IGR login users can update only their own state.
+                                </li>
+                            </ul>
+
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <span class="badge badge-success mr-2">&#10003; Increase &amp; Decrease</span>
+                                    <span class="badge badge-secondary">&#128274; Increase Only (Default)</span>
+                                </div>
+                            </div>
+
+                            <form id="stateIgrMisPermissionForm" onsubmit="return saveStateIgrMisPermissions(event)">
+                                <div class="form-group row">
+                                    <label class="col-md-2 col-form-label" for="stateIgrPermissionStateId">Select State<span style="color:red"> *</span></label>
+                                    <div class="col-md-6">
+                                        <select id="stateIgrPermissionStateId" name="stateId" class="form-control" required
+                                                hx-trigger="change"
+                                                hx-post="/dolr/state-igr-mis-permissions/load"
+                                                hx-target="#stateIgrPermissionOptions"
+                                                hx-include="#stateIgrPermissionStateId"
+                                                hx-indicator="#stateIgrPermissionLoading">
+                                            <option value="">-- Select State --</option>
+                                            <option th:each="state : ${states}"
+                                                    th:value="${state.id}"
+                                                    th:text="${state.name}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div id="stateIgrPermissionLoading" class="htmx-indicator text-muted mb-2">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading permissions...
+                                </div>
+
+                                <div id="stateIgrPermissionOptions">
+                                    <p class="text-muted">Select a state to grant or revoke permissions.</p>
+                                </div>
+
+                                <div class="mt-3" id="stateIgrPermissionSaveActions" style="display: none;">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Save Permissions
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator,
+        .htmx-request.htmx-indicator { display: inline-block; }
+    </style>
+
+    <script>
+        function showStateIgrPermissionSuccessAlert(message) {
+            Swal.fire({
+                title: 'Success',
+                text: message,
+                icon: 'success',
+                confirmButtonText: 'OK',
+                position: 'center'
+            });
+        }
+
+        function showStateIgrPermissionErrorAlert(message) {
+            Swal.fire({
+                title: 'Error',
+                text: message,
+                icon: 'error',
+                confirmButtonText: 'OK',
+                position: 'center'
+            });
+        }
+
+        function setStateIgrPermissionLabel(checkbox) {
+            const label = document.getElementById(checkbox.getAttribute('data-label-id'));
+            if (!label) {
+                return;
+            }
+            if (checkbox.checked) {
+                label.textContent = 'Increase & Decrease (24 hours)';
+                label.className = 'text-success font-weight-bold';
+            } else {
+                label.textContent = 'Increase Only';
+                label.className = 'text-muted';
+            }
+        }
+
+        function initStateIgrPermissionOptions() {
+            const hasOptions = document.getElementById('stateIgrPermissionTable');
+            const actions = document.getElementById('stateIgrPermissionSaveActions');
+            if (actions) {
+                actions.style.display = hasOptions ? 'block' : 'none';
+            }
+        }
+
+        function saveStateIgrMisPermissions(event) {
+            event.preventDefault();
+            const stateId = document.getElementById('stateIgrPermissionStateId').value;
+            if (!stateId) {
+                showStateIgrPermissionErrorAlert('Please select a state before granting or revoking permissions.');
+                return false;
+            }
+            if (!document.getElementById('stateIgrPermissionTable')) {
+                showStateIgrPermissionErrorAlert('Select a state to load State MIS and IGR MIS permissions.');
+                return false;
+            }
+            const formData = new FormData(document.getElementById('stateIgrMisPermissionForm'));
+            fetch('/dolr/state-igr-mis-permissions/save', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (data.status === 'success') {
+                        showStateIgrPermissionSuccessAlert(data.message);
+                        const stateSelect = document.getElementById('stateIgrPermissionStateId');
+                        if (stateSelect && window.htmx) {
+                            htmx.trigger(stateSelect, 'change');
+                        }
+                    } else {
+                        showStateIgrPermissionErrorAlert(data.message);
+                    }
+                })
+                .catch(function () {
+                    showStateIgrPermissionErrorAlert('Failed to save permissions. Please try again.');
+                });
+            return false;
+        }
+
+        document.getElementById('stateIgrMisPermissionForm').addEventListener('change', function (evt) {
+            const target = evt.target;
+            if (target.classList && target.classList.contains('state-igr-permission-checkbox')) {
+                setStateIgrPermissionLabel(target);
+            }
+        });
+
+        document.body.addEventListener('htmx:afterSwap', function (evt) {
+            if (evt.detail.target && evt.detail.target.id === 'stateIgrPermissionOptions') {
+                initStateIgrPermissionOptions();
+            }
+        });
+    </script>
+</div>
+
+<div th:fragment="state-igr-permission-options">
+    <input type="hidden" name="stateId" th:value="${selectedStateId}"/>
+    <div th:if="${permission == null}" class="text-muted">
+        No state was found for the selection.
+    </div>
+    <div th:if="${permission != null}">
+        <hr>
+        <h4>Permissions for <span th:text="${permission.stateName}"></span></h4>
+        <p class="text-muted small mb-2">
+            State MIS and IGR MIS can be granted or revoked independently.
+            Increase &amp; Decrease is valid for 24 hours, then it returns to Increase Only.
+            Existing MIS figures are not changed by this save.
+        </p>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-sm mb-0" id="stateIgrPermissionTable">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width: 8%;">S.No.</th>
+                    <th class="text-center" style="width: 16%;">Allow decrease</th>
+                    <th>Permission</th>
+                    <th class="text-center" style="width: 32%;">Current access</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">1</td>
+                    <td class="text-center">
+                        <input type="checkbox"
+                               class="state-igr-permission-checkbox"
+                               name="stateMisAllowDecrease"
+                               value="true"
+                               data-label-id="stateMisPermLabel"
+                               th:checked="${permission.stateMisAllowDecrease}"
+                               id="stateMisAllowDecrease"/>
+                    </td>
+                    <td>
+                        <label for="stateMisAllowDecrease" style="margin-bottom: 0; cursor: pointer;">State MIS Data Entry</label>
+                    </td>
+                    <td class="text-center">
+                        <span id="stateMisPermLabel"
+                              th:class="${permission.stateMisAllowDecrease} ? 'text-success font-weight-bold' : 'text-muted'"
+                              th:text="${permission.stateMisPermissionLabel}">
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-center">2</td>
+                    <td class="text-center">
+                        <input type="checkbox"
+                               class="state-igr-permission-checkbox"
+                               name="igrMisAllowDecrease"
+                               value="true"
+                               data-label-id="igrMisPermLabel"
+                               th:checked="${permission.igrMisAllowDecrease}"
+                               id="igrMisAllowDecrease"/>
+                    </td>
+                    <td>
+                        <label for="igrMisAllowDecrease" style="margin-bottom: 0; cursor: pointer;">IGR MIS Data Entry</label>
+                    </td>
+                    <td class="text-center">
+                        <span id="igrMisPermLabel"
+                              th:class="${permission.igrMisAllowDecrease} ? 'text-success font-weight-bold' : 'text-muted'"
+                              th:text="${permission.igrMisPermissionLabel}">
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h4 class="mt-4">Permission Allow Log</h4>
+        <p class="text-muted small mb-2">
+            A row is stored each time Increase &amp; Decrease is allowed. Revoking a permission does not remove these rows, and MIS data is not changed.
+        </p>
+        <div th:if="${allowLogs == null or allowLogs.isEmpty()}" class="text-muted">
+            No allow log for this state yet.
+        </div>
+        <div th:if="${allowLogs != null and !allowLogs.isEmpty()}" class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+            <table class="table table-bordered table-striped table-sm mb-0">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width: 8%;">S.No.</th>
+                    <th>Permission</th>
+                    <th>Allowed by</th>
+                    <th>Allowed on</th>
+                    <th>Valid until</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log, stat : ${allowLogs}">
+                    <td class="text-center" th:text="${stat.count}"></td>
+                    <td th:text="${log.permissionType}"></td>
+                    <td th:text="${log.allowedBy}"></td>
+                    <td th:text="${log.allowedOnDisplay}"></td>
+                    <td th:text="${log.allowedUntilDisplay}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

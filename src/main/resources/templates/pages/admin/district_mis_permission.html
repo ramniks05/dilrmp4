@@ -1,22 +1,47 @@
 <div th:fragment="district-mis-permission">
     <section class="content">
         <div class="container-fluid">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card card-info">
-                        <div class="card-header">
-                            <h3 class="card-title" style="font-size: 1.125rem">
-                                District MIS Data Entry — District Permissions
-                            </h3>
-                        </div>
-                        <div class="card-body">
+            <div class="card card-info card-outline card-outline-tabs">
+                <div class="card-header p-0 border-bottom-0">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#mis-entry-permissions" role="tab">MIS Entry Permissions</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#mis-entry-audit" role="tab">MIS Entry Permission History / Audit Log</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="mis-entry-permissions" role="tabpanel">
                             <p class="text-muted">
-                                Select a state to view districts. By default, all districts are <strong>Increase Only</strong>.
-                                Check a district (or <strong>ALL</strong>) to allow <strong>Increase &amp; Decrease</strong> for question numbers
-                                4, 5, 6, 7, 11–17, 20, 22–42.
+                                Select a state to grant or revoke permissions. By default every permission is <strong>Increase Only</strong>.
+                                Check a row (or <strong>ALL</strong> for districts) to allow <strong>Increase &amp; Decrease</strong>.
+                                State MIS, IGR MIS, and each district are independent of one another.
                                 <br><strong>Note:</strong> Increase &amp; Decrease permission is valid for <strong>24 hours</strong> only.
                                 After 24 hours, permission automatically reverts to <strong>Increase Only</strong>.
+                                Saving permissions does not decrease, delete, or otherwise change existing MIS data.
                             </p>
+                            <ul class="text-muted">
+                                <li>
+                                    <strong>State MIS Data Entry</strong> controls question numbers
+                                    <strong>[14]</strong> Total number of Revenue Courts in the State and
+                                    <strong>[15]</strong> Revenue Courts computerized.
+                                    State login users can update only their own state.
+                                </li>
+                                <li>
+                                    <strong>IGR MIS Data Entry</strong> controls
+                                    <strong>[1]</strong> Number of SROs in the State,
+                                    <strong>[2]</strong> Number of SROs using online registration application, and
+                                    <strong>[21]</strong> Number of SROs integrated with Land Records.
+                                    State login and IGR login users can update only their own state.
+                                </li>
+                                <li>
+                                    <strong>District MIS Data Entry</strong> controls question numbers
+                                    4, 5, 6, 7, 11–17, 20, 22–42 for the checked districts.
+                                </li>
+                            </ul>
 
                             <div class="row mb-3">
                                 <div class="col-md-12">
@@ -59,6 +84,9 @@
                                 </div>
                             </form>
                         </div>
+                        <div class="tab-pane fade" id="mis-entry-audit" role="tabpanel">
+                            <div th:replace="~{pages/admin/district_mis_permission :: permission-audit-body}"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -72,31 +100,65 @@
 
         .district-permission-table-wrap {
             max-height: 440px;
-            overflow-y: auto;
-            overflow-x: auto;
+            overflow: auto;
         }
 
         #districtPermissionTable {
             margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
         }
 
         #districtPermissionTable thead th {
             position: sticky;
             top: 0;
-            z-index: 10;
-            background-color: var(--ux4g-bg-neutral);
+            z-index: 2;
+            background-color: var(--dilrmp-th-bg, #012c6f);
+            color: var(--dilrmp-th-text, #ffffff);
             vertical-align: middle;
-            box-shadow: var(--ux4g-shadow-l1);
+            text-align: center;
+            white-space: normal;
+            overflow: visible;
+            line-height: 1.3;
+        }
+
+        #districtPermissionTable thead th label {
+            color: inherit;
+            white-space: nowrap;
         }
 
         #districtPermissionTable tbody td {
             vertical-align: middle;
         }
 
-        #districtPermissionTable .perm-col-sn { width: 6%; }
-        #districtPermissionTable .perm-col-check { width: 10%; }
-        #districtPermissionTable .perm-col-district { width: 56%; }
-        #districtPermissionTable .perm-col-type { width: 28%; white-space: nowrap; }
+        #districtPermissionTable .perm-col-sn { width: 8%; }
+        #districtPermissionTable .perm-col-check { width: 14%; min-width: 88px; }
+        #districtPermissionTable .perm-col-district { width: 48%; }
+        #districtPermissionTable tbody .perm-col-district { text-align: left; }
+        #districtPermissionTable .perm-col-type { width: 30%; min-width: 180px; }
+
+        .permission-audit-wrap {
+            max-height: 420px;
+            overflow: auto;
+        }
+
+        #permissionAuditTable {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        #permissionAuditTable thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: var(--dilrmp-th-bg, #012c6f);
+            color: var(--dilrmp-th-text, #ffffff);
+            vertical-align: middle;
+            text-align: center;
+            white-space: normal;
+        }
     </style>
 
     <script>
@@ -137,6 +199,20 @@
                 label.className = 'text-muted';
             }
             updatePermissionSummary();
+        }
+
+        function setStateIgrPermissionLabel(checkbox) {
+            const label = document.getElementById(checkbox.getAttribute('data-label-id'));
+            if (!label) {
+                return;
+            }
+            if (checkbox.checked) {
+                label.textContent = 'Increase & Decrease (24 hours)';
+                label.className = 'text-success font-weight-bold';
+            } else {
+                label.textContent = 'Increase Only';
+                label.className = 'text-muted';
+            }
         }
 
         function updatePermissionLabel(checkbox) {
@@ -184,7 +260,16 @@
         function initDistrictPermissionList() {
             syncSelectAllDistrictPermissions();
             const hasRows = document.querySelector('#districtPermissionList .district-permission-row');
-            document.getElementById('permissionSaveActions').style.display = hasRows ? 'block' : 'none';
+            const hasStateIgr = document.getElementById('stateIgrPermissionTable');
+            document.getElementById('permissionSaveActions').style.display = (hasRows || hasStateIgr) ? 'block' : 'none';
+        }
+
+        function postPermissionForm(url, formData) {
+            return fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(function (response) { return response.json(); });
         }
 
         function saveDistrictMisPermissions(event) {
@@ -194,22 +279,56 @@
                 showPermissionErrorAlert('Please select a state.');
                 return false;
             }
-            if (getDistrictPermissionCheckboxes().length === 0) {
-                showPermissionErrorAlert('No districts found for the selected state.');
+            const hasDistricts = getDistrictPermissionCheckboxes().length > 0;
+            const hasStateIgr = document.getElementById('stateIgrPermissionTable');
+            if (!hasDistricts && !hasStateIgr) {
+                showPermissionErrorAlert('Select a state to load permissions.');
                 return false;
             }
-            const formData = new FormData(document.getElementById('districtMisPermissionForm'));
-            fetch('/dolr/district-mis-permissions/save', {
-                method: 'POST',
-                body: formData,
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-                .then(function (response) { return response.json(); })
-                .then(function (data) {
-                    if (data.status === 'success') {
-                        showPermissionSuccessAlert(data.message);
-                    } else {
-                        showPermissionErrorAlert(data.message);
+
+            const requests = [];
+            if (hasDistricts) {
+                requests.push(postPermissionForm(
+                    '/dolr/district-mis-permissions/save',
+                    new FormData(document.getElementById('districtMisPermissionForm'))
+                ));
+            }
+            if (hasStateIgr) {
+                const stateForm = new FormData();
+                stateForm.append('stateId', stateId);
+                const stateCheckbox = document.getElementById('stateMisAllowDecrease');
+                const igrCheckbox = document.getElementById('igrMisAllowDecrease');
+                if (stateCheckbox && stateCheckbox.checked) {
+                    stateForm.append('stateMisAllowDecrease', 'true');
+                }
+                if (igrCheckbox && igrCheckbox.checked) {
+                    stateForm.append('igrMisAllowDecrease', 'true');
+                }
+                requests.push(postPermissionForm('/dolr/state-igr-mis-permissions/save', stateForm));
+            }
+
+            Promise.all(requests)
+                .then(function (results) {
+                    const failed = results.filter(function (data) { return data.status !== 'success'; });
+                    if (failed.length > 0) {
+                        showPermissionErrorAlert(failed.map(function (data) { return data.message; }).join(' '));
+                        return;
+                    }
+                    const saved = [];
+                    if (hasDistricts) {
+                        saved.push('District MIS');
+                    }
+                    if (hasStateIgr) {
+                        saved.push('State MIS and IGR MIS');
+                    }
+                    showPermissionSuccessAlert(
+                        saved.join(' and ')
+                        + ' data entry permissions saved successfully. Existing MIS data was not changed. '
+                        + 'Increase & Decrease permission is valid for 24 hours only, after which it reverts to Increase Only.'
+                    );
+                    const stateSelect = document.getElementById('permissionStateId');
+                    if (stateSelect && window.htmx) {
+                        htmx.trigger(stateSelect, 'change');
                     }
                 })
                 .catch(function () {
@@ -226,8 +345,18 @@
             }
             if (target.classList && target.classList.contains('district-permission-checkbox')) {
                 updatePermissionLabel(target);
+                return;
+            }
+            if (target.classList && target.classList.contains('state-igr-permission-checkbox')) {
+                setStateIgrPermissionLabel(target);
             }
         });
+
+        function downloadPermissionAudit(kind) {
+            const form = document.getElementById('permissionAuditFilter');
+            const params = new URLSearchParams(new FormData(form));
+            window.location = '/dolr/district-mis-permissions/audit/' + kind + '?' + params.toString();
+        }
 
         document.body.addEventListener('htmx:afterSwap', function (evt) {
             if (evt.detail.target && evt.detail.target.id === 'districtPermissionList') {
@@ -239,12 +368,83 @@
 
 <div th:fragment="district-permission-list">
     <input type="hidden" name="stateId" th:value="${selectedStateId}"/>
-    <div th:if="${districtRows == null or districtRows.isEmpty()}" class="text-muted">
+
+    <div th:if="${permission == null and (districtRows == null or districtRows.isEmpty())}" class="text-muted">
+        No state or districts were found for the selection.
+    </div>
+
+    <div th:if="${permission != null}">
+        <hr>
+        <h4>State MIS &amp; IGR MIS Permissions for <span th:text="${permission.stateName}"></span></h4>
+        <p class="text-muted small mb-2">
+            State MIS and IGR MIS can be granted or revoked independently.
+            Increase &amp; Decrease is valid for 24 hours, then it returns to Increase Only.
+            Existing MIS figures are not changed by this save.
+        </p>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-sm mb-0" id="stateIgrPermissionTable">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width: 8%;">S.No.</th>
+                    <th class="text-center" style="width: 16%;">Allow decrease</th>
+                    <th>Permission</th>
+                    <th class="text-center" style="width: 32%;">Current access</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">1</td>
+                    <td class="text-center">
+                        <input type="checkbox"
+                               class="state-igr-permission-checkbox"
+                               name="stateMisAllowDecrease"
+                               value="true"
+                               data-label-id="stateMisPermLabel"
+                               th:checked="${permission.stateMisAllowDecrease}"
+                               id="stateMisAllowDecrease"/>
+                    </td>
+                    <td>
+                        <label for="stateMisAllowDecrease" style="margin-bottom: 0; cursor: pointer;">State MIS Data Entry</label>
+                    </td>
+                    <td class="text-center">
+                        <span id="stateMisPermLabel"
+                              th:class="${permission.stateMisAllowDecrease} ? 'text-success font-weight-bold' : 'text-muted'"
+                              th:text="${permission.stateMisPermissionLabel}">
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-center">2</td>
+                    <td class="text-center">
+                        <input type="checkbox"
+                               class="state-igr-permission-checkbox"
+                               name="igrMisAllowDecrease"
+                               value="true"
+                               data-label-id="igrMisPermLabel"
+                               th:checked="${permission.igrMisAllowDecrease}"
+                               id="igrMisAllowDecrease"/>
+                    </td>
+                    <td>
+                        <label for="igrMisAllowDecrease" style="margin-bottom: 0; cursor: pointer;">IGR MIS Data Entry</label>
+                    </td>
+                    <td class="text-center">
+                        <span id="igrMisPermLabel"
+                              th:class="${permission.igrMisAllowDecrease} ? 'text-success font-weight-bold' : 'text-muted'"
+                              th:text="${permission.igrMisPermissionLabel}">
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div th:if="${permission != null and (districtRows == null or districtRows.isEmpty())}" class="text-muted mt-3">
         No districts found for the selected state.
     </div>
     <div th:if="${districtRows != null and !districtRows.isEmpty()}">
         <hr>
-        <h4>State &amp; District Permissions</h4>
+        <h4>District MIS Permissions</h4>
         <p class="text-muted small mb-2">
             <span th:text="${totalDistrictCount}"></span> district(s) |
             Increase &amp; Decrease: <strong id="dmisAllowedCount" th:text="${allowedDistrictCount}">0</strong> |
@@ -290,4 +490,138 @@
             </table>
         </div>
     </div>
+</div>
+
+<div th:fragment="permission-audit-results">
+    <p class="text-muted small mb-2">
+        <span th:text="${auditLogs != null ? auditLogs.size() : 0}">0</span> record(s). Earlier records are kept permanently.
+    </p>
+    <div th:if="${auditLogs == null or auditLogs.isEmpty()}" class="text-muted">
+        No permission history matches the selected filters.
+    </div>
+    <div th:if="${auditLogs != null and !auditLogs.isEmpty()}" class="table-responsive permission-audit-wrap">
+        <table class="table table-bordered table-striped table-sm mb-0" id="permissionAuditTable">
+            <thead>
+            <tr>
+                <th>S.No.</th>
+                <th>State Name</th>
+                <th>District Name</th>
+                <th>Username</th>
+                <th>Permission Type</th>
+                <th>Previous Permission Status</th>
+                <th>New Permission Status</th>
+                <th>Action</th>
+                <th>Modified By</th>
+                <th>Modified Date &amp; Time</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="log, stat : ${auditLogs}">
+                <td class="text-center" th:text="${stat.count}"></td>
+                <td th:text="${log.stateName}"></td>
+                <td th:text="${log.districtNameDisplay}"></td>
+                <td th:text="${log.usernameDisplay}"></td>
+                <td th:text="${log.permissionType}"></td>
+                <td th:text="${log.previousStatus}"></td>
+                <td th:text="${log.newStatus}"></td>
+                <td th:text="${log.action}"></td>
+                <td th:text="${log.modifiedBy}"></td>
+                <td th:text="${log.modifiedOnDisplay}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div th:fragment="permission-audit-body">
+        <p class="text-muted">
+            Every grant, revoke, increase, and decrease of District MIS, State MIS, and IGR MIS entry permission is kept here.
+            Revoking or changing a permission does not delete earlier rows, and it does not change existing MIS data.
+        </p>
+        <form id="permissionAuditFilter"
+              hx-get="/dolr/district-mis-permissions/audit"
+              hx-target="#permissionAuditResults"
+              hx-trigger="load, submit"
+              hx-indicator="#auditLoading">
+            <div class="form-row">
+                <div class="form-group col-md-3">
+                    <label for="auditQuery">Search</label>
+                    <input type="text" class="form-control" id="auditQuery" name="q"
+                           placeholder="State, district, user, action"/>
+                </div>
+                <div class="form-group col-md-3">
+                    <label for="auditStateId">State</label>
+                    <select class="form-control" id="auditStateId" name="stateId">
+                        <option value="">All states</option>
+                        <option th:each="state : ${states}"
+                                th:value="${state.id}"
+                                th:text="${state.name}"></option>
+                    </select>
+                </div>
+                <div class="form-group col-md-2">
+                    <label for="auditFromDate">From date</label>
+                    <input type="date" class="form-control" id="auditFromDate" name="fromDate"/>
+                </div>
+                <div class="form-group col-md-2">
+                    <label for="auditToDate">To date</label>
+                    <input type="date" class="form-control" id="auditToDate" name="toDate"/>
+                </div>
+                <div class="form-group col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-block">Search</button>
+                </div>
+            </div>
+            <div class="mb-2">
+                <button type="button" class="btn btn-success btn-sm" onclick="downloadPermissionAudit('excel')">
+                    <i class="fas fa-file-excel"></i> Excel
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="downloadPermissionAudit('pdf')">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
+                <span id="auditLoading" class="htmx-indicator text-muted ml-2">
+                    <i class="fas fa-spinner fa-spin"></i> Loading history...
+                </span>
+            </div>
+        </form>
+        <div id="permissionAuditResults">
+            <p class="text-muted mb-0">Loading permission history...</p>
+        </div>
+</div>
+
+<div th:fragment="permission-audit-page">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title" style="font-size: 1.125rem">MIS Entry Permission History / Audit Log</h3>
+                </div>
+                <div class="card-body">
+                    <div th:replace="~{pages/admin/district_mis_permission :: permission-audit-body}"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <style>
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator,
+        .htmx-request.htmx-indicator { display: inline-block; }
+        .permission-audit-wrap { max-height: 420px; overflow: auto; }
+        #permissionAuditTable { margin-bottom: 0; border-collapse: separate; border-spacing: 0; }
+        #permissionAuditTable thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: var(--dilrmp-th-bg, #012c6f);
+            color: var(--dilrmp-th-text, #ffffff);
+            vertical-align: middle;
+            text-align: center;
+            white-space: normal;
+        }
+    </style>
+    <script>
+        function downloadPermissionAudit(kind) {
+            const form = document.getElementById('permissionAuditFilter');
+            const params = new URLSearchParams(new FormData(form));
+            window.location = '/dolr/district-mis-permissions/audit/' + kind + '?' + params.toString();
+        }
+    </script>
 </div>

@@ -1,14 +1,20 @@
 <div th:fragment="admin-user-list">
     <section class="content">
         <div class="container-fluid">
-            <div class="card card-info">
-                <div class="card-header">
-                    <h3 class="card-title" style="font-size: 1.125rem">
-                        <i class="fas fa-users-cog" aria-hidden="true"></i>
-                        User Management
-                    </h3>
+            <div class="card card-info card-outline card-outline-tabs">
+                <div class="card-header p-0 border-bottom-0">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#admin-user-management" role="tab">User Management</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#admin-reset-password" role="tab">Reset User Password</a>
+                        </li>
+                    </ul>
                 </div>
                 <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="admin-user-management" role="tabpanel">
                     <div class="row align-items-end mb-3">
                         <div class="col-md-4">
                             <label for="adminRole">User Role</label>
@@ -135,6 +141,11 @@
                                 }
                             })();
                         </script>
+                    </div>
+                        </div>
+                        <div class="tab-pane fade" id="admin-reset-password" role="tabpanel">
+                            <div th:replace="~{pages/userprofile/reset-password :: reset-password-form}"></div>
+                        </div>
                     </div>
                 </div>
             </div>

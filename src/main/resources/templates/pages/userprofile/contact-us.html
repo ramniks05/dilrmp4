@@ -27,36 +27,17 @@
             </div>
 
             <div class="hp-contacts">
-                <article class="hp-contact" data-tone="navy">
-                    <span class="hp-contact__avatar" aria-hidden="true">AS</span>
-                    <span class="hp-contact__role">Director</span>
-                    <h3>Shri Amit Kumar Singh</h3>
+                <article class="hp-contact" th:each="contact : ${supportContacts}" th:attr="data-tone=${contact.tone}">
+                    <span class="hp-contact__avatar" aria-hidden="true" th:text="${contact.initials}">AS</span>
+                    <span class="hp-contact__role" th:text="${contact.role}">Director</span>
+                    <h3 th:text="${contact.name}">Shri Amit Kumar Singh</h3>
+                    <p class="hp-contact__desig" th:if="${!#strings.isEmpty(contact.designation)}" th:text="${contact.designation}">Scientist-F and HOD</p>
                     <ul>
-                        <li><svg aria-hidden="true"><use th:href="${icons} + '#i-mail'"/></svg><span>amitkumarsingh[at]ord[dot]gov[dot]in</span></li>
-                        <li><svg aria-hidden="true"><use th:href="${icons} + '#i-phone'"/></svg><a href="tel:+911124011527">011-24011527</a></li>
-                    </ul>
-                </article>
-
-                <article class="hp-contact" data-tone="saffron">
-                    <span class="hp-contact__avatar" aria-hidden="true">GK</span>
-                    <span class="hp-contact__role">Technical Support for MIS</span>
-                    <h3>Dr. Ganesh Khadanga</h3>
-                    <p class="hp-contact__desig">Scientist-F and HOD</p>
-                    <ul>
-                        <li><svg aria-hidden="true"><use th:href="${icons} + '#i-mail'"/></svg><span>ganesh[at]nic[dot]in</span></li>
-                        <li><svg aria-hidden="true"><use th:href="${icons} + '#i-phone'"/></svg>
-                            <span><a href="tel:+911123063224">+91-11-23063224</a> | <a href="tel:+911123063272">+91-11-23063272</a></span></li>
-                    </ul>
-                </article>
-
-                <article class="hp-contact" data-tone="green">
-                    <span class="hp-contact__avatar" aria-hidden="true">RK</span>
-                    <span class="hp-contact__role">Technical Support for MIS</span>
-                    <h3>Ramesh Kumar</h3>
-                    <p class="hp-contact__desig">Project Manager</p>
-                    <ul>
-                        <li><svg aria-hidden="true"><use th:href="${icons} + '#i-mail'"/></svg><span>support-dilrmp[at]gov[dot]in</span></li>
-                        <li><svg aria-hidden="true"><use th:href="${icons} + '#i-phone'"/></svg><a href="tel:+911123065802">+91-11-23065802</a></li>
+                        <li th:if="${!#strings.isEmpty(contact.email)}"><svg aria-hidden="true"><use th:href="${icons} + '#i-mail'"/></svg><span th:text="${contact.email}">amitkumarsingh[at]ord[dot]gov[dot]in</span></li>
+                        <li th:if="${!#strings.isEmpty(contact.phone)}"><svg aria-hidden="true"><use th:href="${icons} + '#i-phone'"/></svg>
+                            <a th:unless="${!#strings.isEmpty(contact.phone2)}" th:href="'tel:' + ${contact.phoneTel}" th:text="${contact.phone}">011-24011527</a>
+                            <span th:if="${!#strings.isEmpty(contact.phone2)}"><a th:href="'tel:' + ${contact.phoneTel}" th:text="${contact.phone}">+91-11-23063224</a> | <a th:href="'tel:' + ${contact.phone2Tel}" th:text="${contact.phone2}">+91-11-23063272</a></span>
+                        </li>
                     </ul>
                 </article>
             </div>
@@ -70,16 +51,17 @@
                 <div class="hp-panel hp-panel--pad">
                     <h3 class="hp-panel__title">Office address</h3>
                     <address class="hp-info-list">
-                        <p><svg aria-hidden="true"><use th:href="${icons} + '#i-pin'"/></svg>
-                            <span>Department of Land Resources, Ministry of Rural Development, Government of India,
-                                Kartavya Bhavan-3, Dr. Rajendra Prasad Road, New Delhi-110001</span></p>
+                        <p th:each="office : ${officeAddresses}"><svg aria-hidden="true"><use th:href="${icons} + '#i-pin'"/></svg>
+                            <span th:text="${office.address}">Department of Land Resources, Ministry of Rural Development, Government of India, Kartavya Bhavan-3, Dr. Rajendra Prasad Road, New Delhi-110001</span></p>
                     </address>
                 </div>
                 <div class="hp-panel hp-panel--pad">
                     <h3 class="hp-panel__title">DILRMP-MIS helpdesk</h3>
                     <div class="hp-info-list">
-                        <p><svg aria-hidden="true"><use th:href="${icons} + '#i-phone'"/></svg><a href="tel:+911123063224">011-23063224</a></p>
-                        <p><svg aria-hidden="true"><use th:href="${icons} + '#i-mail'"/></svg><span>support-dilrmp[at]gov[dot]in</span></p>
+                        <th:block th:each="desk : ${helpdeskDetails}">
+                            <p th:if="${!#strings.isEmpty(desk.phone)}"><svg aria-hidden="true"><use th:href="${icons} + '#i-phone'"/></svg><a th:href="'tel:' + ${desk.phoneTel}" th:text="${desk.phone}">011-23063224</a></p>
+                            <p th:if="${!#strings.isEmpty(desk.email)}"><svg aria-hidden="true"><use th:href="${icons} + '#i-mail'"/></svg><span th:text="${desk.email}">support-dilrmp[at]gov[dot]in</span></p>
+                        </th:block>
                     </div>
                     <div class="hp-cta__actions">
                         <a class="hp-btn hp-btn--saffron hp-btn--sm" th:href="@{/site/feedback}">Send feedback</a>

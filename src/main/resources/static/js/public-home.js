@@ -7,6 +7,9 @@
     var slides = Array.prototype.slice.call(root.querySelectorAll(".ph-slider__slide"));
     var dots = Array.prototype.slice.call(root.querySelectorAll("[data-ph-go]"));
     var pauseBtn = root.querySelector("[data-ph-pause]");
+    if (!slides.length || !root.querySelector("[data-ph-prev]") || !root.querySelector("[data-ph-next]")) {
+        return;
+    }
     var index = 0;
     var timer = null;
     var paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

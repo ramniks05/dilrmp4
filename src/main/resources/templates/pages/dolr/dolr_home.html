@@ -8,6 +8,7 @@
     <script type="text/javascript" th:src="@{/static/js/jquery.min.js}"></script>
     <script type="text/javascript" th:src="@{/static/nlrmpmap/getDolrDashboardData.js}"></script>
     <script type="text/javascript" th:src="@{/static/nlrmpmap/highcharts.js}"></script>
+    <script type="text/javascript" th:src="@{/static/nlrmpmap/componentProgressChart.js}"></script>
 
 
 
@@ -203,20 +204,29 @@
 
                             <h3 class="mis-stats__title">Charts</h3>
                             <div class="row">
-                                <div class="col-sm-4">
+                                <div class="col-sm-6">
                                     <div id="containerState" style="height: 300px;"></div>
                                 </div>
-                                <div class="col-sm-4">
+                                <div class="col-sm-6">
                                     <div id="villagesDonutChart" style="height: 300px;"></div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <div id="dashboardPieChart" style="height: 300px;"></div>
                                 </div>
                             </div>
                             <hr>
-
-                            <div id="dashboardBarChart" style="height: 400px;"></div>
-                            <div id="chartFilters"></div>
+                            <form>
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Select State/UT:</label>
+                                    <div class="col-sm-6">
+                                        <select class="form-control" id="stateId" name="stateId" onchange="fetchStateData();">
+                                            <option value="all" selected>All</option>
+                                            <option th:each="state : ${stateList}"
+                                                    th:value="${state.id}"
+                                                    th:text="${state.name}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </form>
+                            <div id="stateColumnChart" style="height: 560px; width: 100%;"></div>
                             <div id="wait">
                                 <img th:src="@{/images/loading.gif}"  />
                                 <br />Please Wait...

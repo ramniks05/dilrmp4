@@ -1,0 +1,39 @@
+<section th:fragment="panel(level, stateName, districtName, districts)" id="monthlyProgress"
+         class="mt-3"
+         th:attr="data-level=${level}, data-state=${stateName}, data-district=${districtName}">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title" style="font-size: 1.125rem">Monthly Progress (April–March)</h3>
+        </div>
+        <div class="card-body">
+            <form class="mb-3" onsubmit="return false;">
+                <div class="form-group row">
+                    <label class="col-sm-2 col-form-label" for="mpFinancialYear">Financial Year</label>
+                    <div class="col-sm-3">
+                        <select class="form-control" id="mpFinancialYear"></select>
+                    </div>
+                    <label class="col-sm-2 col-form-label" th:if="${level == 'state'}" for="mpDistrict">District</label>
+                    <div class="col-sm-3" th:if="${level == 'state'}">
+                        <select class="form-control" id="mpDistrict">
+                            <option value="">All Districts</option>
+                            <option th:each="d : ${districts}" th:value="${d.id}" th:text="${d.name}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-sm-2 col-form-label" for="mpComponent">Component</label>
+                    <div class="col-sm-6">
+                        <select class="form-control" id="mpComponent">
+                            <option value="all">All Components</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+            <p class="mb-2"><b>State/UT:</b> <span th:text="${stateName}">State</span>
+                <span class="ml-3"><b>District:</b> <span id="mpDistrictLabel" th:text="${districtName}">District</span></span>
+            </p>
+            <div id="monthlyBarChart" style="height: 480px; width: 100%;"></div>
+            <div id="monthlyLineChart" style="height: 480px; width: 100%;"></div>
+        </div>
+    </div>
+</section>

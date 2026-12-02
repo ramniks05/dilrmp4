@@ -43,6 +43,7 @@ import in.gov.dilrmp.models.user.Role;
 import in.gov.dilrmp.models.user.User;
 import in.gov.dilrmp.models.user.UserProfile;
 import in.gov.dilrmp.repositories.user.UserRepositry;
+import in.gov.dilrmp.services.site.SiteContentService;
 import in.gov.dilrmp.services.user.UserProfileService;
 import in.gov.dilrmp.services.user.UserService;
 import in.gov.dilrmp.utils.LoogedInUserUtility;
@@ -74,6 +75,8 @@ public class UserProfileController {
     UserActivityService userActivityService;
     @Autowired
     DashBoardService dashBoardService;
+    @Autowired
+    private SiteContentService siteContentService;
 
     @Autowired
     private ServletContext servletContext;
@@ -256,7 +259,10 @@ public class UserProfileController {
     }
 
     @RequestMapping(value = "/contact-us", method = RequestMethod.GET)
-    public String contactView() {
+    public String contactView(Model model) {
+        model.addAttribute("supportContacts", siteContentService.activeContacts());
+        model.addAttribute("officeAddresses", siteContentService.activeOffices());
+        model.addAttribute("helpdeskDetails", siteContentService.activeHelpdesks());
         return "pages/userprofile/contact-us";
     }
 

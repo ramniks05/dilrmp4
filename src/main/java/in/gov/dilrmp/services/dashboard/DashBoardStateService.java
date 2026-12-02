@@ -94,6 +94,8 @@ public class DashBoardStateService {
             stateDTO.setDigitizedMapsFmbTippansPercent(stateMapMoodel.getDigitizedMapsFmbTippansPercent());
             stateDTO.setVillagesWithUlipn(stateMapMoodel.getVillagesWithUlipn());
             stateDTO.setVillagesWithUlipnPercent(stateMapMoodel.getVillagesWithUlipnPercent());
+            stateDTO.setLandParcelsWithUlipn(stateMapMoodel.getLandParcelsWithUlipn());
+            stateDTO.setLandParcelsWithUlipnPercent(stateMapMoodel.getLandParcelsWithUlipnPercent());
             stateDTO.setVillagesLinkedWithRor(stateMapMoodel.getVillagesLinkedWithRor());
             stateDTO.setVillagesLinkedWithRoRPercent(stateMapMoodel.getVillagesLinkedWithRorPercent());
             stateDTO.setVillagesGeoreferenced(stateMapMoodel.getVillagesGeoreferenced());

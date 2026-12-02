@@ -1,7 +1,9 @@
 package in.gov.dilrmp.controllers.dataEntry;
 
+import in.gov.dilrmp.models.dataEntryModel.DistrictMISPermissionStatus;
 import in.gov.dilrmp.models.dataEntryModel.StateMISDataEntry;
 import in.gov.dilrmp.repositories.administrativeBoundry.StateRepositry;
+import in.gov.dilrmp.services.DataEntryForm.StateIgrMisDataEntryPermissionService;
 import in.gov.dilrmp.services.DataEntryForm.StateMISDataEntryService;
 import in.gov.dilrmp.utils.LoogedInUserUtility;
 import org.slf4j.Logger;
@@ -25,6 +27,8 @@ public class StateMISDataEntryController {
     LoogedInUserUtility loogedInUserUtility;
     @Autowired
     StateRepositry stateRepositry;
+    @Autowired
+    private StateIgrMisDataEntryPermissionService permissionService;
 
     @GetMapping("/state-mis-data/form")
     public String showStateForm(Model model) {
@@ -37,6 +41,7 @@ public class StateMISDataEntryController {
                 stateMISDataEntry = new StateMISDataEntry();
             }
             model.addAttribute("stateMISDataEntry", stateMISDataEntry);
+            addPermissionAttributes(model, stateId);
 
             return "pages/state/state_mis_data_entry_form::state-mis-data";
 
@@ -56,6 +61,8 @@ public class StateMISDataEntryController {
 
             if ("success".equals(message)) {
                 return ResponseEntity.ok("State MIS Data Saved successfully!.");
+            } else if ("success-increase-only".equals(message)) {
+                return ResponseEntity.ok("State MIS Data Saved successfully. Decrease is not permitted for question numbers [14] and [15]; those values were left unchanged.");
             } else {
 
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong. Please try again.");
@@ -65,5 +72,18 @@ public class StateMISDataEntryController {
             // Return an internal server error response
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong. Please try again or contact technical support for MIS.");
         }
+    }
+
+    private void addPermissionAttributes(Model model, Long stateId) {
+        DistrictMISPermissionStatus permissionStatus = permissionService.getStateMisPermissionStatus(stateId);
+        model.addAttribute("allowDecrease", permissionStatus.isAllowDecrease());
+        model.addAttribute("increaseOnlyPolicyActive", stateId != null && !permissionStatus.isAllowDecrease());
+        model.addAttribute("decreaseAllowedUntilDisplay", permissionStatus.getDecreaseAllowedUntilDisplay());
+        model.addAttribute("decreaseAllowedUntilEpoch", permissionStatus.getDecreaseAllowedUntil() != null
+                ? permissionStatus.getDecreaseAllowedUntil()
+                        .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                : 0);
+        model.addAttribute("showPermissionExpiredAlert", permissionStatus.isPermissionJustExpired());
+        model.addAttribute("showPermissionAllowedAlert", stateId != null && permissionStatus.isAllowDecrease());
     }
 }

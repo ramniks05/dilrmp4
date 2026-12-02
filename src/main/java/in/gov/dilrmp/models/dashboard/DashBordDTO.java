@@ -63,6 +63,10 @@ public class DashBordDTO {
 
     private BigDecimal villagesWithUlipnPercent;
 
+    private Integer landParcelsWithUlipn;
+
+    private Double landParcelsWithUlipnPercent;
+
     private Integer villagesLinkedWithRor;
 
     private BigDecimal villagesLinkedWithRoRPercent;

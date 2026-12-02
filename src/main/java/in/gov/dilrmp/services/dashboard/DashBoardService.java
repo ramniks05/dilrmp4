@@ -70,6 +70,8 @@ public class DashBoardService {
             nationalDTO.setDigitizedMapsFmbTippansPercent(nationalMAPMoodel.getDigitizedMapsFmbTippansPercent());
             nationalDTO.setVillagesWithUlipn(nationalMAPMoodel.getVillagesWithUlipn());
             nationalDTO.setVillagesWithUlipnPercent(nationalMAPMoodel.getVillagesWithUlipnPercent());
+            nationalDTO.setLandParcelsWithUlipn(nationalMAPMoodel.getLandParcelsWithUlipn());
+            nationalDTO.setLandParcelsWithUlipnPercent(nationalMAPMoodel.getLandParcelsWithUlipnPercent());
             nationalDTO.setVillagesLinkedWithRor(nationalMAPMoodel.getVillagesLinkedWithRor());
             nationalDTO.setVillagesGeoreferenced(nationalMAPMoodel.getVillagesGeoreferenced());
             nationalDTO.setVillagesGeoreferencedPercent(nationalMAPMoodel.getVillagesGeoreferencedPercent());

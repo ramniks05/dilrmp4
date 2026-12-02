@@ -6,6 +6,12 @@ import in.gov.dilrmp.OnlineVisitor.OnlineVisitorCounter;
 import in.gov.dilrmp.models.admin.FlashMessage;
 import in.gov.dilrmp.models.administrativeBoundry.State;
 import in.gov.dilrmp.models.dashboard.DashBordDTO;
+import in.gov.dilrmp.models.reportDTO.legacy.DistrictLegacyDigitizationReport;
+import in.gov.dilrmp.models.reportDTO.legacy.LegacyDigitizationReport;
+import in.gov.dilrmp.models.reportDTO.legacyRevenue.DistrictLegacyRevenueReport;
+import in.gov.dilrmp.models.reportDTO.legacyRevenue.LegacyRevenueReport;
+import in.gov.dilrmp.models.reportDTO.sroModernization.DistrictSroModernizationReport;
+import in.gov.dilrmp.models.reportDTO.sroModernization.SroModernizationReport;
 import in.gov.dilrmp.models.dataEntryModel.StateRegistrationSystem;
 
 import in.gov.dilrmp.models.naksha.CapacityBuilding;
@@ -24,7 +30,11 @@ import in.gov.dilrmp.services.administrativeBoundry.StateService;
 import in.gov.dilrmp.services.dashboard.DashBoardDistrictService;
 import in.gov.dilrmp.services.dashboard.DashBoardService;
 import in.gov.dilrmp.services.dashboard.DashBoardStateService;
+import in.gov.dilrmp.services.physicalProgressServices.LegacyDigitizationReportService;
+import in.gov.dilrmp.services.physicalProgressServices.LegacyRevenueReportService;
+import in.gov.dilrmp.services.physicalProgressServices.SroModernizationReportService;
 import in.gov.dilrmp.services.naksha.ULBMasterService;
+import in.gov.dilrmp.services.site.SiteContentService;
 import in.gov.dilrmp.services.user.UserService;
 import in.gov.dilrmp.utils.LoogedInUserUtility;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,6 +52,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import in.gov.dilrmp.utils.SecurityUtils;
 
+import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.*;
@@ -56,6 +67,12 @@ public class HomePageController {
     DashBoardService dashBoardService;
     @Autowired
     DashBoardStateService dashBoardStateService;
+    @Autowired
+    LegacyDigitizationReportService legacyDigitizationReportService;
+    @Autowired
+    LegacyRevenueReportService legacyRevenueReportService;
+    @Autowired
+    SroModernizationReportService sroModernizationReportService;
     @Autowired
     DashBoardDistrictService dashBoardDistrictService;
 
@@ -84,6 +101,8 @@ public class HomePageController {
     private VisitorCounterService visitorCounterService;
     @Autowired
     private  OnlineVisitorCounter onlineVisitorCounter;
+    @Autowired
+    private SiteContentService siteContentService;
 
 
 
@@ -111,6 +130,7 @@ public class HomePageController {
 
 
 
+        addPublicSiteContent(model);
         return "pages/site/home";
     }
 
@@ -126,6 +146,13 @@ public class HomePageController {
             return "redirect:/" + roleHome;
         }
         return "redirect:/loginPage";
+    }
+
+    private void addPublicSiteContent(Model model) {
+        model.addAttribute("homeBanners", siteContentService.activeBanners());
+        model.addAttribute("ministryLinks", siteContentService.activeMinistryLinks());
+        model.addAttribute("whatsNewItems", siteContentService.activeWhatsNew());
+        model.addAttribute("homeAnnouncements", siteContentService.activeAnnouncements());
     }
 
     private String roleHomePath() {
@@ -251,8 +278,69 @@ public class HomePageController {
 
         List<DashBordDTO> stateDashboardDataList = dashBoardStateService.getStateDashBoardDataByStateIds();
         model.addAttribute("stateDashboardDataList", stateDashboardDataList);
+        addStateNewComponents(stateId, model);
+        model.addAttribute("monthlyStateName", userService.getBoundry().getName());
+        model.addAttribute("monthlyDistricts", districtService.findAllDistrictByStateID(stateId));
 
         return "pages/state/state_home";
+    }
+
+    private void addStateNewComponents(Long stateId, Model model) {
+        LegacyDigitizationReport legacyReport = null;
+        LegacyRevenueReport revenueReport = null;
+        SroModernizationReport sroModernReport = null;
+        if (stateId != null) {
+            try {
+                List<LegacyDigitizationReport> legacy = legacyDigitizationReportService.getByStateId(stateId.intValue());
+                if (!legacy.isEmpty()) {
+                    legacyReport = legacy.get(0);
+                }
+                List<LegacyRevenueReport> revenue = legacyRevenueReportService.getStateListForDistrictPage(stateId);
+                if (!revenue.isEmpty()) {
+                    revenueReport = revenue.get(0);
+                }
+                List<SroModernizationReport> sro = sroModernizationReportService.getByStateId(stateId.intValue());
+                if (!sro.isEmpty()) {
+                    sroModernReport = sro.get(0);
+                }
+            } catch (RuntimeException ignored) {
+                legacyReport = null;
+                revenueReport = null;
+                sroModernReport = null;
+            }
+        }
+        model.addAttribute("legacyReport", legacyReport);
+        model.addAttribute("revenueReport", revenueReport);
+        model.addAttribute("sroModernReport", sroModernReport);
+    }
+
+    private void addDistrictNewComponents(Long stateId, Long districtId, Model model) {
+        DistrictLegacyDigitizationReport legacyReport = null;
+        DistrictLegacyRevenueReport revenueReport = null;
+        DistrictSroModernizationReport sroModernReport = null;
+        if (stateId != null && districtId != null) {
+            try {
+                legacyReport = legacyDigitizationReportService.getDistrictListByStateId(stateId).stream()
+                        .filter(row -> districtId.equals(row.getDistrictId()))
+                        .findFirst()
+                        .orElse(null);
+                revenueReport = legacyRevenueReportService.getDistrictListByStateId(stateId).stream()
+                        .filter(row -> districtId.equals(row.getDistrictId()))
+                        .findFirst()
+                        .orElse(null);
+                sroModernReport = sroModernizationReportService.getDistrictListByStateId(stateId).stream()
+                        .filter(row -> districtId.equals(row.getDistrictId()))
+                        .findFirst()
+                        .orElse(null);
+            } catch (RuntimeException ignored) {
+                legacyReport = null;
+                revenueReport = null;
+                sroModernReport = null;
+            }
+        }
+        model.addAttribute("legacyReport", legacyReport);
+        model.addAttribute("revenueReport", revenueReport);
+        model.addAttribute("sroModernReport", sroModernReport);
     }
 
     private boolean isValidMessage(FlashMessage message, LocalDate today) {
@@ -266,7 +354,8 @@ public class HomePageController {
     @GetMapping("/district")
     public String loginDistrict(Model model,HttpServletRequest request) {
         UserService userService=loogedInUserUtility.getLoggedinUser();
-        Long stateId = districtService.findById(userService.getBoundry().getId()).get().getState().getId();
+        var loggedDistrict = districtService.findById(userService.getBoundry().getId()).get();
+        Long stateId = loggedDistrict.getState().getId();
 
         LocalDate currentDate = LocalDate.now();
 
@@ -291,6 +380,9 @@ public class HomePageController {
 
         List<DashBordDTO> districtdashBoardList = dashBoardDistrictService.getDistrictDashBoardDataByLgdCode();
         model.addAttribute("districtdashBoardList",districtdashBoardList);
+        addDistrictNewComponents(stateId, userService.getBoundry().getId(), model);
+        model.addAttribute("monthlyStateName", loggedDistrict.getState().getName());
+        model.addAttribute("monthlyDistrictName", loggedDistrict.getName());
         return "pages/district/district_home";
     }
 
@@ -370,8 +462,9 @@ public class HomePageController {
 
 
     @GetMapping("/dolr")
-    public String loginDoLR() {
-         return "pages/dolr/dolr_home";
+    public String loginDoLR(Model model) {
+        model.addAttribute("stateList", stateService.findAllOrderByStateName());
+        return "pages/dolr/dolr_home";
     }
 
 
@@ -507,11 +600,110 @@ public class HomePageController {
            return "pages/reports/dashboardChart";
     }
 
+    @GetMapping("/getStateComponentCharts")
+    public ResponseEntity<Map<String, Object>> getStateComponentCharts(@RequestParam("stateId") String stateId) {
+        boolean all = isAllStates(stateId);
+        String stateName = all ? "All" : stateService.findActiveStateById(Long.valueOf(stateId))
+                .map(State::getName)
+                .orElse("");
+
+        List<Map<String, Object>> components = new ArrayList<>();
+        components.add(legacyRegisteredPoint(stateId, all));
+        components.add(legacyRevenuePoint(stateId, all));
+        components.add(sroModernizationPoint(stateId, all));
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("stateId", stateId);
+        body.put("stateName", stateName);
+        body.put("components", components);
+        return ResponseEntity.ok(body);
+    }
+
+    private Map<String, Object> legacyRegisteredPoint(String stateId, boolean all) {
+        LegacyDigitizationReport report = null;
+        try {
+            List<LegacyDigitizationReport> rows = all
+                    ? legacyDigitizationReportService.getGrandTotalFormatted()
+                    : legacyDigitizationReportService.getByStateId(Integer.parseInt(stateId));
+            if (rows != null && !rows.isEmpty()) {
+                report = rows.get(0);
+            }
+        } catch (RuntimeException ignored) {
+            report = null;
+        }
+        return componentPoint("Legacy Registered Documents Digitized (New)",
+                report == null ? 0 : countOf(report.getLegacyTotalDigitisedPages()),
+                report == null ? null : report.getLegacyTotalDigitisedPercent());
+    }
+
+    private Map<String, Object> legacyRevenuePoint(String stateId, boolean all) {
+        LegacyRevenueReport report = null;
+        try {
+            List<LegacyRevenueReport> rows = all
+                    ? legacyRevenueReportService.getGrandTotalFormatted()
+                    : legacyRevenueReportService.getByStateId(Integer.parseInt(stateId));
+            if (rows != null && !rows.isEmpty()) {
+                report = rows.get(0);
+            }
+        } catch (RuntimeException ignored) {
+            report = null;
+        }
+        return componentPoint("Legacy Revenue Record Digitized (New)",
+                report == null ? 0 : countOf(report.getTotalDigitisedPages()),
+                report == null ? null : report.getTotalDigitisedPercent());
+    }
+
+    private Map<String, Object> sroModernizationPoint(String stateId, boolean all) {
+        SroModernizationReport report = null;
+        try {
+            List<SroModernizationReport> rows = all
+                    ? sroModernizationReportService.getGrandTotalFormatted()
+                    : sroModernizationReportService.getByStateId(Integer.parseInt(stateId));
+            if (rows != null && !rows.isEmpty()) {
+                report = rows.get(0);
+            }
+        } catch (RuntimeException ignored) {
+            report = null;
+        }
+        return componentPoint("SROs Modernized on lines of Passport Seva Kendra (New)",
+                report == null ? 0 : countOf(report.getSrosModernisedTotal()),
+                report == null ? null : report.getSrosModernisedTotalPercent());
+    }
+
+    private static Map<String, Object> componentPoint(String name, int value, BigDecimal percentage) {
+        Map<String, Object> point = new LinkedHashMap<>();
+        point.put("name", name);
+        point.put("value", value);
+        point.put("percentage", percentage == null ? BigDecimal.ZERO : percentage);
+        return point;
+    }
+
+    private static int countOf(Integer value) {
+        return value == null ? 0 : value;
+    }
+
+    private static boolean isAllStates(String stateId) {
+        return stateId == null || stateId.isBlank() || "all".equalsIgnoreCase(stateId) || "0".equals(stateId);
+    }
+
     @GetMapping("/getStateData")
     public ResponseEntity<List<DashBordDTO>> getStateDataByStateId(
-            @RequestParam("stateId") Long stateId,
+            @RequestParam("stateId") String stateId,
             HttpSession session,
             HttpServletRequest request) {
+
+        if (isAllStates(stateId)) {
+            DashBordDTO national = dashBoardService.getNationalDashBoardData();
+            national.setName("All");
+            if (national.getMrrCompletedOutOfTotalSanctionedPercent() == null
+                    && national.getMrrCompletedOutOfTotalSanctionedPercentforDashboaerd() != null) {
+                national.setMrrCompletedOutOfTotalSanctionedPercent(
+                        BigDecimal.valueOf(national.getMrrCompletedOutOfTotalSanctionedPercentforDashboaerd()));
+            }
+            return ResponseEntity.ok(Collections.singletonList(national));
+        }
+
+        Long selectedStateId = Long.valueOf(stateId);
 
         // Fetch the state dashboard data from the session
         List<DashBordDTO> stateDashboardDataList =
@@ -527,7 +719,7 @@ public class HomePageController {
 
         // Filter the list based on the provided stateId
         List<DashBordDTO> filteredList = stateDashboardDataList.stream()
-                .filter(dto -> Objects.equals(dto.getStateId(), stateId.intValue())) // Null-safe comparison
+                .filter(dto -> Objects.equals(dto.getStateId(), selectedStateId.intValue())) // Null-safe comparison
                 .collect(Collectors.toList());
 
         // Return the filtered data wrapped in ResponseEntity

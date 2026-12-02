@@ -56,6 +56,14 @@ public class LegacyRevenueReportService {
         return list;
     }
 
+    public List<LegacyRevenueReport> getByStateId(Integer stateId) {
+        List<LegacyRevenueReport> list = mrrViewReportRepository.findAllMrrByStateId(stateId).stream()
+                .map(legacyRevenueReportBuilder::fromMrrState)
+                .collect(Collectors.toList());
+        legacyRevenueReportBuilder.enrichStateReports(list);
+        return list;
+    }
+
     public List<LegacyRevenueReport> getGrandTotalFormatted() {
         List<LegacyRevenueReport> list = mrrViewReportRepository.findAllMrrByStateId(999).stream()
                 .map(legacyRevenueReportBuilder::fromMrrState)

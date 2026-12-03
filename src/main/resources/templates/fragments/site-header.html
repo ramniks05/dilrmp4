@@ -35,8 +35,9 @@
                 <li><a th:href="@{/reports/physical-progress-report}">Report</a></li>
                 <li><a th:href="@{/reports/download-progress-report}">Download Report</a></li>
                 <li><a th:href="@{/naksha-dashboard}">Naksha</a></li>
-                <li><a target="_blank" rel="noopener noreferrer" title="RCCMS Dashboard (opens in a new window)"
-                       href="https://wdcpmksymapservice.dolr.gov.in/vias/shared/oxvBnEldKhf26JaTSSy5bMKs4jOoB9bTvTlZV6ul2OhnOgZhzK3YQAUxF9DTaWGrF9fpHc4EtrjEflghciXmPKQWH7">RCCMS Dashboard</a></li>
+                <li><a target="_blank" rel="noopener noreferrer"
+                       title="Revenue Court Case Management System dashboard (opens in a new window)"
+                       href="https://wdcpmksymapservice.dolr.gov.in/vias/shared/oxvBnEldKhf26JaTSSy5bMKs4jOoB9bTvTlZV6ul2OhnOgZhzK3YQAUxF9DTaWGrF9fpHc4EtrjEflghciXmPKQWH7">Revenue courts (RCCMS)</a></li>
                 <li><a th:href="@{/userProfile/contact-us}">Contact Us</a></li>
             </ul>
             <a sec:authorize="!isAuthenticated()" id="myBtn" class="hp-btn hp-btn--saffron hp-nav__cta" th:href="@{/loginPage}">
@@ -55,7 +56,7 @@
         <div class="hp-gov-bar__start">
             <a href="https://www.india.gov.in/" target="_blank" rel="noopener noreferrer" title="Government of India - National Portal (opens in a new window)">
                 <span class="hp-flag" aria-hidden="true"></span>
-                <span><span lang="hi">भारत सरकार</span> | Government of India</span>
+                <span><span lang="hi">भारत सरकार</span><span class="hp-gov-bar__en"> | Government of India</span></span>
             </a>
             <span class="hp-gov-bar__sep" aria-hidden="true"></span>
             <a href="https://dilrmp.gov.in/dilrmpold" target="_blank" rel="noopener noreferrer" title="Old MIS 3.0 (opens in a new window)">Old MIS 3.0 (till 14.10.2024)</a>
@@ -66,6 +67,16 @@
         <nav class="hp-gov-bar__tools" aria-label="Accessibility tools">
             <a href="#main-content">Skip to Main Content</a>
             <a th:href="@{/site/help#screen-reader-access}">Screen Reader Access</a>
+            <button type="button" class="hp-a11y-btn" data-hp-a11y-open
+                    aria-haspopup="dialog" aria-controls="uw-main"
+                    title="Accessibility options (Ctrl+F2)"
+                    aria-label="Open accessibility options">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 32 32" fill="currentColor">
+                    <path d="M16 7a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+                    <path d="M27 7.05l-.028.008-.026.008a7.112 7.112 0 0 0-.188.055c-1.163.341-6.808 1.933-10.785 1.933-3.696 0-8.83-1.375-10.472-1.842A4.61 4.61 0 0 0 5 7.05c-1.188-.313-2 .893-2 1.996 0 1.092.98 1.612 1.972 1.985v.017l5.95 1.86c.609.232.771.47.85.677.259.662.053 1.972-.02 2.43l-.363 2.812L9.378 29.84l-.017.092-.014.08c-.145 1.009.596 1.988 2 1.988 1.225 0 1.766-.846 2-1.996.234-1.15 1.75-9.848 2.625-9.848s2.677 9.848 2.677 9.848c.235 1.15.775 1.996 2 1.996 1.408 0 2.15-.984 2-1.996a3.591 3.591 0 0 0-.047-.254l-2.04-10.92-.361-2.813c-.262-1.638-.052-2.18.02-2.306a.07.07 0 0 0 .005-.01c.067-.125.375-.405 1.092-.674l5.58-1.95c.034-.01.068-.02.101-.033 1-.375 2-.894 2-1.996 0-1.102-.811-2.31-1.999-1.998z"/>
+                </svg>
+                <span class="hp-a11y-btn__label">Accessibility</span>
+            </button>
             <div class="hp-tool-group" role="group" aria-label="Text size">
                 <button type="button" data-gigw-text="dec" aria-label="Decrease text size" title="Decrease text size">A<sup>-</sup></button>
                 <button type="button" data-gigw-text="md" aria-label="Normal text size" title="Normal text size">A</button>

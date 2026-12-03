@@ -31,17 +31,20 @@ public class SecurityHeadersConfiguration implements WebMvcConfigurer {
             "https://code.jquery.com " +
             "https://stackpath.bootstrapcdn.com " +
             "https://cdn.jsdelivr.net " +
+            "https://cdn.ux4g.gov.in " +
             "https://translation-plugin.bhashini.co.in; " +
         "style-src 'self' 'unsafe-inline' " +
             "https://fonts.googleapis.com " +
             "https://cdnjs.cloudflare.com " +
             "https://stackpath.bootstrapcdn.com " +
+            "https://cdn.ux4g.gov.in " +
             "https://translation-plugin.bhashini.co.in; " +
         "font-src 'self' " +
             "https://fonts.gstatic.com " +
-            "https://cdnjs.cloudflare.com; " +
+            "https://cdnjs.cloudflare.com " +
+            "https://cdn.ux4g.gov.in; " +
         "img-src 'self' data: https:; " +
-        "connect-src 'self' https://translation-plugin.bhashini.co.in; " +
+        "connect-src 'self' https://translation-plugin.bhashini.co.in https://cdn.ux4g.gov.in; " +
         "frame-ancestors 'none'; " +
         "base-uri 'self'; " +
         "form-action 'self'";

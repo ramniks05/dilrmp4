@@ -90,15 +90,24 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     min-height: 36px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 }
 .hp-gov-bar a { color: #e8efff; text-decoration: none; }
 .hp-gov-bar a:hover { color: #fff; text-decoration: underline; }
-.hp-gov-bar__start, .hp-gov-bar__tools { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
-.hp-gov-bar__start > a { display: inline-flex; align-items: center; gap: 8px; }
-.hp-gov-bar__sep { width: 1px; height: 14px; background: rgba(255, 255, 255, .25); }
+.hp-gov-bar__start,
+.hp-gov-bar__tools {
+    display: flex;
+    align-items: center;
+    gap: 8px 10px;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+.hp-gov-bar__start { flex: 1 1 auto; overflow: hidden; }
+.hp-gov-bar__tools { flex: 0 0 auto; }
+.hp-gov-bar__start > a { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.hp-gov-bar__sep { width: 1px; height: 14px; flex: 0 0 auto; background: rgba(255, 255, 255, .25); }
 .hp-visitors { white-space: nowrap; }
 .hp-visitors strong { color: #fff; font-weight: 700; }
 .hp-flag {
@@ -108,6 +117,29 @@
     background: linear-gradient(#ff9933 0 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%);
     box-shadow: 0 0 0 1px rgba(255, 255, 255, .25);
 }
+.hp-a11y-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    font: 600 11.5px/1 var(--ux4g-font-family-base);
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.hp-a11y-btn:hover,
+.hp-a11y-btn:focus-visible {
+    background: rgba(255, 255, 255, .18);
+    outline: 2px solid #ffc107;
+    outline-offset: 2px;
+}
+.hp-a11y-btn svg { flex: 0 0 auto; }
+
 .hp-tool-group { display: inline-flex; border: 1px solid rgba(255, 255, 255, .25); border-radius: 6px; overflow: hidden; }
 .hp-tool-group button {
     min-width: 30px;
@@ -268,9 +300,20 @@
 }
 .hp-footer__grid { position: relative; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 28px; }
 .hp-footer h2 { margin-bottom: 14px; font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
-.hp-footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.hp-footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .hp-footer a { color: #e3ebfb; text-decoration: none; font-size: 14px; font-weight: 500; }
 .hp-footer a:hover { color: #fff; text-decoration: underline; }
+/* UX4G / WCAG: footer links need a 44px touch target */
+.hp-footer__main ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 0;
+}
+.hp-footer__main ul a:focus-visible {
+    outline: 2px solid #ffc107;
+    outline-offset: 2px;
+}
 .hp-footer__logo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .hp-footer__logo img { height: 46px; width: auto; filter: brightness(0) invert(1); }
 .hp-footer__logo b { display: block; font-size: 17px; font-weight: 800; color: #fff; }
@@ -309,17 +352,42 @@
 
 .hp-footer__bottom { background: #000f2b; padding: 14px 0; font-size: 13px; }
 .hp-footer__bottom-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
-.hp-footer__bottom nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-.hp-footer__bottom a { font-size: 13px; }
-.hp-footer__bottom p { margin: 0; color: #c6d5f2; }
+.hp-footer__bottom nav { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.hp-footer__bottom a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 13px;
+    color: #e8efff;
+}
+.hp-footer__bottom a:focus-visible {
+    outline: 2px solid #ffc107;
+    outline-offset: 2px;
+}
+.hp-footer__bottom p { margin: 0; color: #e3ebfb; }
 /* ---------------- Responsive ---------------- */
+@media (max-width: 1400px) {
+    /* Page already has a top skip link; drop the duplicate to keep the gov-bar on one row. */
+    .hp-gov-bar__tools > a[href="#main-content"] { display: none; }
+}
+
+@media (max-width: 1280px) {
+    .hp-visitors { display: none; }
+    .hp-a11y-btn__label { display: none; }
+    .hp-a11y-btn { width: 28px; padding: 0; justify-content: center; }
+}
+
 @media (max-width: 1200px) {
     .hp-nav__menu > li > a { padding: 0 10px; }
+    .hp-gov-bar__tools > a[href*="screen-reader"] { display: none; }
 }
 
 @media (max-width: 992px) {
     .hp-footer__grid { grid-template-columns: 1fr 1fr; }
     .hp-product { display: none; }
+    .hp-brand-bar__inner { min-height: 68px; gap: 12px; }
+    .hp-brand__sub { display: none; }
     .hp-nav__toggle {
         display: inline-flex;
         align-items: center;
@@ -352,18 +420,46 @@
 
 @media (max-width: 768px) {
     .hp-container { padding: 0 16px; }
-    .hp-brand__en { font-size: 17px; }
-    .hp-brand__emblem { height: 46px; }
+    .hp-brand__en { font-size: 16px; }
+    .hp-brand__hi { font-size: 13px; }
+    .hp-brand__emblem { height: 42px; }
     .hp-brand__di { display: none; }
+    .hp-brand__divider { height: 36px; }
+    .hp-brand-bar__inner { min-height: 60px; }
+
+    /* Mobile gov-bar: keep flag + Hindi GOI, Accessibility, language. Hide the rest. */
+    .hp-gov-bar__en,
     .hp-gov-bar__tools > a,
     .hp-gov-bar__sep,
-    .hp-gov-bar__sep + a { display: none; }
+    .hp-gov-bar__start > a:not(:first-child),
+    .hp-gov-bar__start .hp-visitors,
+    .hp-gov-bar__tools .hp-tool-group { display: none; }
+    .hp-gov-bar__inner {
+        gap: 8px;
+        min-height: 34px;
+    }
+    .hp-gov-bar__tools { gap: 8px; margin-left: auto; }
+    .hp-a11y-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        justify-content: center;
+    }
+    .hp-a11y-btn__label { display: none; }
+    .hp-lang .bhashini-dropdown-btn {
+        width: 32px;
+        height: 32px;
+    }
+
+    .hp-nav__inner { min-height: 48px; }
+    .hp-nav__cta { height: 36px; padding: 0 14px; font-size: 13px; }
     .hp-footer__partners { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 520px) {
     .hp-footer__grid { grid-template-columns: 1fr; }
     .hp-nav__cta { padding: 0 12px; }
+    .hp-brand__en { font-size: 15px; }
 }
 
 @media print {

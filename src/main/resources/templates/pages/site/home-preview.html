@@ -88,16 +88,16 @@
             <div class="hp-panel hp-panel--map">
                 <div class="hp-panel__head hp-panel__head--map">
                     <div class="hp-chips" role="group" aria-label="Choose component for the map">
-                        <button type="button" class="hp-chip is-active" data-hp-select="clr" title="Computerization of Land Records">CLR</button>
-                        <button type="button" class="hp-chip" data-hp-select="MapDigitization" title="Digitization of Maps / FMBs / Tippans">Map digitization</button>
-                        <button type="button" class="hp-chip" data-hp-select="sro" title="Computerization of Registration Process: SROs computerized (State/UT level)">SRO computerization</button>
-                        <button type="button" class="hp-chip" data-hp-select="surveyReservey" title="Survey / Re-survey">Survey</button>
-                        <button type="button" class="hp-chip" data-hp-select="mrr" title="Modern Record Rooms">MRR</button>
-                        <button type="button" class="hp-chip" data-hp-select="linkedwithaadhaar" title="Consent-based linkage of Aadhaar with RoR">Aadhaar</button>
-                        <button type="button" class="hp-chip" data-hp-select="rccms" title="Computerization of Revenue Courts">Revenue courts</button>
-                        <button type="button" class="hp-chip" data-hp-select="legacyRegistered" title="Scanning of Legacy Registered Documents">Legacy registered</button>
-                        <button type="button" class="hp-chip" data-hp-select="legacyRevenue" title="Scanning of Legacy Revenue Records">Legacy revenue</button>
-                        <button type="button" class="hp-chip" data-hp-select="sroModernization" title="Modernization of Sub-Registrar Offices (new component in DILRMP 3.0)">SRO modernization<em class="hp-new">New</em></button>
+                        <button type="button" class="hp-chip is-active" data-hp-select="clr" title="Computerization of Land Records (CLR)">Land records</button>
+                        <button type="button" class="hp-chip" data-hp-select="MapDigitization" title="Digitization of maps, Field Measurement Books (FMBs) and Tippans">Map digitization</button>
+                        <button type="button" class="hp-chip" data-hp-select="sro" title="Computerization of Sub-Registrar Offices (SROs)">Registration offices</button>
+                        <button type="button" class="hp-chip" data-hp-select="surveyReservey" title="Survey / Re-survey">Survey / re-survey</button>
+                        <button type="button" class="hp-chip" data-hp-select="mrr" title="Modern Record Rooms (MRR)">Modern record rooms</button>
+                        <button type="button" class="hp-chip" data-hp-select="linkedwithaadhaar" title="Consent-based linkage of Aadhaar with Record of Rights (RoR)">Aadhaar with RoR</button>
+                        <button type="button" class="hp-chip" data-hp-select="rccms" title="Revenue Court Case Management System (RCCMS)">Revenue courts</button>
+                        <button type="button" class="hp-chip" data-hp-select="legacyRegistered" title="Scanning of legacy registered documents">Legacy registered deeds</button>
+                        <button type="button" class="hp-chip" data-hp-select="legacyRevenue" title="Scanning of legacy revenue records">Legacy revenue records</button>
+                        <button type="button" class="hp-chip" data-hp-select="sroModernization" title="Modernization of Sub-Registrar Offices (new in DILRMP 3.0)">SRO modernization<em class="hp-new">New</em></button>
                     </div>
                     <button type="button" class="hp-btn hp-btn--outline hp-btn--sm" onclick="downloadimage()" title="Download map as image">
                         <svg aria-hidden="true"><use th:href="${icons} + '#i-download'"/></svg>Map
@@ -154,6 +154,17 @@
                 <div class="hp-details__actions">
                     <a class="hp-btn hp-btn--saffron hp-btn--sm" href="#components">All indicators<svg aria-hidden="true"><use th:href="${icons} + '#i-arrow'"/></svg></a>
                     <a class="hp-btn hp-btn--outline hp-btn--sm" th:href="@{/reports/download-progress-report}">Download reports</a>
+                    <button type="button" class="hp-btn hp-btn--outline hp-btn--sm" data-hp-share title="Share this page view">Share</button>
+                </div>
+                <div class="hp-related" id="hp-related" aria-labelledby="hp-related-title">
+                    <h3 class="hp-mini-title" id="hp-related-title">Related information</h3>
+                    <ul class="hp-related__list">
+                        <li><a th:href="@{/reports/physical-progress-report}">Physical progress report</a></li>
+                        <li><a th:href="@{/reports/download-progress-report}">Download progress reports</a></li>
+                        <li><a th:href="@{/dashboard}">National dashboard</a></li>
+                        <li><a th:href="@{/dashboard-chart}">Progress charts</a></li>
+                        <li><a th:href="@{/site/help}">Help and glossary</a></li>
+                    </ul>
                 </div>
                 </div>
             </aside>
@@ -433,6 +444,7 @@
             <div class="hp-panel hp-panel--pad">
                 <div class="hp-trend-legend" id="hp-trend-legend" role="group" aria-label="Show or hide components"></div>
                 <div class="hp-trend" id="hp-trend"><div data-skeleton>&nbsp;</div></div>
+                <div class="hp-trend-table-wrap" id="hp-trend-table"></div>
             </div>
         </div>
     </section>

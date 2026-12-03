@@ -239,8 +239,11 @@
     function renderTrend(trend) {
         if (!trend || !trend.months || !trend.months.length) { unavailable('hp-trend'); return; }
         var hidden = {};
-        var W = 960, H = 320, L = 44, R = 16, T = 16, B = 34;
         var n = trend.months.length;
+        var narrow = window.matchMedia('(max-width: 768px)').matches;
+        var W = narrow ? 720 : 960;
+        var H = narrow ? 300 : 320;
+        var L = 48, R = 16, T = 16, B = 40;
         function x(i) { return L + (n === 1 ? 0 : i * (W - L - R) / (n - 1)); }
         function y(v) { return T + (100 - v) / 100 * (H - T - B); }
 
@@ -249,10 +252,10 @@
                 return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="hp-trend__grid"/>'
                     + '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" class="hp-trend__axis">' + v + '%</text>';
             }).join('');
-            var step = Math.max(1, Math.ceil(n / 9));
+            var step = Math.max(1, Math.ceil(n / (narrow ? 5 : 9)));
             var labels = trend.months.map(function (m, i) {
                 return i % step === 0 || i === n - 1
-                    ? '<text x="' + x(i) + '" y="' + (H - 10) + '" text-anchor="middle" class="hp-trend__axis">' + monthLabel(m) + '</text>' : '';
+                    ? '<text x="' + x(i) + '" y="' + (H - 12) + '" text-anchor="middle" class="hp-trend__axis">' + monthLabel(m) + '</text>' : '';
             }).join('');
             var lines = trend.series.map(function (s, si) {
                 if (hidden[si]) { return ''; }
@@ -269,6 +272,23 @@
                     + '<circle cx="' + x(last.i) + '" cy="' + y(last.v) + '" r="4" fill="' + colour + '"><title>' + esc(s.label) + ': ' + last.v.toFixed(1) + '%</title></circle>';
             }).join('');
             host('hp-trend').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="National progress by month">' + grid + labels + lines + '</svg>';
+        }
+
+        function renderTable() {
+            var tableHost = document.getElementById('hp-trend-table');
+            if (!tableHost) { return; }
+            var head = '<tr><th scope="col">Component</th>'
+                + trend.months.map(function (m) { return '<th scope="col">' + esc(monthLabel(m)) + '</th>'; }).join('')
+                + '</tr>';
+            var body = trend.series.map(function (s) {
+                return '<tr><th scope="row">' + esc(s.label) + '</th>'
+                    + s.values.map(function (v) {
+                        return '<td>' + (v == null ? '—' : num(v).toFixed(1) + '%') + '</td>';
+                    }).join('')
+                    + '</tr>';
+            }).join('');
+            tableHost.innerHTML = '<table class="hp-trend-table"><caption>National progress percentages by month (same data as the chart)</caption><thead>'
+                + head + '</thead><tbody>' + body + '</tbody></table>';
         }
 
         host('hp-trend-legend').innerHTML = trend.series.map(function (s, si) {
@@ -289,6 +309,16 @@
             });
         });
         draw();
+        renderTable();
+        window.addEventListener('resize', function () {
+            var nextNarrow = window.matchMedia('(max-width: 768px)').matches;
+            if (nextNarrow !== narrow) {
+                narrow = nextNarrow;
+                W = narrow ? 720 : 960;
+                H = narrow ? 300 : 320;
+                draw();
+            }
+        });
     }
 
     function renderFreshness(f) {

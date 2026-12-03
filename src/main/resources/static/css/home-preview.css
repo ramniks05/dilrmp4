@@ -87,7 +87,7 @@
     background: #fff;
 }
 .hp-panel__head--map { padding: 10px 12px; }
-.hp-panel__head--map .hp-chip { height: 30px; padding: 0 11px; font-size: 12.5px; }
+.hp-panel__head--map .hp-chip { min-height: 44px; height: auto; padding: 8px 12px; font-size: 12.5px; }
 .hp-map-title {
     position: absolute;
     top: 10px;
@@ -367,13 +367,17 @@
 /* ---------------- Map ---------------- */
 .hp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hp-chip {
-    height: 34px;
-    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    height: auto;
+    padding: 8px 14px;
     border: 1px solid var(--hp-line);
     border-radius: 999px;
     background: #fff;
     color: var(--hp-ink-2);
-    font: 600 13px/1 var(--ux4g-font-family-base);
+    font: 600 13px/1.2 var(--ux4g-font-family-base);
     cursor: pointer;
     transition: all .15s ease;
 }
@@ -563,7 +567,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
+    min-height: 44px;
+    padding: 8px 12px;
     border: 1px solid var(--hp-line);
     border-radius: 999px;
     background: #fff;
@@ -576,9 +581,54 @@
 .hp-trend-legend button small { color: var(--hp-green-strong); font-weight: 700; }
 .hp-trend-legend button small.is-down { color: var(--ux4g-color-red-700); }
 .hp-trend-legend button[aria-pressed="false"] { opacity: .45; }
-.hp-trend svg { display: block; width: 100%; height: auto; }
+.hp-trend {
+    min-height: 300px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.hp-trend svg { display: block; width: 100%; min-width: 520px; min-height: 300px; height: auto; }
 .hp-trend__grid { stroke: var(--hp-line); stroke-width: 1; }
-.hp-trend__axis { fill: var(--hp-muted); font-size: 12px; font-family: var(--ux4g-font-family-base); }
+.hp-trend__axis { fill: var(--hp-ink-2); font-size: 13px; font-family: var(--ux4g-font-family-base); }
+.hp-trend-table-wrap { margin-top: 14px; overflow-x: auto; }
+.hp-trend-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.hp-trend-table th,
+.hp-trend-table td {
+    border: 1px solid var(--hp-line);
+    padding: 8px 10px;
+    text-align: right;
+    white-space: nowrap;
+}
+.hp-trend-table th:first-child,
+.hp-trend-table td:first-child { text-align: left; }
+.hp-trend-table caption {
+    caption-side: top;
+    text-align: left;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: var(--hp-navy-900);
+}
+
+.hp-related { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hp-line); }
+.hp-related__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.hp-related__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--hp-navy-800);
+    font-weight: 600;
+    text-decoration: none;
+}
+.hp-related__list a:hover { text-decoration: underline; }
+.hp-related__list a:focus-visible { outline: 2px solid var(--hp-saffron); outline-offset: 2px; }
+.hp-share-status {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--hp-green-strong);
+}
 
 /* ---------------- Freshness + safeguards ---------------- */
 .hp-fresh { display: grid; gap: 16px; }

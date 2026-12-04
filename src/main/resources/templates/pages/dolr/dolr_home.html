@@ -8,7 +8,6 @@
     <script type="text/javascript" th:src="@{/static/js/jquery.min.js}"></script>
     <script type="text/javascript" th:src="@{/static/nlrmpmap/getDolrDashboardData.js}"></script>
     <script type="text/javascript" th:src="@{/static/nlrmpmap/highcharts.js}"></script>
-    <script type="text/javascript" th:src="@{/static/nlrmpmap/componentProgressChart.js}"></script>
 
 
 
@@ -141,35 +140,35 @@
                                 <div class="mis-stats__grid" aria-labelledby="misStatsProgress">
                                     <article class="mis-stat" data-tone="green">
                                         <span class="mis-stat__icon"><i class="fas fa-sitemap" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body"><span class="mis-stat__label">CLR completed (villages)</span><b class="mis-stat__value" id="villagesComputerizationCompleted">&hellip;</b></span>
+                                        <span class="mis-stat__body"><span class="mis-stat__label">CLR completed (villages)</span><b class="mis-stat__value" id="villagesComputerizationCompleted">&hellip;</b><small class="mis-stat__sub" id="villagesComputerizationCompletedPercent">&hellip;</small></span>
                                     </article>
                                     <article class="mis-stat" data-tone="saffron">
                                         <span class="mis-stat__icon"><i class="fas fa-map" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body"><span class="mis-stat__label">Digitized mapsheets / FMBs / tippans</span><b class="mis-stat__value" id="totalDigitizedMapsFmbTippans">&hellip;</b></span>
+                                        <span class="mis-stat__body"><span class="mis-stat__label">Digitized mapsheets / FMBs / tippans</span><b class="mis-stat__value" id="totalDigitizedMapsFmbTippans">&hellip;</b><small class="mis-stat__sub" id="digitizedMapsFmbTippansPercent">&hellip;</small></span>
                                     </article>
                                     <article class="mis-stat" data-tone="teal">
                                         <span class="mis-stat__icon"><i class="fas fa-archive" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body"><span class="mis-stat__label">Modern Record Rooms completed</span><b class="mis-stat__value" id="mrrCompleted">&hellip;</b></span>
+                                        <span class="mis-stat__body"><span class="mis-stat__label">Modern Record Rooms completed</span><b class="mis-stat__value" id="mrrCompleted">&hellip;</b><small class="mis-stat__sub" id="mrrCompletedPercent">&hellip;</small></span>
                                     </article>
                                     <article class="mis-stat" data-tone="navy">
                                         <span class="mis-stat__icon"><i class="fas fa-satellite" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body"><span class="mis-stat__label">Surveyed villages</span><b class="mis-stat__value" id="villagesDroneFlyingCompleted">&hellip;</b></span>
+                                        <span class="mis-stat__body"><span class="mis-stat__label">Survey / Re-survey Completed (Villages)</span><b class="mis-stat__value" id="villagesFinalPromulgationDone">&hellip;</b><small class="mis-stat__sub" id="surveyCompletedVillagePercent">&hellip;</small></span>
                                     </article>
                                     <article class="mis-stat" data-tone="saffron">
                                         <span class="mis-stat__icon"><i class="fas fa-balance-scale" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body"><span class="mis-stat__label">e-RCMS computerized courts</span><b class="mis-stat__value" id="revenueCourtsComputerized">&hellip;</b></span>
+                                        <span class="mis-stat__body"><span class="mis-stat__label">e-RCMS computerized courts</span><b class="mis-stat__value" id="revenueCourtsComputerized">&hellip;</b><small class="mis-stat__sub" id="totalRevenueCourtsPercent">&hellip;</small></span>
                                     </article>
                                     <article class="mis-stat" data-tone="teal">
                                         <span class="mis-stat__icon"><i class="fas fa-link" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body"><span class="mis-stat__label">Villages with Aadhaar linked to RoR</span><b class="mis-stat__value" id="villagesWith100PercentRorLinkedAadhaar">&hellip;</b></span>
+                                        <span class="mis-stat__body"><span class="mis-stat__label">Villages with Aadhaar linked to RoR</span><b class="mis-stat__value" id="villagesWith100PercentRorLinkedAadhaar">&hellip;</b><small class="mis-stat__sub" id="villagesWith100PercentRorLinkedAadhaarPercent">&hellip;</small></span>
                                     </article>
                                     <article class="mis-stat" data-tone="green">
                                         <span class="mis-stat__icon"><i class="fas fa-building" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body"><span class="mis-stat__label">SROs computerized</span><b class="mis-stat__value" id="sroComputerized">&hellip;</b><small class="mis-stat__sub">of <span id="totalSro">&hellip;</span> SROs</small></span>
+                                        <span class="mis-stat__body"><span class="mis-stat__label">SROs computerized</span><b class="mis-stat__value" id="sroComputerized">&hellip;</b><small class="mis-stat__sub"><span id="sroComputerizedPercent">&hellip;</span> of <span id="totalSro">&hellip;</span> SROs</small></span>
                                     </article>
                                     <article class="mis-stat" data-tone="navy">
                                         <span class="mis-stat__icon"><i class="fas fa-fingerprint" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body"><span class="mis-stat__label">Villages with ULPIN</span><b class="mis-stat__value" id="villagesWithUlipn">&hellip;</b></span>
+                                        <span class="mis-stat__body"><span class="mis-stat__label">Villages with ULPIN</span><b class="mis-stat__value" id="villagesWithUlipn">&hellip;</b><small class="mis-stat__sub" id="villagesWithUlipnPercent">&hellip;</small></span>
                                     </article>
                                 </div>
 
@@ -210,26 +209,6 @@
                                 <div class="col-sm-6">
                                     <div id="villagesDonutChart" style="height: 300px;"></div>
                                 </div>
-                            </div>
-                            <hr>
-                            <form>
-                                <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Select State/UT:</label>
-                                    <div class="col-sm-6">
-                                        <select class="form-control" id="stateId" name="stateId" onchange="fetchStateData();">
-                                            <option value="all" selected>All</option>
-                                            <option th:each="state : ${stateList}"
-                                                    th:value="${state.id}"
-                                                    th:text="${state.name}">
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </form>
-                            <div id="stateColumnChart" style="height: 560px; width: 100%;"></div>
-                            <div id="wait">
-                                <img th:src="@{/images/loading.gif}"  />
-                                <br />Please Wait...
                             </div>
                         </div>
 

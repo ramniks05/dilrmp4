@@ -7,8 +7,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DILRMP-MIS-4.0</title>
-    <script defer th:src="@{/static/nlrmpmap/highcharts.js}"></script>
-    <script defer th:src="@{/static/nlrmpmap/monthlyProgress.js}"></script>
     <style>
     body{background-color:var(--ux4g-bg-neutral);font-size:14px;}
         .table-bordered th, .table-bordered td {
@@ -303,6 +301,7 @@
                                         <span class="mis-stat__body">
                                             <span class="mis-stat__label">CLR completed (villages)</span>
                                             <b class="mis-stat__value" th:text="${d.villagesComputerizationCompleted != null ? #numbers.formatInteger(d.villagesComputerizationCompleted, 1, 'COMMA') : 'N/A'}">0</b>
+                                            <small class="mis-stat__sub" th:text="${d.villagesComputerizationCompletedPercent != null ? #numbers.formatDecimal(d.villagesComputerizationCompletedPercent, 1, 1) + '%' : 'N/A'}">0%</small>
                                         </span>
                                     </article>
                                     <article class="mis-stat" data-tone="saffron">
@@ -310,6 +309,7 @@
                                         <span class="mis-stat__body">
                                             <span class="mis-stat__label">Digitized mapsheets / FMBs / tippans</span>
                                             <b class="mis-stat__value" th:text="${d.totalDigitizedMapsFmbTippans != null ? #numbers.formatInteger(d.totalDigitizedMapsFmbTippans, 1, 'COMMA') : 'N/A'}">0</b>
+                                            <small class="mis-stat__sub" th:text="${d.digitizedMapsFmbTippansPercent != null ? #numbers.formatDecimal(d.digitizedMapsFmbTippansPercent, 1, 1) + '%' : 'N/A'}">0%</small>
                                         </span>
                                     </article>
                                     <article class="mis-stat" data-tone="teal">
@@ -317,13 +317,15 @@
                                         <span class="mis-stat__body">
                                             <span class="mis-stat__label">Modern Record Rooms completed</span>
                                             <b class="mis-stat__value" th:text="${d.mrrCompleted != null ? #numbers.formatInteger(d.mrrCompleted, 1, 'COMMA') : 'N/A'}">0</b>
+                                            <small class="mis-stat__sub" th:text="${d.mrrCompletedOutOfTotalSanctionedPercentforDashboaerd != null ? #numbers.formatDecimal(d.mrrCompletedOutOfTotalSanctionedPercentforDashboaerd, 1, 1) + '%' : 'N/A'}">0%</small>
                                         </span>
                                     </article>
                                     <article class="mis-stat" data-tone="navy">
                                         <span class="mis-stat__icon"><i class="fas fa-satellite" aria-hidden="true"></i></span>
                                         <span class="mis-stat__body">
-                                            <span class="mis-stat__label">Surveyed villages</span>
-                                            <b class="mis-stat__value" th:text="${d.villagesMap1Generated != null ? #numbers.formatInteger(d.villagesMap1Generated, 1, 'COMMA') : 'N/A'}">0</b>
+                                            <span class="mis-stat__label">Survey / Re-survey Completed (Villages)</span>
+                                            <b class="mis-stat__value" th:text="${d.villagesFinalPromulgationDone != null ? #numbers.formatInteger(d.villagesFinalPromulgationDone, 1, 'COMMA') : 'N/A'}">0</b>
+                                            <small class="mis-stat__sub" th:text="${d.surveyCompletedVillagePercent != null ? #numbers.formatDecimal(d.surveyCompletedVillagePercent, 1, 1) + '%' : 'N/A'}">0%</small>
                                         </span>
                                     </article>
                                     <article class="mis-stat" data-tone="saffron">
@@ -331,6 +333,7 @@
                                         <span class="mis-stat__body">
                                             <span class="mis-stat__label">e-RCMS computerized courts</span>
                                             <b class="mis-stat__value" th:text="${d.revenueCourtsComputerized != null ? #numbers.formatInteger(d.revenueCourtsComputerized, 1, 'COMMA') : 'N/A'}">0</b>
+                                            <small class="mis-stat__sub" th:text="${d.totalRevenueCourtsPercent != null ? #numbers.formatDecimal(d.totalRevenueCourtsPercent, 1, 1) + '%' : 'N/A'}">0%</small>
                                         </span>
                                     </article>
                                     <article class="mis-stat" data-tone="teal">
@@ -338,6 +341,7 @@
                                         <span class="mis-stat__body">
                                             <span class="mis-stat__label">Villages with Aadhaar linked to RoR</span>
                                             <b class="mis-stat__value" th:text="${d.villagesWith100PercentRorLinkedAadhaar != null ? #numbers.formatInteger(d.villagesWith100PercentRorLinkedAadhaar, 1, 'COMMA') : 'N/A'}">0</b>
+                                            <small class="mis-stat__sub" th:text="${d.villagesWith100PercentRorLinkedAadhaarPercent != null ? #numbers.formatDecimal(d.villagesWith100PercentRorLinkedAadhaarPercent, 1, 1) + '%' : 'N/A'}">0%</small>
                                         </span>
                                     </article>
                                     <article class="mis-stat" data-tone="green">
@@ -345,7 +349,7 @@
                                         <span class="mis-stat__body">
                                             <span class="mis-stat__label">SROs computerized</span>
                                             <b class="mis-stat__value" th:text="${d.sroComputerized != null ? #numbers.formatInteger(d.sroComputerized, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub">of <span th:text="${d.totalSro != null ? #numbers.formatInteger(d.totalSro, 1, 'COMMA') : 'N/A'}">0</span> SROs</small>
+                                            <small class="mis-stat__sub"><span th:text="${d.sroComputerizedPercent != null ? #numbers.formatDecimal(d.sroComputerizedPercent, 1, 1) + '%' : 'N/A'}">0%</span> of <span th:text="${d.totalSro != null ? #numbers.formatInteger(d.totalSro, 1, 'COMMA') : 'N/A'}">0</span> SROs</small>
                                         </span>
                                     </article>
                                     <article class="mis-stat" data-tone="navy">
@@ -353,6 +357,7 @@
                                         <span class="mis-stat__body">
                                             <span class="mis-stat__label">Villages with ULPIN</span>
                                             <b class="mis-stat__value" th:text="${d.villagesWithUlipn != null ? #numbers.formatInteger(d.villagesWithUlipn, 1, 'COMMA') : 'N/A'}">0</b>
+                                            <small class="mis-stat__sub" th:text="${d.villagesWithUlipnPercent != null ? #numbers.formatDecimal(d.villagesWithUlipnPercent, 1, 1) + '%' : 'N/A'}">0%</small>
                                         </span>
                                     </article>
                                 </div>
@@ -400,7 +405,6 @@
                                     </article>
                                 </div>
                             </section>
-                            <div th:replace="~{fragments/monthly-progress :: panel('state', ${monthlyStateName}, 'All Districts', ${monthlyDistricts})}"></div>
                         </div>
                     </div>
                 </div>

@@ -283,10 +283,6 @@ public class ReportLabels {
     public static final String PCT_CALCULATED = "% (Calculated)";
     public static final String NOS_CALCULATED = "No. (Calculated)";
 
-    public static final String STATE_INDICATOR = "State/UT: Key Performance Indicators (KPIs)";
-
-    public static final String DISTRICT_INDICATOR = "State and District : Key Performance Indicators (KPIs)";
-
     public static final String NATIONAL_PROFILE= "National - Profile Report DILRMP";
 
     public static final String STATE_PROFILE= "State/UT - Profile Report DILRMP";

@@ -178,6 +178,9 @@ public class HomePageController {
             if (Role.USER_ROLE_DISTRICT.equals(roleName)) {
                 return "district";
             }
+            if (Role.USER_ROLE_FINANCE.equals(roleName)) {
+                return "finance";
+            }
             if (Role.USER_ROLE_ADC.equals(roleName)) {
                 return "adc";
             }
@@ -279,8 +282,6 @@ public class HomePageController {
         List<DashBordDTO> stateDashboardDataList = dashBoardStateService.getStateDashBoardDataByStateIds();
         model.addAttribute("stateDashboardDataList", stateDashboardDataList);
         addStateNewComponents(stateId, model);
-        model.addAttribute("monthlyStateName", userService.getBoundry().getName());
-        model.addAttribute("monthlyDistricts", districtService.findAllDistrictByStateID(stateId));
 
         return "pages/state/state_home";
     }
@@ -354,6 +355,9 @@ public class HomePageController {
     @GetMapping("/district")
     public String loginDistrict(Model model,HttpServletRequest request) {
         UserService userService=loogedInUserUtility.getLoggedinUser();
+        if (userService == null || !Role.USER_ROLE_DISTRICT.equals(userService.getRole())) {
+            return "redirect:/loginPage";
+        }
         var loggedDistrict = districtService.findById(userService.getBoundry().getId()).get();
         Long stateId = loggedDistrict.getState().getId();
 
@@ -381,8 +385,6 @@ public class HomePageController {
         List<DashBordDTO> districtdashBoardList = dashBoardDistrictService.getDistrictDashBoardDataByLgdCode();
         model.addAttribute("districtdashBoardList",districtdashBoardList);
         addDistrictNewComponents(stateId, userService.getBoundry().getId(), model);
-        model.addAttribute("monthlyStateName", loggedDistrict.getState().getName());
-        model.addAttribute("monthlyDistrictName", loggedDistrict.getName());
         return "pages/district/district_home";
     }
 
@@ -483,11 +485,20 @@ public class HomePageController {
             responseMap.put("totalDigitizedMapsFmbTippans", nationalDashBordDTOList.getTotalDigitizedMapsFmbTippans());
             responseMap.put("mrrCompleted", nationalDashBordDTOList.getMrrCompleted());
             responseMap.put("villagesDroneFlyingCompleted", nationalDashBordDTOList.getVillagesDroneFlyingCompleted());
+            responseMap.put("villagesFinalPromulgationDone", nationalDashBordDTOList.getVillagesFinalPromulgationDone());
             responseMap.put("revenueCourtsComputerized", nationalDashBordDTOList.getRevenueCourtsComputerized());
             responseMap.put("villagesWith100PercentRorLinkedAadhaar", nationalDashBordDTOList.getVillagesWith100PercentRorLinkedAadhaar());
             responseMap.put("totalSro", nationalDashBordDTOList.getTotalSro());
             responseMap.put("sroComputerized", nationalDashBordDTOList.getSroComputerized());
             responseMap.put("villagesWithUlipn", nationalDashBordDTOList.getVillagesWithUlipn());
+            responseMap.put("villagesComputerizationCompletedPercent", nationalDashBordDTOList.getVillagesComputerizationCompletedPercent());
+            responseMap.put("digitizedMapsFmbTippansPercent", nationalDashBordDTOList.getDigitizedMapsFmbTippansPercent());
+            responseMap.put("mrrCompletedOutOfTotalSanctionedPercentforDashboaerd", nationalDashBordDTOList.getMrrCompletedOutOfTotalSanctionedPercentforDashboaerd());
+            responseMap.put("surveyCompletedVillagePercent", nationalDashBordDTOList.getSurveyCompletedVillagePercent());
+            responseMap.put("totalRevenueCourtsPercent", nationalDashBordDTOList.getTotalRevenueCourtsPercent());
+            responseMap.put("villagesWith100PercentRorLinkedAadhaarPercent", nationalDashBordDTOList.getVillagesWith100PercentRorLinkedAadhaarPercent());
+            responseMap.put("sroComputerizedPercent", nationalDashBordDTOList.getSroComputerizedPercent());
+            responseMap.put("villagesWithUlipnPercent", nationalDashBordDTOList.getVillagesWithUlipnPercent());
 
             // Return the response entity with the dashboard data
             return ResponseEntity.ok(responseMap);

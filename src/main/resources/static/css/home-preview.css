@@ -479,23 +479,11 @@
 .hp-dot.is-no { background: transparent; border: 2px solid var(--ux4g-color-neutral-300); }
 
 /* ---------------- Survey pipeline + area bars ---------------- */
-.hp-funnel { display: grid; gap: 10px; }
-.hp-funnel__row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 12px; }
-.hp-funnel__label { display: flex; flex-direction: column; font-size: 13px; font-weight: 700; color: var(--hp-ink-2); }
-.hp-funnel__label em { font-style: normal; font-weight: 500; font-size: 11.5px; color: var(--hp-muted); }
-.hp-funnel__bar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    width: var(--w, 0%);
-    min-width: 70px;
-    height: 34px;
-    padding: 0 10px;
-    border-radius: 8px;
-    background: linear-gradient(90deg, var(--hp-teal), var(--hp-navy-700));
-    color: #fff;
-    font-size: 13px;
-}
+.hp-funnel { display: grid; gap: 12px; }
+.hp-funnel__track { display: flex; background: #eceff3; }
+.hp-funnel__done { display: block; height: 100%; background: #1b8a3e; }
+.hp-funnel__left { display: block; height: 100%; background: #d64545; }
+.hp-funnel small .is-done { color: #1b7f3a; font-weight: 600; }
 .hp-area, .hp-safe { display: grid; gap: 12px; }
 .hp-area__row { display: grid; gap: 4px; }
 .hp-area__top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; color: var(--hp-ink-2); }
@@ -506,6 +494,9 @@
 .hp-area__row.is-sanctioned .hp-area__bar i { background: var(--hp-saffron); }
 .hp-area__row.is-flown .hp-area__bar i { background: var(--hp-green); }
 .hp-area__row small { font-size: 11.5px; color: var(--hp-muted); }
+.hp-funnel .hp-area__bar i { border-radius: 0; background: transparent; }
+.hp-funnel .hp-area__bar i.hp-funnel__done { background: #1b8a3e; }
+.hp-funnel .hp-area__bar i.hp-funnel__left { background: #d64545; }
 
 /* ---------------- Women owners, donuts, top lists ---------------- */
 .hp-women { display: flex; align-items: center; gap: 18px; }
@@ -902,7 +893,6 @@ a.hp-cta:hover { box-shadow: var(--ux4g-shadow-l2); }
     .hp-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hp-chain__step::after { display: none; }
     .hp-leaders, .hp-fresh__lists { grid-template-columns: 1fr; }
-    .hp-funnel__row { grid-template-columns: 110px 1fr; }
     .hp-toplist li { grid-template-columns: 110px 1fr 48px; }
     .hp-women { flex-direction: column; align-items: flex-start; }
 }

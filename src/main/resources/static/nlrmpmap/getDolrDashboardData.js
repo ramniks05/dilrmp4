@@ -21,6 +21,11 @@ var COUPLER_CHART_THEME = {
     }
 };
 
+function formatPercent(value) {
+    var n = Number(value);
+    return isFinite(n) ? n.toFixed(1) + '%' : 'N/A';
+}
+
 function formatIndianNumber(num) {
     if (num === null || num === undefined) return '0';
     const numParts = num.toString().split('.');
@@ -76,12 +81,20 @@ $(document).ready(function () {
             $('#villagesComputerizationCompleted').text(formatIndianNumber(data.villagesComputerizationCompleted || '0'));
             $('#totalDigitizedMapsFmbTippans').text(formatIndianNumber(data.totalDigitizedMapsFmbTippans || '0'));
             $('#mrrCompleted').text(formatIndianNumber(data.mrrCompleted || '0'));
-            $('#villagesDroneFlyingCompleted').text(formatIndianNumber(data.villagesDroneFlyingCompleted || '0'));
+            $('#villagesFinalPromulgationDone').text(formatIndianNumber(data.villagesFinalPromulgationDone || '0'));
             $('#revenueCourtsComputerized').text(formatIndianNumber(data.revenueCourtsComputerized || '0'));
             $('#villagesWith100PercentRorLinkedAadhaar').text(formatIndianNumber(data.villagesWith100PercentRorLinkedAadhaar || '0'));
             $('#totalSro').text(formatIndianNumber(data.totalSro || '0'));
             $('#sroComputerized').text(formatIndianNumber(data.sroComputerized || '0'));
             $('#villagesWithUlipn').text(formatIndianNumber(data.villagesWithUlipn || '0'));
+            $('#villagesComputerizationCompletedPercent').text(formatPercent(data.villagesComputerizationCompletedPercent));
+            $('#digitizedMapsFmbTippansPercent').text(formatPercent(data.digitizedMapsFmbTippansPercent));
+            $('#mrrCompletedPercent').text(formatPercent(data.mrrCompletedOutOfTotalSanctionedPercentforDashboaerd));
+            $('#surveyCompletedVillagePercent').text(formatPercent(data.surveyCompletedVillagePercent));
+            $('#totalRevenueCourtsPercent').text(formatPercent(data.totalRevenueCourtsPercent));
+            $('#villagesWith100PercentRorLinkedAadhaarPercent').text(formatPercent(data.villagesWith100PercentRorLinkedAadhaarPercent));
+            $('#sroComputerizedPercent').text(formatPercent(data.sroComputerizedPercent));
+            $('#villagesWithUlipnPercent').text(formatPercent(data.villagesWithUlipnPercent));
             if (typeof fetchStateData === 'function') {
                 fetchStateData();
             }
@@ -132,12 +145,12 @@ $(document).ready(function () {
                 }]
             }));
 
-            let villagesGeoreferenced = data.villagesDroneFlyingCompleted || 0;
+            let villagesGeoreferenced = data.villagesFinalPromulgationDone || 0;
             let villagesWithUlipn = data.villagesWithUlipn || 0;
             let villages = data.totalVillage || 0;
 
             let chartData = [
-                { name: 'Surveyed Villages', y: villagesGeoreferenced, color: '#4c6ef5' },
+                { name: 'Survey / Re-survey Completed (Villages)', y: villagesGeoreferenced, color: '#4c6ef5' },
                 { name: 'ULPIN Villages', y: villagesWithUlipn, color: '#12b886' }
             ];
 

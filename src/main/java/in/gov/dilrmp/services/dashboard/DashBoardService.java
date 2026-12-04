@@ -96,6 +96,11 @@ public class DashBoardService {
             SurveyResurveyViewReport nationalSurveyModel = nationalSurveyModels.get(0);
             nationalDTO.setVillagesMap1Generated(nationalSurveyModel.getVillagesMap1Generated());
             nationalDTO.setVillagesDroneFlyingCompleted(nationalSurveyModel.getVillagesDroneFlyingCompleted());
+            nationalDTO.setVillagesFinalPromulgationDone(nationalSurveyModel.getVillagesFinalPromulgationDone());
+            if (nationalSurveyModel.getSurveyCompletedVillagePercent() != null) {
+                nationalDTO.setSurveyCompletedVillagePercent(
+                        nationalSurveyModel.getSurveyCompletedVillagePercent().doubleValue());
+            }
             if (nationalSurveyModel.getTotalVillages() != 0) {
                 nationalDTO.setVillagesDroneFlyingCompletedPercent(
                         BigDecimal.valueOf(nationalSurveyModel.getVillagesDroneFlyingCompleted() * 100.0 / nationalSurveyModel.getTotalVillages())

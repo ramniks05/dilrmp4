@@ -161,6 +161,11 @@ public List<SurveyResurveyViewReport> getStateSurveyReportsGrandToatal() {
         else if ("SurveySanctionedbutNotStartedVillages".equals(parameter)) {
             comparator = Comparator.comparing(SurveyResurveyViewReport::getVillagesSurveySanctionNotStarted);
         }
+        else if ("FinalPromulgationDone".equals(parameter)) {
+            comparator = Comparator.comparing(
+                    SurveyResurveyViewReport::getVillagesFinalPromulgationDone,
+                    Comparator.nullsLast(Comparator.naturalOrder()));
+        }
 
         if ("DESC".equals(ascDesc)) {
             comparator = comparator.reversed();

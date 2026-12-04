@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -43,6 +45,7 @@ public class CnaBankBalanceReportController {
             model.addAttribute("totalBalance", totalBalance(reports));
             model.addAttribute("reportTitle", latestDateTitle(reports));
             model.addAttribute("availableSharedOnDates", cnaBankBalanceReportService.getDistinctSharedOnDates());
+            model.addAttribute("cnaUploadAllowed", financeUser());
             return "pages/cna/cnaBankBalanceReport :: cna-bank-balance";
         } catch (Exception e) {
             logger.error("Error loading CNA bank balance page", e);
@@ -50,6 +53,7 @@ public class CnaBankBalanceReportController {
             model.addAttribute("totalBalance", "0");
             model.addAttribute("availableSharedOnDates", List.of());
             model.addAttribute("reportTitle", "Latest Upload");
+            model.addAttribute("cnaUploadAllowed", financeUser());
             model.addAttribute("pageError", "Unable to load CNA bank balance report. Please try again.");
             return "pages/cna/cnaBankBalanceReport :: cna-bank-balance";
         }
@@ -59,6 +63,11 @@ public class CnaBankBalanceReportController {
     @ResponseBody
     public ResponseEntity<Map<String, String>> uploadExcel(@RequestParam("file") MultipartFile file) {
         Map<String, String> response = new HashMap<>();
+        if (!financeUser()) {
+            response.put("status", "error");
+            response.put("message", "Only Finance can upload the CNA bank balance file.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+        }
         try {
             int count = cnaBankBalanceReportService.uploadFromExcel(file);
             response.put("status", "success");
@@ -218,5 +227,14 @@ public class CnaBankBalanceReportController {
             }
         }
         return total.toPlainString();
+    }
+
+    private static boolean financeUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            return false;
+        }
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_FINANCE".equals(authority.getAuthority()));
     }
 }

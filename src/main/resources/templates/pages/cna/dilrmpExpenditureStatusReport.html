@@ -10,18 +10,20 @@
                             </h3>
                         </div>
                         <div class="card-body">
-                            <form id="expenditureUploadForm" enctype="multipart/form-data">
-                                <div class="form-group">
-                                    <label for="expenditureExcelFile">Select Excel File (.xlsx) - DILRMP Expenditure Status format</label>
-                                    <input type="file" id="expenditureExcelFile" name="file" class="form-control" accept=".xlsx" required />
-                                    <small class="form-text text-muted">Multiple uploads are allowed for different as on dates. Duplicate report dates are not allowed.</small>
-                                </div>
-                                <button type="button" id="uploadExpenditureReport" class="btn btn-primary">Upload</button>
-                            </form>
+                            <div th:if="${expenditureUploadAllowed}">
+                                <form id="expenditureUploadForm" enctype="multipart/form-data">
+                                    <div class="form-group">
+                                        <label for="expenditureExcelFile">Select Excel File (.xlsx) - DILRMP Expenditure Status format</label>
+                                        <input type="file" id="expenditureExcelFile" name="file" class="form-control" accept=".xlsx" required />
+                                        <small class="form-text text-muted">Multiple uploads are allowed for different as on dates. Duplicate report dates are not allowed.</small>
+                                    </div>
+                                    <button type="button" id="uploadExpenditureReport" class="btn btn-primary">Upload</button>
+                                </form>
 
-                            <div id="expenditureUploadMessage" class="mt-3"></div>
+                                <div id="expenditureUploadMessage" class="mt-3"></div>
 
-                            <hr>
+                                <hr>
+                            </div>
 
                             <p class="text-muted small">Search by report date from Excel title, e.g. <strong>DILRMP Expenditure Status as on 09.06.2026</strong>.</p>
                             <div th:if="${!#lists.isEmpty(availableReportDates)}" class="mb-3">
@@ -31,7 +33,7 @@
                                 </span>
                             </div>
                             <div class="row">
-                                <div class="col-md-6">
+                                <div th:class="${expenditureUploadAllowed} ? 'col-md-6' : 'col-md-12'">
                                     <h4>View Report</h4>
                                     <div class="card card-outline card-secondary">
                                         <div class="card-header"><strong>Search by Report As On Date</strong></div>
@@ -46,7 +48,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-6" th:if="${expenditureUploadAllowed}">
                                     <h4>Delete Report</h4>
                                     <div class="card card-outline card-danger">
                                         <div class="card-header"><strong>Delete Report</strong></div>

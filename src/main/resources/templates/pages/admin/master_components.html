@@ -1,0 +1,140 @@
+<div th:fragment="page">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title" style="font-size: 1.125rem">Master Components</h3>
+                </div>
+                <div class="card-body">
+                    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+                    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+                    <h4>Component Type</h4>
+                    <form class="form-row align-items-end mb-3" hx-post="/dolr/master-components/type" hx-target="#content" hx-swap="innerHTML">
+                        <div class="form-group col-md-6">
+                            <label for="masterTypeName">New Component Type <span class="text-danger">*</span></label>
+                            <input id="masterTypeName" name="typeName" type="text" maxlength="200" class="form-control" required
+                                   placeholder="Enter component type">
+                        </div>
+                        <div class="form-group col-md-3">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Type</button>
+                        </div>
+                    </form>
+                    <div class="form-group" style="max-width: 420px;">
+                        <label for="masterTypeId">Select Component Type</label>
+                        <select id="masterTypeId" class="form-control"
+                                hx-get="/dolr/master-components"
+                                hx-target="#content"
+                                hx-swap="innerHTML"
+                                hx-trigger="change"
+                                name="typeId">
+                            <option value="">Select Component Type</option>
+                            <option th:each="type : ${types}" th:value="${type.id}" th:text="${type.typeName}"
+                                    th:selected="${selectedTypeId != null and selectedTypeId == type.id}"></option>
+                        </select>
+                    </div>
+
+                    <div th:if="${selectedTypeId != null}">
+                        <hr>
+                        <h4>Upload Excel or Word</h4>
+                        <form class="form-row align-items-end mb-3" hx-post="/dolr/master-components/upload"
+                              hx-encoding="multipart/form-data" hx-target="#content" hx-swap="innerHTML">
+                            <input type="hidden" name="typeId" th:value="${selectedTypeId}">
+                            <div class="form-group col-md-6">
+                                <label for="masterComponentFile">Excel or Word file</label>
+                                <input id="masterComponentFile" name="file" type="file" class="form-control" required
+                                       accept=".xls,.xlsx,.docx">
+                                <small class="form-text text-muted">.xls, .xlsx or .docx, up to 10 MB. Columns: S. No. and Component, for example 1 and 1(A).</small>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-upload"></i> Upload
+                                </button>
+                            </div>
+                        </form>
+
+                        <h4 th:text="${form.update} ? 'Edit Component' : 'Add Component'">Add Component</h4>
+                        <form hx-post="/dolr/master-components/save" hx-target="#content" hx-swap="innerHTML">
+                            <input type="hidden" name="id" th:value="${form.id}">
+                            <input type="hidden" name="typeId" th:value="${selectedTypeId}">
+                            <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label for="masterParentId">Parent</label>
+                                    <select id="masterParentId" name="parentId" class="form-control">
+                                        <option value="">Top level</option>
+                                        <option th:each="node : ${parentChoices}" th:value="${node.id}" th:text="${node.path}"
+                                                th:selected="${form.parentId != null and form.parentId == node.id}"></option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-5">
+                                    <label for="masterComponentName">Component name <span class="text-danger">*</span></label>
+                                    <input id="masterComponentName" name="componentName" type="text" maxlength="500"
+                                           class="form-control" required th:value="${form.componentName}"
+                                           placeholder="Enter component or sub-component name">
+                                </div>
+                                <div class="form-group col-md-3 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary mr-2">
+                                        <i class="fas fa-save"></i>
+                                        <span th:text="${form.update} ? 'Update' : 'Save'">Save</span>
+                                    </button>
+                                    <a class="btn btn-secondary" href="#"
+                                       th:attr="hx-get=@{/dolr/master-components(typeId=${selectedTypeId})}"
+                                       hx-target="#content" hx-swap="innerHTML">Clear</a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <h4>Components</h4>
+                        <p th:if="${#lists.isEmpty(nodes)}" class="text-muted">No components for this type yet.</p>
+                        <div class="table-responsive" th:unless="${#lists.isEmpty(nodes)}">
+                            <table class="table table-bordered" id="masterComponentTable">
+                                <thead>
+                                <tr>
+                                    <th style="width:10%">S. No.</th>
+                                    <th>Component</th>
+                                    <th style="width:16%">Create Date</th>
+                                    <th style="width:28%">Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="node : ${nodes}">
+                                    <td class="text-center" th:text="${node.serialLabel}">1</td>
+                                    <td th:style="'padding-left:' + ${16 + node.depth * 24} + 'px'">
+                                        <span th:if="${node.depth > 0}">&#8627; </span>
+                                        <span th:text="${node.name}">Component</span>
+                                    </td>
+                                    <td class="text-center"
+                                        th:text="${node.createdOn != null ? #temporals.format(node.createdOn, 'dd-MM-yyyy HH:mm') : '-'}">-</td>
+                                    <td>
+                                        <a class="btn btn-sm btn-outline-secondary mr-1" href="#"
+                                           th:attr="hx-get=@{/dolr/master-components(typeId=${selectedTypeId},parentId=${node.id})}"
+                                           hx-target="#content" hx-swap="innerHTML">Add sub-component</a>
+                                        <a class="btn btn-sm btn-outline-primary mr-1" href="#"
+                                           th:attr="hx-get=@{/dolr/master-components(typeId=${selectedTypeId},id=${node.id})}"
+                                           hx-target="#content" hx-swap="innerHTML">Edit</a>
+                                        <form class="d-inline" method="post" hx-post="/dolr/master-components/delete"
+                                              hx-target="#content" hx-swap="innerHTML"
+                                              hx-confirm="Delete this component and all of its sub-components?">
+                                            <input type="hidden" name="id" th:value="${node.id}">
+                                            <input type="hidden" name="typeId" th:value="${selectedTypeId}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <style>
+        #masterComponentTable thead th {
+            background-color: var(--dilrmp-th-bg);
+            color: var(--dilrmp-th-text);
+            vertical-align: middle;
+        }
+        #masterComponentTable tbody td { vertical-align: middle; }
+    </style>
+</div>

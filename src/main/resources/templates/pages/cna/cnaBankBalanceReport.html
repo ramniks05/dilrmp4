@@ -10,18 +10,20 @@
                             </h3>
                         </div>
                         <div class="card-body">
-                            <form id="cnaUploadForm" enctype="multipart/form-data">
-                                <div class="form-group">
-                                    <label for="cnaExcelFile">Select Excel File (.xlsx)</label>
-                                    <input type="file" id="cnaExcelFile" name="file" class="form-control" accept=".xlsx" required />
-                                </div>
-                                <p class="text-muted small">More than one file can be uploaded on the same day if each file has a different “DW Report data last refreshed on” date. That header date is the Report Date used for filter and duplicate check. Bank Balance Last Shared On is kept from each row as in the sheet. The state name is shown from the CNA code.</p>
-                                <button type="button" id="uploadCnaReport" class="btn btn-primary">Upload</button>
-                            </form>
+                            <div th:if="${cnaUploadAllowed}">
+                                <form id="cnaUploadForm" enctype="multipart/form-data">
+                                    <div class="form-group">
+                                        <label for="cnaExcelFile">Select Excel File (.xlsx)</label>
+                                        <input type="file" id="cnaExcelFile" name="file" class="form-control" accept=".xlsx" required />
+                                    </div>
+                                    <p class="text-muted small">More than one file can be uploaded on the same day if each file has a different “DW Report data last refreshed on” date. That header date is the Report Date used for filter and duplicate check. Bank Balance Last Shared On is kept from each row as in the sheet. The state name is shown from the CNA code.</p>
+                                    <button type="button" id="uploadCnaReport" class="btn btn-primary">Upload</button>
+                                </form>
 
-                            <div id="uploadResponseMessage" class="mt-3"></div>
+                                <div id="uploadResponseMessage" class="mt-3"></div>
 
-                            <hr>
+                                <hr>
+                            </div>
 
                             <h4>View Report</h4>
                             <p class="text-muted small cna-date-legend"><span class="cna-date-mark"></span> A marked date in the calendar already has data.</p>

@@ -65,8 +65,17 @@ public class UserUtility {
         return userName + "@dolr";
     }
 
-    /** Fixed default for DOLR and ADMIN accounts. */
+    /** Fixed default for a DoLR account reset. */
     public static final String ADMIN_DEFAULT_PASSWORD = "Dilrmp4@dol";
+
+    /** Fixed default when an Admin account is reset. */
+    public static final String ADMIN_RESET_PASSWORD = "Dilrmp4@admin";
+
+    /** Fixed default for the Finance login created at startup. */
+    public static final String FINANCE_DEFAULT_PASSWORD = "Dilrmp4@dolr";
+
+    /** Fixed default when a Finance account is reset. */
+    public static final String FINANCE_RESET_PASSWORD = "Dilrmp4@finance";
 
     /**
      * Default password used when an administrator resets a login.
@@ -74,7 +83,7 @@ public class UserUtility {
      * BIH and 10 become Bih10@dolr.
      * ROLE_DISTRICT: username with the first character uppercase and the rest lowercase, then {@code @dolr}.
      * AZA123 becomes Aza123@dolr.
-     * ROLE_DOLR and ROLE_ADMIN: {@code Dilrmp4@dol}.
+     * ROLE_DOLR: {@code Dilrmp4@dol}. ROLE_ADMIN: {@code Dilrmp4@admin}. ROLE_FINANCE: {@code Dilrmp4@finance}.
      * ROLE_IGR: username in lowercase, then {@code @dolr}. TELIGR becomes teligr@dolr.
      */
     public static String generateResetPassword(String userName, String roleId, Integer lgdCode) {
@@ -97,8 +106,14 @@ public class UserUtility {
                     + name.substring(1).toLowerCase(Locale.ENGLISH);
             return shaped + "@dolr";
         }
-        if (Role.USER_ROLE_DOLR.equals(role) || Role.USER_ROLE_ADMIN.equals(role)) {
+        if (Role.USER_ROLE_ADMIN.equals(role)) {
+            return ADMIN_RESET_PASSWORD;
+        }
+        if (Role.USER_ROLE_DOLR.equals(role)) {
             return ADMIN_DEFAULT_PASSWORD;
+        }
+        if (Role.USER_ROLE_FINANCE.equals(role)) {
+            return FINANCE_RESET_PASSWORD;
         }
         if (Role.USER_ROLE_IGR.equals(role)) {
             return name.toLowerCase(Locale.ENGLISH) + "@dolr";

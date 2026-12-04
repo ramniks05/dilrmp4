@@ -36,7 +36,7 @@ public class DolrUnspentBalanceReportController {
             model.addAttribute("stateId", state.getId());
             model.addAttribute("stateName", state.getName());
             model.addAttribute("reportTitle", UnspentBalanceService.REPORT_TITLE);
-            model.addAttribute("componentNote", UnspentBalanceService.COMPONENT_NOTE);
+            model.addAttribute("componentNote", unspentBalanceService.getComponentNote());
             model.addAttribute("amountHeader", unspentBalanceService.getAmountHeader());
             model.addAttribute("submitted", unspentBalanceService.getLastUpdatedOn(state.getId()) != null);
             model.addAttribute("rows", unspentBalanceService.getRows(state.getId()));

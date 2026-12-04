@@ -12,22 +12,12 @@ public class OOMFReportService {
     OOMFReportRepository oomfReportRepository;
 
 
-    public OOMFReport saveOomfReportDataEntry(OOMFReport oomfReport) {
-
-        return oomfReportRepository.save(oomfReport);
-    }
-
     public List<String> getFinancialYears() {
         return oomfReportRepository.findDistinctFinancialYears();
     }
 
     public List<String> getQuarters() {
         return oomfReportRepository.findDistinctQuarters();
-    }
-
-
-    public OOMFReport findByFinancialYearAndQuarter(String financialYear, String quarter) {
-        return oomfReportRepository.findByFinancialYearAndQuarter1(financialYear, quarter);
     }
 
 

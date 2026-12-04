@@ -299,16 +299,15 @@
     pointer-events: none;
 }
 .hp-footer__grid { position: relative; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 28px; }
-.hp-footer h2 { margin-bottom: 14px; font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
-.hp-footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.hp-footer h2 { margin-bottom: 10px; font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.hp-footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .hp-footer a { color: #e3ebfb; text-decoration: none; font-size: 14px; font-weight: 500; }
 .hp-footer a:hover { color: #fff; text-decoration: underline; }
-/* UX4G / WCAG: footer links need a 44px touch target */
 .hp-footer__main ul a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 8px 0;
+    line-height: 1.3;
+    padding: 0;
 }
 .hp-footer__main ul a:focus-visible {
     outline: 2px solid #ffc107;
@@ -319,8 +318,8 @@
 .hp-footer__logo b { display: block; font-size: 17px; font-weight: 800; color: #fff; }
 .hp-footer__logo small { color: #c6d5f2; font-size: 13px; }
 .hp-footer__brand p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; }
-.hp-footer address { font-style: normal; display: grid; gap: 10px; font-size: 14px; margin: 0; }
-.hp-footer address p { display: flex; gap: 10px; margin: 0; }
+.hp-footer address { font-style: normal; display: grid; gap: 6px; font-size: 14px; margin: 0; }
+.hp-footer address p { display: flex; gap: 10px; margin: 0; line-height: 1.35; }
 .hp-footer address svg { margin-top: 2px; color: #ffc069; }
 
 .hp-footer__partners {
@@ -352,13 +351,13 @@
 
 .hp-footer__bottom { background: #000f2b; padding: 14px 0; font-size: 13px; }
 .hp-footer__bottom-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
-.hp-footer__bottom nav { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.hp-footer__bottom nav { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; }
 .hp-footer__bottom a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 8px 6px;
+    padding: 2px 0;
     font-size: 13px;
+    line-height: 1.35;
     color: #e8efff;
 }
 .hp-footer__bottom a:focus-visible {
@@ -454,6 +453,15 @@
     .hp-nav__inner { min-height: 48px; }
     .hp-nav__cta { height: 36px; padding: 0 14px; font-size: 13px; }
     .hp-footer__partners { flex-direction: column; align-items: flex-start; }
+
+    /* Larger touch targets only on mobile */
+    .hp-footer ul { gap: 2px; }
+    .hp-footer__main ul a,
+    .hp-footer__bottom a {
+        min-height: 40px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
 }
 
 @media (max-width: 520px) {

@@ -1,0 +1,372 @@
+<div th:fragment="page">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title" style="font-size: 1.125rem">Finance Expenditure</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Component Types are loaded from Master Components. A type is listed when its name contains <strong>Finance Expenditure</strong>, such as Finance Expenditure – DILRMP 2.0.</p>
+                    <p th:if="${#lists.isEmpty(componentTypes)}" class="alert alert-warning">
+                        No Component Type containing Finance Expenditure is available. Add it in Admin → Master Components, with its components and sub-components.
+                    </p>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-bordered exp-filter-table mb-0">
+                            <tbody>
+                            <tr>
+                                <td class="exp-filter-label"><strong>Component Type</strong></td>
+                                <td class="exp-filter-value">
+                                    <select id="financeDilrmp2Type" name="typeId" class="form-control form-control-sm exp-filter-select"
+                                            hx-get="/finance/dilrmp-2-expenditure/scope"
+                                            hx-trigger="change"
+                                            hx-target="#financeDilrmp2Scope"
+                                            hx-include="this"
+                                            hx-indicator="#financeDilrmp2Loading">
+                                        <option value="">Select Component Type</option>
+                                        <option th:each="type : ${componentTypes}" th:value="${type.id}" th:text="${type.typeName}"></option>
+                                    </select>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="financeDilrmp2Loading" class="htmx-indicator text-muted mb-2">
+                        <i class="fas fa-spinner fa-spin"></i> Loading...
+                    </div>
+                    <div id="financeDilrmp2Scope">
+                        <p class="text-muted mb-0">Select Component Type Finance Expenditure to show its components.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator,
+        .htmx-request.htmx-indicator { display: inline-block; }
+        .exp-filter-table { max-width: 520px; background-color: var(--ux4g-bg-neutral); }
+        .exp-filter-table td { vertical-align: middle; padding: 8px 12px; }
+        .exp-filter-label { width: 38%; white-space: nowrap; }
+        .exp-filter-select { background-color: #fff; font-weight: 600; }
+        #financeDilrmp2Table thead th {
+            background-color: var(--dilrmp-th-bg);
+            color: var(--dilrmp-th-text);
+            text-align: center;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+        #financeDilrmp2Table tbody td { vertical-align: middle; font-size: 13px; }
+        #financeDilrmp2Table .exp-revised-cell { font-weight: 600; text-align: right; background-color: var(--ux4g-bg-neutral); }
+        #financeDilrmp2Table input.form-control { font-size: 13px; padding: 4px 8px; height: auto; text-align: right; }
+        #financeDilrmp2Table input.is-invalid { border-color: #dc3545; }
+        #financeDilrmp2Table tfoot td { font-weight: 700; background-color: var(--ux4g-bg-neutral); }
+    </style>
+
+    <script>
+        function financeDilrmp2Amount(value) {
+            var text = (value || '').trim();
+            if (text === '') {
+                return null;
+            }
+            if (!/^\d+(\.\d{1,2})?$/.test(text)) {
+                return NaN;
+            }
+            return parseFloat(text);
+        }
+
+        function financeDilrmp2Revised(row) {
+            var sanctionedInput = row.querySelector('.fund-sanctioned');
+            var cancelledInput = row.querySelector('.amount-cancelled');
+            var sanctioned = financeDilrmp2Amount(sanctionedInput.value);
+            var cancelled = financeDilrmp2Amount(cancelledInput.value);
+            var revisedCell = row.querySelector('.revised-sanction');
+            sanctionedInput.classList.remove('is-invalid');
+            cancelledInput.classList.remove('is-invalid');
+            if (Number.isNaN(sanctioned) || Number.isNaN(cancelled)) {
+                revisedCell.textContent = '';
+                if (Number.isNaN(sanctioned)) {
+                    sanctionedInput.classList.add('is-invalid');
+                }
+                if (Number.isNaN(cancelled)) {
+                    cancelledInput.classList.add('is-invalid');
+                }
+                return 'Enter a valid amount with up to 2 decimal places. Amounts cannot be negative.';
+            }
+            if (cancelled !== null && sanctioned !== null && cancelled > sanctioned) {
+                cancelledInput.classList.add('is-invalid');
+                revisedCell.textContent = (sanctioned - cancelled).toFixed(2);
+                return 'Amount Cancelled cannot exceed Fund Sanctioned for S. No. ' + row.dataset.serialNo + '.';
+            }
+            if (cancelled !== null && sanctioned === null && cancelled > 0) {
+                cancelledInput.classList.add('is-invalid');
+                revisedCell.textContent = (0 - cancelled).toFixed(2);
+                return 'Amount Cancelled cannot exceed Fund Sanctioned for S. No. ' + row.dataset.serialNo + '.';
+            }
+            if (sanctioned === null && cancelled === null) {
+                revisedCell.textContent = '';
+            } else {
+                revisedCell.textContent = ((sanctioned || 0) - (cancelled || 0)).toFixed(2);
+            }
+            var released = financeDilrmp2Amount(row.querySelector('.fund-released').value);
+            if (Number.isNaN(released)) {
+                row.querySelector('.fund-released').classList.add('is-invalid');
+                return 'Fund Released is not a valid amount for S. No. ' + row.dataset.serialNo + '.';
+            }
+            row.querySelector('.fund-released').classList.remove('is-invalid');
+            return '';
+        }
+
+        function financeDilrmp2Add(total, value) {
+            if (value === null || Number.isNaN(value)) {
+                return total;
+            }
+            return total + value;
+        }
+
+        function financeDilrmp2Totals() {
+            var table = document.getElementById('financeDilrmp2Table');
+            if (!table) {
+                return;
+            }
+            var sanctioned = 0;
+            var cancelled = 0;
+            var revised = 0;
+            var released = 0;
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                sanctioned = financeDilrmp2Add(sanctioned, financeDilrmp2Amount(row.querySelector('.fund-sanctioned').value));
+                cancelled = financeDilrmp2Add(cancelled, financeDilrmp2Amount(row.querySelector('.amount-cancelled').value));
+                revised = financeDilrmp2Add(revised, financeDilrmp2Amount(row.querySelector('.revised-sanction').textContent));
+                released = financeDilrmp2Add(released, financeDilrmp2Amount(row.querySelector('.fund-released').value));
+            });
+            document.getElementById('financeDilrmp2TotalSanctioned').textContent = sanctioned.toFixed(2);
+            document.getElementById('financeDilrmp2TotalCancelled').textContent = cancelled.toFixed(2);
+            document.getElementById('financeDilrmp2TotalRevised').textContent = revised.toFixed(2);
+            document.getElementById('financeDilrmp2TotalReleased').textContent = released.toFixed(2);
+        }
+
+        function bindFinanceDilrmp2() {
+            var table = document.getElementById('financeDilrmp2Table');
+            if (!table) {
+                return;
+            }
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                var cancelledInput = row.querySelector('.amount-cancelled');
+                cancelledInput.dataset.oldValue = cancelledInput.value;
+                cancelledInput.addEventListener('focus', function () {
+                    cancelledInput.dataset.oldValue = cancelledInput.value;
+                });
+                row.querySelectorAll('.fund-sanctioned, .amount-cancelled, .fund-released').forEach(function (input) {
+                    input.oninput = function () {
+                        var message = financeDilrmp2Revised(row);
+                        if (message.indexOf('Amount Cancelled cannot exceed') === 0 && input.classList.contains('amount-cancelled')) {
+                            var previous = cancelledInput.dataset.oldValue || '';
+                            window.setTimeout(function () {
+                                cancelledInput.value = previous;
+                                financeDilrmp2Revised(row);
+                                financeDilrmp2Totals();
+                                alert(message);
+                            }, 0);
+                            return;
+                        }
+                        financeDilrmp2Totals();
+                        var box = document.getElementById('financeDilrmp2Message');
+                        if (box) {
+                            box.innerHTML = message ? '<div class="alert alert-danger">' + message + '</div>' : '';
+                        }
+                    };
+                });
+                financeDilrmp2Revised(row);
+            });
+            financeDilrmp2Totals();
+        }
+
+        function financeDilrmp2Message(type, message) {
+            var box = document.getElementById('financeDilrmp2Message');
+            if (box) {
+                box.innerHTML = '<div class="alert alert-' + type + '">' + message + '</div>';
+            }
+        }
+
+        function saveFinanceDilrmp2(event) {
+            event.preventDefault();
+            var rows = [];
+            var error = '';
+            document.querySelectorAll('#financeDilrmp2Table tbody tr').forEach(function (row) {
+                var rowError = financeDilrmp2Revised(row);
+                if (!error && rowError) {
+                    error = rowError;
+                }
+                rows.push({
+                    serialNo: row.dataset.serialNo,
+                    componentId: row.dataset.componentId,
+                    fundSanctioned: row.querySelector('.fund-sanctioned').value.trim(),
+                    amountCancelled: row.querySelector('.amount-cancelled').value.trim(),
+                    fundReleased: row.querySelector('.fund-released').value.trim()
+                });
+            });
+            if (error) {
+                financeDilrmp2Message('danger', error);
+                return false;
+            }
+            financeDilrmp2Message('info', 'Saving, please wait...');
+            fetch('/finance/dilrmp-2-expenditure/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    typeId: document.getElementById('financeDilrmp2TypeId').value,
+                    stateId: document.getElementById('financeDilrmp2StateId').value,
+                    rows: rows
+                })
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    var saved = data.status === 'success';
+                    var text = data.message || (saved ? 'Finance expenditure saved.' : 'Save failed.');
+                    if (window.Swal) {
+                        var box = document.getElementById('financeDilrmp2Message');
+                        if (box) {
+                            box.innerHTML = '';
+                        }
+                        Swal.fire({
+                            title: saved ? 'Success' : 'Error',
+                            text: text,
+                            icon: saved ? 'success' : 'error',
+                            confirmButtonText: 'OK',
+                            position: 'center'
+                        });
+                    } else {
+                        financeDilrmp2Message(saved ? 'success' : 'danger', text);
+                    }
+                })
+                .catch(function () {
+                    if (window.Swal) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Failed to save expenditure.',
+                            icon: 'error',
+                            confirmButtonText: 'OK',
+                            position: 'center'
+                        });
+                    } else {
+                        financeDilrmp2Message('danger', 'Failed to save expenditure.');
+                    }
+                });
+            return false;
+        }
+
+        if (!window.financeDilrmp2Bound) {
+            window.financeDilrmp2Bound = true;
+            document.body.addEventListener('htmx:afterSwap', function (evt) {
+                if (evt.detail.target && evt.detail.target.id === 'financeDilrmp2Form') {
+                    bindFinanceDilrmp2();
+                }
+            });
+        }
+        bindFinanceDilrmp2();
+    </script>
+</div>
+
+<div th:fragment="scope">
+    <p th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></p>
+    <p th:unless="${typeSelected}" class="text-muted mb-0">Select Component Type Finance Expenditure to show its components and sub-components.</p>
+    <div th:if="${typeSelected}">
+        <div class="table-responsive mb-3">
+            <table class="table table-bordered exp-filter-table mb-0">
+                <tbody>
+                <tr>
+                    <td class="exp-filter-label"><strong>State/UT</strong></td>
+                    <td class="exp-filter-value">
+                        <select id="financeDilrmp2State" name="stateId" class="form-control form-control-sm exp-filter-select"
+                                hx-get="/finance/dilrmp-2-expenditure/form"
+                                hx-trigger="change"
+                                hx-target="#financeDilrmp2Form"
+                                hx-include="#financeDilrmp2Type, this"
+                                hx-indicator="#financeDilrmp2Loading">
+                            <option value="">Select State/UT</option>
+                            <option th:each="state : ${states}" th:value="${state.id}" th:text="${state.name}"></option>
+                        </select>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="financeDilrmp2Form">
+            <p class="text-muted mb-0">The expenditure form opens after a State/UT is selected.</p>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="form">
+    <p th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></p>
+    <p th:unless="${showForm}" class="text-muted mb-0">The expenditure form opens after a State/UT is selected.</p>
+    <form th:if="${showForm}" id="financeDilrmp2Entry" onsubmit="return saveFinanceDilrmp2(event)">
+        <input type="hidden" id="financeDilrmp2TypeId" th:value="${entry.typeId}">
+        <input type="hidden" id="financeDilrmp2StateId" th:value="${entry.stateId}">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0" th:text="${entry.typeName + ' - ' + entry.stateName}">Finance Expenditure</h4>
+            <a th:if="${!#lists.isEmpty(entry.rows)}"
+               th:href="@{/finance/dilrmp-2-expenditure/pdf(typeId=${entry.typeId},stateId=${entry.stateId})}"
+               target="_blank" title="Download PDF">
+                <img th:src="@{/images/pdf.png}" alt="PDF" class="btn-img" width="40" height="40"/>
+            </a>
+        </div>
+        <p class="text-muted">Sanction and release for this Component Type only. Revised Sanctioned Fund = Fund Sanctioned − Amount Cancelled.</p>
+        <p th:if="${#lists.isEmpty(entry.rows)}" class="alert alert-warning mb-0">
+            No components are saved for this Component Type. Add them in Master Components, then select the State/UT again.
+        </p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(entry.rows)}">
+            <table class="table table-bordered" id="financeDilrmp2Table">
+                <thead>
+                <tr>
+                    <th style="width:10%">S. No.</th>
+                    <th>Components</th>
+                    <th style="width:14%">Fund Sanctioned</th>
+                    <th style="width:14%">Amount Cancelled</th>
+                    <th style="width:16%">Revised Sanctioned Fund</th>
+                    <th style="width:14%">Fund Released</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${entry.rows}" th:attr="data-serial-no=${row.serialLabel}, data-component-id=${row.componentId}">
+                    <td class="text-center" th:text="${row.serialLabel}">1</td>
+                    <td th:style="'padding-left:' + (${row.depth} * 24 + 8) + 'px'">
+                        <span th:if="${row.depth > 0}">&#8627; </span>
+                        <span th:text="${row.componentName}">Component</span>
+                    </td>
+                    <td>
+                        <input type="text" inputmode="decimal" class="form-control fund-sanctioned" maxlength="16"
+                               th:value="${row.fundSanctioned}" placeholder="0.00">
+                    </td>
+                    <td>
+                        <input type="text" inputmode="decimal" class="form-control amount-cancelled" maxlength="16"
+                               th:value="${row.amountCancelled}" placeholder="0.00">
+                    </td>
+                    <td class="exp-revised-cell">
+                        <span class="revised-sanction" th:text="${row.revisedSanctionedFund}"></span>
+                    </td>
+                    <td>
+                        <input type="text" inputmode="decimal" class="form-control fund-released" maxlength="16"
+                               th:value="${row.fundReleased}" placeholder="0.00">
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <td></td>
+                    <td>Total</td>
+                    <td class="text-right" id="financeDilrmp2TotalSanctioned">0.00</td>
+                    <td class="text-right" id="financeDilrmp2TotalCancelled">0.00</td>
+                    <td class="text-right exp-revised-cell" id="financeDilrmp2TotalRevised">0.00</td>
+                    <td class="text-right" id="financeDilrmp2TotalReleased">0.00</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+        <button type="submit" class="btn btn-primary" th:unless="${#lists.isEmpty(entry.rows)}">
+            <i class="fas fa-save"></i>
+            <span th:text="${entry.saved} ? 'Update Expenditure' : 'Save Expenditure'">Save Expenditure</span>
+        </button>
+        <div id="financeDilrmp2Message" class="mt-3"></div>
+    </form>
+</div>

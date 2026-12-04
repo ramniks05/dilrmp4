@@ -131,12 +131,17 @@
 
     function renderSurvey(survey) {
         if (!survey || !survey.stages) { unavailable('hp-funnel'); unavailable('hp-area'); return; }
-        var top = Math.max.apply(null, survey.stages.map(function (s) { return num(s.villages); }).concat([1]));
-        host('hp-funnel').innerHTML = survey.stages.map(function (s, i) {
-            var w = pct(s.villages, top);
-            var conv = i === 0 ? '' : '<em>' + pct(s.villages, survey.stages[i - 1].villages).toFixed(0) + '% of previous stage</em>';
-            return '<div class="hp-funnel__row"><span class="hp-funnel__label">' + esc(s.label) + conv + '</span>'
-                + '<span class="hp-funnel__bar" style="--w:' + w.toFixed(1) + '%"><b>' + indian(s.villages) + '</b></span></div>';
+        var totalVillages = num(survey.totalVillages);
+        host('hp-funnel').innerHTML = survey.stages.map(function (s) {
+            var completedVillages = num(s.villages);
+            var completedText = pct(completedVillages, totalVillages).toFixed(2);
+            var barRemainder = (100 - Number(completedText)).toFixed(2);
+            return '<div class="hp-area__row"><div class="hp-area__top"><span>' + esc(s.label) + '</span><b>'
+                + indian(completedVillages) + '</b></div>'
+                + '<span class="hp-area__bar hp-funnel__track" title="Completed ' + completedText + '%">'
+                + '<i class="hp-funnel__done" style="width:' + completedText + '%"></i>'
+                + '<i class="hp-funnel__left" style="width:' + barRemainder + '%"></i></span>'
+                + '<small><span class="is-done">' + completedText + '% completed · ' + indian(completedVillages) + ' villages</span></small></div>';
         }).join('');
         host('hp-funnel-note').textContent = indian(survey.notStarted) + ' sanctioned villages have not started survey yet. Total villages: '
             + indian(survey.totalVillages) + '.';

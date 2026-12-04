@@ -38,7 +38,8 @@
                     </a>
                 </li>
 
-                <!-- ============ Progress reports (DoLR / Admin / SoI) ============ -->
+                <!-- ============ DoLR ============ -->
+                <li class="nav-header" sec:authorize="hasRole('ROLE_DOLR') || hasRole('ROLE_ADMIN') || hasRole('ROLE_SGO')">DoLR</li>
                 <li class="nav-header" sec:authorize="hasRole('ROLE_DOLR') || hasRole('ROLE_SGO')">Progress reports</li>
 
                 <li class="nav-item" sec:authorize="hasRole('ROLE_NIC') || hasRole('ROLE_DOLR')">
@@ -69,27 +70,6 @@
                             <a href="#" hx-get="/current-status/district_profile" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                                 <i class="far fa-circle nav-icon"></i>
                                 <p>District Profile</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                <li class="nav-item" sec:authorize="hasRole('ROLE_NIC') || hasRole('ROLE_DOLR')">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-chart-line"></i>
-                        <p>Indicator Reports<i class="fas fa-angle-left right"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
-                            <a href="#" hx-get="/dolr/state-all-kpi" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>State/UT: Indicator Report</p>
-                            </a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
-                            <a href="#" hx-get="/dolr/district-all-kpi" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>State and District: Indicator Report</p>
                             </a>
                         </li>
                     </ul>
@@ -206,46 +186,33 @@
                     </ul>
                 </li>
 
-                <!-- ============ Finance (DoLR / Admin) ============ -->
-                <li class="nav-header" sec:authorize="hasRole('ROLE_DOLR')">Finance</li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
+                <!-- ============ Finance ============ -->
+                <li class="nav-header" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_FINANCE')">Finance</li>
+                <li class="nav-item" sec:authorize="hasRole('ROLE_FINANCE')">
+                    <a href="#" hx-get="/finance/dilrmp-2-expenditure" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
+                        <i class="nav-icon fas fa-file-invoice-dollar"></i>
+                        <p>Finance Expenditure</p>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_FINANCE')">
                     <a href="#" hx-get="/dolr/generic-mis-data/form" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-file-contract"></i>
                         <p>DoLR Sanction Entry</p>
                     </a>
                 </li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
-                    <a href="#" hx-get="/dolr/data-entry" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
-                        <i class="nav-icon fas fa-bullseye"></i>
-                        <p>OOMF Target Data Entry</p>
-                    </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
-                    <a href="#" hx-get="/dolr/dilrmp-expenditure-status/form" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
-                        <i class="nav-icon fas fa-edit"></i>
-                        <p>Expenditure Status Entry</p>
-                    </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
+                <li class="nav-item" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_FINANCE')">
                     <a href="#" hx-get="/dolr/dilrmp-expenditure-status" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-chart-bar"></i>
                         <p>Expenditure Status Report</p>
                     </a>
                 </li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
+                <li class="nav-item" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_FINANCE')">
                     <a href="#" hx-get="/dolr/cna-bank-balance" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-university"></i>
                         <p>CNA Bank Balance Report</p>
                     </a>
                 </li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
-                    <a href="#" hx-get="/dolr/prayas-darpan" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link"
-                       title="PRAYAS / DARPAN push history — check if monthly data went through">
-                        <i class="nav-icon fas fa-share-square"></i>
-                        <p>PRAYAS Push Log</p>
-                    </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
+                <li class="nav-item" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_FINANCE')">
                     <a href="#" hx-get="/dolr/unspent-balance/report" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-rupee-sign"></i>
                         <p>Unspent Balance Report</p>
@@ -264,12 +231,6 @@
                     <a href="#" hx-get="/state/state-mis-data/form" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-landmark"></i>
                         <p>State MIS Data Entry</p>
-                    </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ROLE_STATE')">
-                    <a href="#" hx-get="/state/unspent-balance/form" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
-                        <i class="nav-icon fas fa-rupee-sign"></i>
-                        <p>Unspent Balance Data Entry</p>
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('ROLE_STATE') || hasRole('ROLE_IGR')">
@@ -315,8 +276,17 @@
                     </a>
                 </li>
 
+                <!-- ============ Finance (State) ============ -->
+                <li class="nav-header" sec:authorize="hasRole('ROLE_STATE')">Finance</li>
+                <li class="nav-item" sec:authorize="hasRole('ROLE_STATE')">
+                    <a href="#" hx-get="/state/unspent-balance/form" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
+                        <i class="nav-icon fas fa-rupee-sign"></i>
+                        <p>Unspent Balance Data Entry</p>
+                    </a>
+                </li>
+
                 <!-- ============ Administration ============ -->
-                <li class="nav-header" sec:authorize="hasAnyRole('ROLE_STATE','ROLE_ADMIN')">Administration</li>
+                <li class="nav-header" sec:authorize="hasAnyRole('ROLE_STATE','ROLE_ADMIN','ROLE_DOLR')">Administration</li>
                 <li class="nav-item" sec:authorize="hasRole('ROLE_STATE')">
                     <a href="#" hx-get="/userProfile/user-list" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-users-cog"></i>
@@ -327,6 +297,25 @@
                     <a href="#" hx-get="/userProfile/admin-user-list" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-users-cog"></i>
                         <p>User Management</p>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_DOLR')">
+                    <a href="#" hx-get="/userProfile/reset-password" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
+                        <i class="nav-icon fas fa-key"></i>
+                        <p>Reset Password</p>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
+                    <a href="#" hx-get="/dolr/master-components" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
+                        <i class="nav-icon fas fa-sitemap"></i>
+                        <p>Master Components</p>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
+                    <a href="#" hx-get="/dolr/prayas-darpan" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link"
+                       title="PRAYAS / DARPAN push history — check if monthly data went through">
+                        <i class="nav-icon fas fa-share-square"></i>
+                        <p>PRAYAS Push Log</p>
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
@@ -417,6 +406,7 @@
     <th:block sec:authorize="hasRole('ROLE_DOLR')">DoLR, Ministry</th:block>
     <th:block sec:authorize="hasRole('ROLE_STATE')">State / UT</th:block>
     <th:block sec:authorize="hasRole('ROLE_DISTRICT')">District</th:block>
+    <th:block sec:authorize="hasRole('ROLE_FINANCE')">Finance</th:block>
     <th:block sec:authorize="hasRole('ROLE_ADC')">ADC</th:block>
     <th:block sec:authorize="hasRole('ROLE_IGR')">IGR / Registration</th:block>
     <th:block sec:authorize="hasRole('ROLE_STATEULB')">State Naksha (ULB)</th:block>

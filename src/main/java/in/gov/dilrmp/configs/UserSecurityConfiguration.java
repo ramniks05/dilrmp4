@@ -110,6 +110,22 @@ public class UserSecurityConfiguration {
                                                 .hasRole("DOLR")
                                                 .requestMatchers("/dolr/add-new-district", "/dolr/add-new-district/**")
                                                 .hasAnyRole("DOLR","ADMIN")
+                                                .requestMatchers("/dolr/master-components", "/dolr/master-components/**")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers("/dolr/prayas-darpan", "/dolr/prayas-darpan/**")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers("/finance", "/finance/**")
+                                                .hasAnyAuthority("ROLE_FINANCE")
+                                                .requestMatchers("/district")
+                                                .hasRole("DISTRICT")
+                                                .requestMatchers(
+                                                        "/dolr/generic-mis-data/**",
+                                                        "/dolr/dilrmp-expenditure-status",
+                                                        "/dolr/dilrmp-expenditure-status/**",
+                                                        "/dolr/cna-bank-balance",
+                                                        "/dolr/cna-bank-balance/**",
+                                                        "/dolr/unspent-balance/**")
+                                                .hasAnyRole("DOLR","ADMIN","FINANCE")
                                                 .requestMatchers("/state/state-profile-word/**")
                                                 .denyAll()
                                                 .requestMatchers("/dolr/**")

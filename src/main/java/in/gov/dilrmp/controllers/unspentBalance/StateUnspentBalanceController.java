@@ -39,7 +39,7 @@ public class StateUnspentBalanceController {
             State state = loggedInState();
             model.addAttribute("stateName", state.getName());
             model.addAttribute("reportTitle", UnspentBalanceService.REPORT_TITLE);
-            model.addAttribute("componentNote", UnspentBalanceService.COMPONENT_NOTE);
+            model.addAttribute("componentNote", unspentBalanceService.getComponentNote());
             model.addAttribute("amountHeader", unspentBalanceService.getAmountHeader());
             model.addAttribute("rows", unspentBalanceService.getRows(state.getId()));
             return "pages/unspentBalance/state_unspent_balance_form :: unspent-balance-form";

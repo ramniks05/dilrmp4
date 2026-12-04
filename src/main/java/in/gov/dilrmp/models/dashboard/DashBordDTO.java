@@ -98,6 +98,8 @@ public class DashBordDTO {
 
     private BigDecimal villagesDroneFlyingCompletedPercent;
 
+    private Integer villagesFinalPromulgationDone;
+
     private Double SurveyCompletedVillagePercent;
 
     //RCMS Filed Name...................

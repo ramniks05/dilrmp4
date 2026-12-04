@@ -81,6 +81,13 @@
                             <div class="mt-2" id="asOnDateReport" th:if="${reportReady}">
                                 <h4 class="text-center font-weight-bold mb-2" style="font-size: 18px;"
                                     th:text="${selectedComponent.label + ' - As on ' + #temporals.format(asOnDate, 'dd-MM-yyyy')}"></h4>
+                                <div class="form-row justify-content-end mb-2">
+                                    <div class="col-md-4">
+                                        <label for="asOnDateSearch">Search</label>
+                                        <input type="search" id="asOnDateSearch" class="form-control"
+                                               placeholder="Search State/UT or any value" autocomplete="off">
+                                    </div>
+                                </div>
                                 <div th:replace="~{__${reportFragment}__ :: reportTable}"></div>
                             </div>
                             <style>
@@ -100,9 +107,15 @@
                                 #ui-datepicker-div .ui-state-disabled { opacity: 0.35; }
                                 #ui-datepicker-div select { font-size: 13px; padding: 1px; }
                                 #asOnDateReport .table-responsive {
-                                    max-height: calc(100vh - 230px);
-                                    overflow: auto;
+                                    max-height: none;
+                                    height: auto;
+                                    overflow-x: auto;
+                                    overflow-y: clip;
                                     position: relative;
+                                }
+                                #asOnDateReport thead {
+                                    position: relative;
+                                    z-index: 4;
                                 }
                                 #asOnDateReport table {
                                     border-collapse: separate !important;
@@ -371,10 +384,89 @@
                                 window.asOnDateClearColor = function (color) {
                                     return !color || color === 'transparent' || color === 'rgba(0, 0, 0, 0)';
                                 };
+                                window.pinAsOnDateHeader = function () {
+                                    var root = document.getElementById('asOnDateReport');
+                                    if (!root) {
+                                        return;
+                                    }
+                                    var table = root.querySelector('table');
+                                    if (!table) {
+                                        return;
+                                    }
+                                    var heads = table.querySelectorAll('thead');
+                                    if (!heads.length) {
+                                        return;
+                                    }
+                                    var top = table.getBoundingClientRect().top;
+                                    var headerHeight = 0;
+                                    for (var i = 0; i < heads.length; i++) {
+                                        headerHeight += heads[i].getBoundingClientRect().height;
+                                    }
+                                    var bottom = table.getBoundingClientRect().bottom;
+                                    var offset = 0;
+                                    if (top < 0 && bottom > headerHeight) {
+                                        offset = Math.min(-top, bottom - headerHeight);
+                                    }
+                                    var shift = offset ? 'translate3d(0,' + offset + 'px,0)' : '';
+                                    for (var h = 0; h < heads.length; h++) {
+                                        heads[h].style.transform = shift;
+                                    }
+                                };
+                                window.bindAsOnDateSearch = function () {
+                                    var input = document.getElementById('asOnDateSearch');
+                                    var root = document.getElementById('asOnDateReport');
+                                    if (!input || !root || input.getAttribute('data-bound') === '1') {
+                                        return;
+                                    }
+                                    input.setAttribute('data-bound', '1');
+                                    var hideBuiltInSearch = function () {
+                                        var table = root.querySelector('table');
+                                        if (!table || !window.jQuery || !jQuery.fn.DataTable || !jQuery.fn.DataTable.isDataTable(table)) {
+                                            return;
+                                        }
+                                        var wrapper = table.closest('.dataTables_wrapper');
+                                        var builtIn = wrapper && wrapper.querySelector('.dataTables_filter');
+                                        if (builtIn) {
+                                            builtIn.style.display = 'none';
+                                        }
+                                    };
+                                    hideBuiltInSearch();
+                                    window.setTimeout(hideBuiltInSearch, 0);
+                                    input.addEventListener('input', function () {
+                                        var query = input.value.trim().toLowerCase();
+                                        var table = root.querySelector('table');
+                                        if (!table) {
+                                            return;
+                                        }
+                                        if (window.jQuery && jQuery.fn.DataTable && jQuery.fn.DataTable.isDataTable(table)) {
+                                            jQuery(table).DataTable().search(query).draw();
+                                            var filter = table.closest('.dataTables_wrapper');
+                                            if (filter) {
+                                                var builtIn = filter.querySelector('.dataTables_filter');
+                                                if (builtIn) {
+                                                    builtIn.style.display = 'none';
+                                                }
+                                            }
+                                        } else {
+                                            var rows = table.querySelectorAll('tbody > tr');
+                                            for (var i = 0; i < rows.length; i++) {
+                                                var match = !query || rows[i].textContent.toLowerCase().indexOf(query) !== -1;
+                                                rows[i].style.display = match ? '' : 'none';
+                                            }
+                                        }
+                                        if (window.pinAsOnDateHeader) {
+                                            window.pinAsOnDateHeader();
+                                        }
+                                    });
+                                };
                                 window.scheduleAsOnDateFreeze = function () {
                                     window.freezeAsOnDateReport();
+                                    window.pinAsOnDateHeader();
+                                    window.bindAsOnDateSearch();
                                     window.requestAnimationFrame(function () {
                                         window.freezeAsOnDateReport();
+                                        window.pinAsOnDateHeader();
+                                        window.bindAsOnDateSearch();
                                     });
                                 };
                                 if (document.readyState === 'loading') {
@@ -393,6 +485,15 @@
                                     window.scheduleAsOnDateFreeze();
                                 };
                                 window.addEventListener('resize', window._asOnDateFreezeResize);
+                                if (window._asOnDateHeaderScroll) {
+                                    window.removeEventListener('scroll', window._asOnDateHeaderScroll);
+                                }
+                                window._asOnDateHeaderScroll = function () {
+                                    if (window.pinAsOnDateHeader) {
+                                        window.pinAsOnDateHeader();
+                                    }
+                                };
+                                window.addEventListener('scroll', window._asOnDateHeaderScroll, { passive: true });
                                 if (!window._asOnDateFreezeHtmx) {
                                     window._asOnDateFreezeHtmx = true;
                                     document.body.addEventListener('htmx:afterSettle', function (evt) {

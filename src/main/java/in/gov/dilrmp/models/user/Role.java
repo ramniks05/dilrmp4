@@ -24,6 +24,7 @@ public class Role {
     public static final String USER_ROLE_DOLR ="ROLE_DOLR";
     public static final String USER_ROLE_STATE ="ROLE_STATE";
     public static final String USER_ROLE_DISTRICT = "ROLE_DISTRICT";
+    public static final String USER_ROLE_FINANCE = "ROLE_FINANCE";
     public static final String USER_ROLE_IGR = "ROLE_IGR";
 
     public static final String USER_ROLE_ADMIN = "ROLE_ADMIN";

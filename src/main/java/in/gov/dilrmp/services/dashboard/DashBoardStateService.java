@@ -1,6 +1,5 @@
 package in.gov.dilrmp.services.dashboard;
 
-import in.gov.dilrmp.constants.ReportLabels;
 import in.gov.dilrmp.models.administrativeBoundry.State;
 import in.gov.dilrmp.models.dashboard.DashBordDTO;
 import in.gov.dilrmp.models.reportDTO.MapDigitizationReport.MapDigitizationReport;
@@ -117,9 +116,12 @@ public class DashBoardStateService {
                     .orElseThrow(() -> new RuntimeException("Data not found for ID: " + s.getId()));
 
             stateDTO.setVillagesMap1Generated(stateSurveyModel.getVillagesMap1Generated());
-            stateDTO.setVillagesDroneFlyingCompleted(stateSurveyModel.getVillagesFinalPromulgationDone());
+            stateDTO.setVillagesFinalPromulgationDone(stateSurveyModel.getVillagesFinalPromulgationDone());
             stateDTO.setVillagesDroneFlyingCompleted(stateSurveyModel.getVillagesDroneFlyingCompleted());
             stateDTO.setVillagesDroneFlyingCompletedPercent(stateSurveyModel.getSurveyCompletedVillagePercent());
+            if (stateSurveyModel.getSurveyCompletedVillagePercent() != null) {
+                stateDTO.setSurveyCompletedVillagePercent(stateSurveyModel.getSurveyCompletedVillagePercent().doubleValue());
+            }
 
 
             //STATE RCMS  Level the entity to DTO
@@ -155,6 +157,7 @@ public class DashBoardStateService {
             stateDTO.setMrrCompleted(stateMRRModel.getMrrCompleted());
             stateDTO.setMrrSanctioned(stateMRRModel.getMrrSanctioned());
             stateDTO.setMrrCompletedOutOfTotalSanctionedPercent(BigDecimal.valueOf(stateMRRModel.getMrrCompletedOutOfSanctionedPercent()));
+            stateDTO.setMrrCompletedOutOfTotalSanctionedPercentforDashboaerd(stateMRRModel.getMrrCompletedOutOfSanctionedPercent());
             stateDTO.setMrrCompletedOutOfTotalTehsilsPercent(stateMRRModel.getMrrCompletedOutOfTotalTehsilsPercent());
 
 
@@ -717,37 +720,5 @@ public class DashBoardStateService {
 
 
         return  rr3;
-    }
-
-    public Map<String, String> createLabels() {
-        Map<String, String> labels = new HashMap<>();
-        labels.put("serialNumber", ReportLabels.SERIAL_NUMBER);
-        labels.put("stateUT", ReportLabels.STATE_UT);
-        labels.put("totalDistricts", ReportLabels.TOTAL_DISTRICTS);
-        labels.put("districtName", ReportLabels.DISTRICT_NAME);
-        labels.put("totalTehsils", ReportLabels.TOTAL_TEHSILS);
-        labels.put("total", ReportLabels.TOTAL);
-        labels.put("digitized", ReportLabels.DIGITIZED);
-        labels.put("totalVillages", ReportLabels.TOTAL_VILLAGES);
-        labels.put("villageWhereCLRComplted", ReportLabels.VILLAGES_WHERE_CLR_COMPLETED);
-        labels.put("numberOfVillages", ReportLabels.NUMBER_OF_VILLAGES);
-        labels.put("clrCompleted", ReportLabels.CLR_COMPLETED);
-        labels.put("noOfCadastralMapsFmBsTippans", ReportLabels.NO_OF_CADASTRAL_MAPS_FMBS_TIPPANS);
-        labels.put("digitzedCadastralMapsFmBsTippans", ReportLabels.DIGITIZED_CADASTRAL_MAPS_FMBS_TIPPANS);
-        labels.put("sros", ReportLabels.SROS);
-        labels.put("computerizedsros", ReportLabels.COMPUTERIZED_SROS);
-        labels.put("computerized", ReportLabels.COMPUTERIZED);
-        labels.put("numberOfSRO", ReportLabels.NO_OF_SROS);
-        labels.put("villageWhereCadatralMapLinkToROR", ReportLabels.VILLAGE_WHERE_CADASTRAL_MAPS_LINKED_TO_ROR);
-        labels.put("srosLinkedWithLandRecordsRor", ReportLabels.SROS_LINKED_WITH_LAND_RECORDS_ROR);
-        labels.put("sroIntegratedWithLandRecords", ReportLabels.SROS_INTEGRATED_WITH_LAND_RECORDS);
-        labels.put("number", ReportLabels.NO);
-        labels.put("percentage", ReportLabels.PERCENTAGE);
-        labels.put("districtreportName", ReportLabels.DISTRICT_INDICATOR);
-        labels.put("statereportName", ReportLabels.STATE_INDICATOR);
-        labels.put("grandTotal", ReportLabels.GRAND_TOTAL);
-        labels.put("nationareportName", ReportLabels.NATIONAL_PROFILE);
-        labels.put("statereportName", ReportLabels.STATE_PROFILE);
-        return labels;
     }
 }

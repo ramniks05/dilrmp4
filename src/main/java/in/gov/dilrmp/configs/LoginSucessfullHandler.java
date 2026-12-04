@@ -30,6 +30,7 @@ public class LoginSucessfullHandler extends SavedRequestAwareAuthenticationSucce
 
         session.setAttribute("user", userDetails.getUser().getUserName());
         session.setAttribute("userid",userDetails.getUser().getId());
+        String role = userDetails.getRole() == null ? "" : userDetails.getRole().trim();
         String redirectURL = request.getContextPath();
         /*userRepositry.updateUserActive(userDetails.getUser().getUserName(),true);
 
@@ -41,48 +42,52 @@ public class LoginSucessfullHandler extends SavedRequestAwareAuthenticationSucce
 
         }
         else{*/
-        if (userDetails.getRole().equals(Role.USER_ROLE_STATE)  ) {
+        if (role.equals(Role.USER_ROLE_STATE)  ) {
             redirectURL = "state";
         }
-        else if (userDetails.getRole().equals(Role.USER_ROLE_ULB)) {
+        else if (role.equals(Role.USER_ROLE_ULB)) {
             redirectURL = "ulb";
             // check for commit4
         }
-        else if (userDetails.getRole().equals(Role.USER_ROLE_STATEULB)) {
+        else if (role.equals(Role.USER_ROLE_STATEULB)) {
             redirectURL = "ulb/naksha-home";
             // check for commit4
         }
 
-        else if (userDetails.getRole().equals(Role.USER_ROLE_GD)) {
+        else if (role.equals(Role.USER_ROLE_GD)) {
             redirectURL = "ulb/naksha-mis-venderdata/form";
             // check for commit4
         }
-        else if (userDetails.getRole().equals(Role.USER_ROLE_DISTRICT)) {
+        else if (role.equals(Role.USER_ROLE_DISTRICT)) {
             redirectURL = "district";
             // check for commit4
-        } else if (userDetails.getRole().equals(Role.USER_ROLE_ADC)) {
+        } else if (role.equals(Role.USER_ROLE_FINANCE)
+                || FinanceAccessSeeder.FINANCE_USERNAME.equalsIgnoreCase(userDetails.getUsername())) {
+            redirectURL = "finance";
+        } else if (role.equals(Role.USER_ROLE_ADC)) {
             redirectURL = "adc";
             // check for commit4
         }
-        else if (userDetails.getRole().equals(Role.USER_ROLE_DOLR)) {
+        else if (role.equals(Role.USER_ROLE_DOLR)) {
             redirectURL = "dolr";
-        }else if (userDetails.getRole().equals(Role.USER_ROLE_ADMIN)) {
+        }else if (role.equals(Role.USER_ROLE_ADMIN)) {
             redirectURL = "dolr";
         }
-        else if (userDetails.getRole().equals(Role.USER_ROLE_IGR)) {
+        else if (role.equals(Role.USER_ROLE_IGR)) {
             redirectURL = "igr";
         }
-        else if (userDetails.getRole().equals(Role.USER_ROLE_SGO)) {
+        else if (role.equals(Role.USER_ROLE_SGO)) {
             redirectURL = "sgo/monitor";
 
         }
        else {
-            redirectURL = "/success";
+            redirectURL = "loginPage";
         }
         //}
 
         session.setAttribute("redirectURL", redirectURL);
-        response.sendRedirect(redirectURL);
+        String target = redirectURL.startsWith("/") ? redirectURL : "/" + redirectURL;
+        response.sendRedirect(request.getContextPath() + target);
 
     }
 }

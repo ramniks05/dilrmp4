@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -40,6 +42,7 @@ public class DilrmpExpenditureStatusReportController {
             List<DilrmpExpenditureStatusReport> reports = expenditureStatusReportService.getLatestUploadReport();
             populateReportModel(model, reports, "Latest Upload");
             model.addAttribute("availableReportDates", expenditureStatusReportService.getDistinctReportAsOnDates());
+            model.addAttribute("expenditureUploadAllowed", financeUser());
             return "pages/cna/dilrmpExpenditureStatusReport :: dilrmp-expenditure-status";
         } catch (Exception e) {
             logger.error("Error loading DILRMP expenditure status page", e);
@@ -55,6 +58,7 @@ public class DilrmpExpenditureStatusReportController {
             model.addAttribute("cnaBalanceHeader", "CNA Balance");
             model.addAttribute("totals", emptyTotals());
             model.addAttribute("availableReportDates", List.of());
+            model.addAttribute("expenditureUploadAllowed", financeUser());
             model.addAttribute("pageError", "Unable to load DILRMP expenditure status report. Please try again.");
             return "pages/cna/dilrmpExpenditureStatusReport :: dilrmp-expenditure-status";
         }
@@ -64,6 +68,11 @@ public class DilrmpExpenditureStatusReportController {
     @ResponseBody
     public ResponseEntity<Map<String, String>> uploadExcel(@RequestParam("file") MultipartFile file) {
         Map<String, String> response = new HashMap<>();
+        if (!financeUser()) {
+            response.put("status", "error");
+            response.put("message", "Only Finance can upload the expenditure status file.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+        }
         try {
             int count = expenditureStatusReportService.uploadFromExcel(file);
             response.put("status", "success");
@@ -86,6 +95,11 @@ public class DilrmpExpenditureStatusReportController {
     @ResponseBody
     public ResponseEntity<Map<String, String>> deleteLatestUpload() {
         Map<String, String> response = new HashMap<>();
+        if (!financeUser()) {
+            response.put("status", "error");
+            response.put("message", "Only Finance can delete an expenditure status report.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+        }
         try {
             int count = expenditureStatusReportService.deleteLatestUpload();
             response.put("status", "success");
@@ -108,6 +122,11 @@ public class DilrmpExpenditureStatusReportController {
     public ResponseEntity<Map<String, String>> deleteByReportAsOnDate(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate reportAsOnDate) {
         Map<String, String> response = new HashMap<>();
+        if (!financeUser()) {
+            response.put("status", "error");
+            response.put("message", "Only Finance can delete an expenditure status report.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+        }
         try {
             int count = expenditureStatusReportService.deleteByReportAsOnDate(reportAsOnDate);
             response.put("status", "success");
@@ -345,5 +364,14 @@ public class DilrmpExpenditureStatusReportController {
             return "0.00";
         }
         return value.setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    private static boolean financeUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            return false;
+        }
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_FINANCE".equals(authority.getAuthority()));
     }
 }

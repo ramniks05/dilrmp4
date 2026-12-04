@@ -12,7 +12,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.List;
-import java.util.Map;
 
 
 @Controller
@@ -96,52 +95,5 @@ public class RankingReportController {
             return "pages/error/error-page::error-page";
         }
     }
-
-
-    @GetMapping("/state-all-kpi")
-    public String stateAllkpiView(Model model, HttpSession session) {
-        try {
-            // Fetch labels
-            Map<String, String> labels = dashBoardDistrictService.createLabels();
-            model.addAttribute("labels", labels);
-
-            List<DashBordDTO> reportData = dashBoardStateService.getStateDashBoardDataByStateIds();
-            model.addAttribute("reportData", reportData);
-
-            session.setAttribute("reportData", reportData);
-
-            return "pages/rankingReports/state_all_kpi_report::state-all-kpi";
-        } catch (Exception e) {
-            // Log the exception
-            Logger logger = LoggerFactory.getLogger(getClass());
-            logger.error("Error occurred while fetching state KPI data", e);
-
-            return "pages/error/error-page::error-page";
-        }
-    }
-
-
-    @GetMapping("/district-all-kpi")
-    public String districtAllkpiView(Model model, HttpSession session) {
-        try {
-            // Fetch labels
-            Map<String, String> labels = dashBoardDistrictService.createLabels();
-            model.addAttribute("labels", labels);
-
-            List<DashBordDTO> reportData = dashBoardDistrictService.getDistrictDashBoardDataByLgdCode();
-            model.addAttribute("reportData", reportData);
-
-            session.setAttribute("reportDataDistrict", reportData);
-
-            return "pages/rankingReports/district_all_kpi_report::district-all-kpi";
-        } catch (Exception e) {
-             Logger logger = LoggerFactory.getLogger(getClass());
-            logger.error("Error occurred while fetching district KPI data", e);
-
-            return "pages/error/error-page::error-page";
-        }
-    }
-
-
 
 }

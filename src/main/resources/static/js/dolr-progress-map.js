@@ -10,6 +10,13 @@
     var SERVICE_TOKEN = "RC8vcGojsNt3GLCKzRWLKMVSh4e-HQVPx3QaXecXrUwIFIB37XRG_aJwIsX6bMd7";
     var STORE_KEY = "dilrmp.dolrProgressMap.v1";
     var PALETTE = ["#059212", "#FFDB00", "#FF9A00", "#FF0000", "#1d4ed8", "#7c3aed", "#0891b2", "#db2777", "#65a30d", "#78350f"];
+    /* Older or short State/UT names (letters only, lower case) to State LGD code. */
+    var NAME_ALIASES = {
+        orissa: "21", pondicherry: "34", uttaranchal: "5", jk: "1", jandk: "1",
+        an: "35", andn: "35", anislands: "35", nct: "7", newdelhi: "7",
+        dnh: "38", dnhdd: "38", dnhanddd: "38", dadraandnagarhavelianddamananddiu: "38", damananddiu: "38", dadraandnagarhaveli: "38",
+        telengana: "36", chattisgarh: "22", chhatisgarh: "22", tamilnadu: "33"
+    };
     var FONT = "'Segoe UI', 'Noto Sans', Arial, sans-serif";
 
     var states = [];          // [{ lgd, name, rings, labelPoint, labelSize }]
@@ -141,7 +148,7 @@
                 '<button type="button" class="btn btn-outline-danger dpm-g-remove" title="Remove group" aria-label="Remove group">&times;</button>' +
                 '</div></div>' +
                 '<textarea class="form-control form-control-sm mt-2 dpm-g-codes" rows="2" aria-label="State LGD codes or names" ' +
-                'placeholder="State LGD codes or names, separated by commas, e.g. 27, 33, Kerala"></textarea>';
+                'placeholder="State/UT names or LGD codes, one per line or separated by commas, e.g. Maharashtra, Kerala, 33"></textarea>';
             var color = row.querySelector(".dpm-g-color");
             var label = row.querySelector(".dpm-g-label");
             var codes = row.querySelector(".dpm-g-codes");
@@ -186,10 +193,14 @@
         }
         var n = normName(token);
         if (!n) { return null; }
+        if (NAME_ALIASES[n]) { return findState(NAME_ALIASES[n]); }
         var exact = states.filter(function (s) { return normName(s.name) === n; });
         if (exact.length === 1) { return exact[0]; }
         var partial = states.filter(function (s) { return normName(s.name).indexOf(n) >= 0; });
-        return partial.length === 1 ? partial[0] : null;
+        if (partial.length === 1) { return partial[0]; }
+        // Longer official names, e.g. "Andaman and Nicobar Islands" or "NCT of Delhi".
+        var longer = states.filter(function (s) { return n.indexOf(normName(s.name)) >= 0; });
+        return longer.length === 1 ? longer[0] : null;
     }
 
     function splitTokens(text) {
@@ -287,7 +298,8 @@
         if ($("dpmBulkReplace").checked) { config.groups.forEach(function (g) { g.codes = ""; }); }
         var skipped = 0;
         lines.forEach(function (line) {
-            var cols = line.split(/\t|,|;/).map(function (c) { return c.trim(); });
+            // Excel copies use tabs; only fall back to commas when there is no tab, since some names contain commas.
+            var cols = (line.indexOf("\t") >= 0 ? line.split("\t") : line.split(/[,;]/)).map(function (c) { return c.trim(); });
             if (cols.length < 2 || !cols[0] || !cols[1]) { skipped++; return; }
             var s = findState(cols[0]);
             if (!s) { skipped++; return; }

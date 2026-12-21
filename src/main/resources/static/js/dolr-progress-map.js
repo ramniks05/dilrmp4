@@ -340,6 +340,40 @@
         return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
     }
 
+    /* Largest fit of the map in the box; when the legend sits on the map, the map is moved right and,
+       if needed, shrunk until no State/UT boundary falls under the legend. */
+    function placeMap(bw, bh, left, top, right, bottom, avoid) {
+        var base = Math.min((right - left) / bw, (bottom - top) / bh);
+        function hits(scale, ox, oy) {
+            for (var i = 0; i < states.length; i++) {
+                var rings = states[i].rings;
+                for (var r = 0; r < rings.length; r++) {
+                    var ring = rings[r];
+                    for (var p = 0; p < ring.length; p++) {
+                        var x = ox + (ring[p][0] - stateBounds.xmin) * scale;
+                        var y = oy + (stateBounds.ymax - ring[p][1]) * scale;
+                        if (x >= avoid.x1 && x <= avoid.x2 && y >= avoid.y1 && y <= avoid.y2) { return true; }
+                    }
+                }
+            }
+            return false;
+        }
+        var best = null;
+        for (var k = 0; k <= 12; k++) {
+            var scale = base * (1 - k * 0.04);
+            var oy = top + ((bottom - top) - bh * scale) / 2;
+            var centred = left + ((right - left) - bw * scale) / 2;
+            if (!avoid) { return { scale: scale, ox: centred, oy: oy }; }
+            var rightmost = right - bw * scale;
+            var candidates = [centred, (centred + rightmost) / 2, rightmost];
+            for (var c = 0; c < candidates.length; c++) {
+                if (!hits(scale, candidates[c], oy)) { return { scale: scale, ox: candidates[c], oy: oy }; }
+            }
+            best = { scale: scale, ox: rightmost, oy: oy };
+        }
+        return best;
+    }
+
     function buildSvg(res) {
         var sz = sizeOf(), W = sz.w, H = sz.h;
         var unit = Math.min(W, H);
@@ -384,7 +418,7 @@
             var othersCount = states.filter(function (s) { return res.assign[s.lgd] === undefined; }).length;
             items.push({ color: config.others.color, text: (config.others.label.trim() || "Others") + (config.showCounts ? " (" + othersCount + ")" : "") });
         }
-        var lfs = unit * 0.022;
+        var lfs = unit * 0.018;
         var sw = lfs * 1.4, rowH = lfs * 1.85, lpad = lfs * 0.8;
         var legendTitle = config.legendTitle.trim();
         var longest = items.reduce(function (m, it) { return Math.max(m, it.text.length); }, legendTitle.length * 1.05);
@@ -404,9 +438,10 @@
         // Map, scaled to fit while keeping the shape of India
         if (stateBounds) {
             var bw = stateBounds.xmax - stateBounds.xmin, bh = stateBounds.ymax - stateBounds.ymin;
-            var scale = Math.min((mapRight - mapLeft) / bw, (mapBottom - mapTop) / bh);
-            var ox = mapLeft + ((mapRight - mapLeft) - bw * scale) / 2;
-            var oy = mapTop + ((mapBottom - mapTop) - bh * scale) / 2;
+            var fitted = placeMap(bw, bh, mapLeft, mapTop, mapRight, mapBottom,
+                config.legendPos === "right" || !items.length ? null
+                    : { x1: legendX - pad * 0.3, y1: legendY - pad * 0.3, x2: legendX + legendW + pad * 0.3, y2: legendY + legendH + pad * 0.3 });
+            var scale = fitted.scale, ox = fitted.ox, oy = fitted.oy;
             var px = function (x) { return (ox + (x - stateBounds.xmin) * scale).toFixed(1); };
             var py = function (yy) { return (oy + (stateBounds.ymax - yy) * scale).toFixed(1); };
             var strokeW = Math.max(0.6, unit / 1400);

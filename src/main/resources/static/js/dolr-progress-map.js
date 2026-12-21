@@ -35,7 +35,7 @@
             legendTitle: "Progress",
             note: "Source: DILRMP MIS, Department of Land Resources, Government of India",
             size: "1920x1080",
-            legendPos: "inside",
+            legendPos: "bay",
             labels: "none",
             showCounts: true,
             background: "#ffffff",
@@ -340,24 +340,101 @@
         return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
     }
 
+    /* True when any State/UT boundary point, drawn at this scale and offset, falls inside rect. */
+    function mapHitsRect(rect, scale, ox, oy) {
+        for (var i = 0; i < states.length; i++) {
+            var rings = states[i].rings;
+            for (var r = 0; r < rings.length; r++) {
+                var ring = rings[r];
+                for (var p = 0; p < ring.length; p++) {
+                    var x = ox + (ring[p][0] - stateBounds.xmin) * scale;
+                    var y = oy + (stateBounds.ymax - ring[p][1]) * scale;
+                    if (x >= rect.x1 && x <= rect.x2 && y >= rect.y1 && y <= rect.y2) { return true; }
+                }
+            }
+        }
+        return false;
+    }
+
+    /* Pixel extent of one State/UT on the drawn map. */
+    function stateBox(lgd, scale, ox, oy) {
+        var s = states.filter(function (st) { return st.lgd === lgd; })[0];
+        if (!s) { return null; }
+        var b = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
+        s.rings.forEach(function (ring) {
+            ring.forEach(function (pt) {
+                var x = ox + (pt[0] - stateBounds.xmin) * scale;
+                var y = oy + (stateBounds.ymax - pt[1]) * scale;
+                if (x < b.x1) { b.x1 = x; }
+                if (x > b.x2) { b.x2 = x; }
+                if (y < b.y1) { b.y1 = y; }
+                if (y > b.y2) { b.y2 = y; }
+            });
+        });
+        return b;
+    }
+
+    function wrapText(text, maxChars) {
+        if (!isFinite(maxChars) || text.length <= maxChars) { return [text]; }
+        var lines = [], line = "";
+        text.split(/\s+/).forEach(function (word) {
+            if (line && (line + " " + word).length > maxChars) {
+                lines.push(line);
+                line = word;
+            } else {
+                line = line ? line + " " + word : word;
+            }
+        });
+        if (line) { lines.push(line); }
+        return lines;
+    }
+
+    /* Legend size at font size lfs; labels wrap so the box is at most maxW wide. */
+    function legendLayout(items, title, lfs, maxW) {
+        var L = { lfs: lfs, sw: lfs * 1.4, lpad: lfs * 0.8, gap: lfs * 0.6, lineH: lfs * 1.25, rowGap: lfs * 0.45 };
+        var charW = lfs * 0.56;
+        var textMax = maxW ? Math.floor(Math.max(charW * 10, maxW - L.lpad * 2 - L.sw - L.gap) / charW) : Infinity;
+        var titleMax = maxW ? Math.floor(Math.max(charW * 10, maxW - L.lpad * 2) / (charW * 1.05)) : Infinity;
+        L.titleLines = title ? wrapText(title, titleMax) : [];
+        L.rows = items.map(function (it) {
+            var lines = wrapText(it.text, textMax);
+            return { color: it.color, lines: lines, h: Math.max(L.sw, lines.length * L.lineH) };
+        });
+        var textW = 0;
+        L.rows.forEach(function (r) { r.lines.forEach(function (l) { textW = Math.max(textW, l.length * charW); }); });
+        var titleW = 0;
+        L.titleLines.forEach(function (l) { titleW = Math.max(titleW, l.length * charW * 1.05); });
+        L.w = L.lpad * 2 + Math.max(L.sw + L.gap + textW, titleW);
+        L.h = L.lpad * 2 + L.titleLines.length * L.lineH + (L.titleLines.length ? L.rowGap * 1.5 : 0)
+            + L.rows.reduce(function (sum, r) { return sum + r.h; }, 0) + L.rowGap * Math.max(0, L.rows.length - 1);
+        return L;
+    }
+
+    /* Legend in the sea between Tamil Nadu and Andaman & Nicobar, resting on the bottom of the map.
+       Labels wrap to the width of that gap and the text shrinks until no State/UT is covered. */
+    function placeInBay(items, title, baseLfs, scale, ox, oy, bottom, pad) {
+        var tn = stateBox("33", scale, ox, oy);
+        var an = stateBox("35", scale, ox, oy);
+        var left = (tn ? tn.x2 : ox) + pad * 0.4;
+        var right = (an ? an.x1 : left + 400) - pad * 0.4;
+        var availW = Math.max(right - left, 80);
+        var spot = null;
+        for (var f = 1; f >= 0.549; f -= 0.05) {
+            var L = legendLayout(items, title, baseLfs * f, availW);
+            var x = left + Math.max(0, (availW - L.w) / 2);
+            var y = bottom - L.h;
+            spot = { legend: L, x: x, y: y };
+            var rect = { x1: x - pad * 0.2, y1: y - pad * 0.2, x2: x + L.w + pad * 0.2, y2: y + L.h };
+            if (L.w <= availW + 1 && !mapHitsRect(rect, scale, ox, oy)) { return spot; }
+        }
+        return spot;
+    }
+
     /* Largest fit of the map in the box; when the legend sits on the map, the map is moved right and,
        if needed, shrunk until no State/UT boundary falls under the legend. */
     function placeMap(bw, bh, left, top, right, bottom, avoid) {
         var base = Math.min((right - left) / bw, (bottom - top) / bh);
-        function hits(scale, ox, oy) {
-            for (var i = 0; i < states.length; i++) {
-                var rings = states[i].rings;
-                for (var r = 0; r < rings.length; r++) {
-                    var ring = rings[r];
-                    for (var p = 0; p < ring.length; p++) {
-                        var x = ox + (ring[p][0] - stateBounds.xmin) * scale;
-                        var y = oy + (stateBounds.ymax - ring[p][1]) * scale;
-                        if (x >= avoid.x1 && x <= avoid.x2 && y >= avoid.y1 && y <= avoid.y2) { return true; }
-                    }
-                }
-            }
-            return false;
-        }
+        function hits(scale, ox, oy) { return mapHitsRect(avoid, scale, ox, oy); }
         var best = null;
         for (var k = 0; k <= 12; k++) {
             var scale = base * (1 - k * 0.04);
@@ -418,30 +495,34 @@
             var othersCount = states.filter(function (s) { return res.assign[s.lgd] === undefined; }).length;
             items.push({ color: config.others.color, text: (config.others.label.trim() || "Others") + (config.showCounts ? " (" + othersCount + ")" : "") });
         }
-        var lfs = unit * 0.018;
-        var sw = lfs * 1.4, rowH = lfs * 1.85, lpad = lfs * 0.8;
+        var baseLfs = unit * 0.018;
         var legendTitle = config.legendTitle.trim();
-        var longest = items.reduce(function (m, it) { return Math.max(m, it.text.length); }, legendTitle.length * 1.05);
-        var legendW = lpad * 2 + sw + lfs * 0.6 + longest * lfs * 0.56;
-        var legendH = lpad * 2 + items.length * rowH + (legendTitle ? rowH * 1.1 : 0) - (rowH - sw);
-        var mapLeft = pad, mapRight = W - pad, legendX, legendY;
-        if (config.legendPos === "right") {
-            legendW = Math.min(legendW, W * 0.32);
-            mapRight = W - pad - legendW - pad;
-            legendX = W - pad - legendW;
-            legendY = mapTop + Math.max(0, (mapBottom - mapTop - legendH) / 2);
-        } else {
+        var pos = config.legendPos;
+        var mapLeft = pad, mapRight = W - pad, legendX = pad, legendY = mapTop;
+        var legend = legendLayout(items, legendTitle, baseLfs, pos === "right" ? W * 0.3 : W * 0.32);
+        if (pos === "right") {
+            mapRight = W - pad - legend.w - pad;
+            legendX = W - pad - legend.w;
+            legendY = mapTop + Math.max(0, (mapBottom - mapTop - legend.h) / 2);
+        } else if (pos === "inside") {
             legendX = pad;
-            legendY = mapBottom - legendH;
+            legendY = mapBottom - legend.h;
         }
 
         // Map, scaled to fit while keeping the shape of India
         if (stateBounds) {
             var bw = stateBounds.xmax - stateBounds.xmin, bh = stateBounds.ymax - stateBounds.ymin;
-            var fitted = placeMap(bw, bh, mapLeft, mapTop, mapRight, mapBottom,
-                config.legendPos === "right" || !items.length ? null
-                    : { x1: legendX - pad * 0.3, y1: legendY - pad * 0.3, x2: legendX + legendW + pad * 0.3, y2: legendY + legendH + pad * 0.3 });
+            var avoid = pos === "inside" && items.length
+                ? { x1: legendX - pad * 0.3, y1: legendY - pad * 0.3, x2: legendX + legend.w + pad * 0.3, y2: legendY + legend.h + pad * 0.3 }
+                : null;
+            var fitted = placeMap(bw, bh, mapLeft, mapTop, mapRight, mapBottom, avoid);
             var scale = fitted.scale, ox = fitted.ox, oy = fitted.oy;
+            if (pos === "bay" && items.length) {
+                var bay = placeInBay(items, legendTitle, baseLfs, scale, ox, oy, Math.min(mapBottom, oy + bh * scale), pad);
+                legend = bay.legend;
+                legendX = bay.x;
+                legendY = bay.y;
+            }
             var px = function (x) { return (ox + (x - stateBounds.xmin) * scale).toFixed(1); };
             var py = function (yy) { return (oy + (stateBounds.ymax - yy) * scale).toFixed(1); };
             var strokeW = Math.max(0.6, unit / 1400);
@@ -472,19 +553,24 @@
 
         // Legend box
         if (items.length) {
-            out.push('<g font-size="' + lfs.toFixed(1) + '" fill="#111827">');
-            out.push('<rect x="' + legendX.toFixed(1) + '" y="' + legendY.toFixed(1) + '" width="' + legendW.toFixed(1) + '" height="' + legendH.toFixed(1)
-                + '" rx="' + (lfs * 0.4).toFixed(1) + '" fill="#ffffff" fill-opacity="0.94" stroke="#9ca3af" stroke-width="1"/>');
-            var ly = legendY + lpad;
-            if (legendTitle) {
-                out.push('<text x="' + (legendX + lpad).toFixed(1) + '" y="' + (ly + lfs * 0.95).toFixed(1) + '" font-weight="700">' + esc(legendTitle) + '</text>');
-                ly += rowH * 1.1;
-            }
-            items.forEach(function (it) {
-                out.push('<rect x="' + (legendX + lpad).toFixed(1) + '" y="' + ly.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sw.toFixed(1)
-                    + '" fill="' + esc(it.color) + '" stroke="#4b5563" stroke-width="1"/>');
-                out.push('<text x="' + (legendX + lpad + sw + lfs * 0.6).toFixed(1) + '" y="' + (ly + sw * 0.75).toFixed(1) + '">' + esc(it.text) + '</text>');
-                ly += rowH;
+            var L = legend;
+            out.push('<g font-size="' + L.lfs.toFixed(1) + '" fill="#111827">');
+            out.push('<rect x="' + legendX.toFixed(1) + '" y="' + legendY.toFixed(1) + '" width="' + L.w.toFixed(1) + '" height="' + L.h.toFixed(1)
+                + '" rx="' + (L.lfs * 0.4).toFixed(1) + '" fill="#ffffff" fill-opacity="0.94" stroke="#9ca3af" stroke-width="1"/>');
+            var ly = legendY + L.lpad;
+            L.titleLines.forEach(function (line) {
+                out.push('<text x="' + (legendX + L.lpad).toFixed(1) + '" y="' + (ly + L.lfs * 0.95).toFixed(1) + '" font-weight="700">' + esc(line) + '</text>');
+                ly += L.lineH;
+            });
+            if (L.titleLines.length) { ly += L.rowGap * 1.5; }
+            L.rows.forEach(function (row) {
+                out.push('<rect x="' + (legendX + L.lpad).toFixed(1) + '" y="' + ly.toFixed(1) + '" width="' + L.sw.toFixed(1) + '" height="' + L.sw.toFixed(1)
+                    + '" fill="' + esc(row.color) + '" stroke="#4b5563" stroke-width="1"/>');
+                row.lines.forEach(function (line, li) {
+                    var base = row.lines.length === 1 ? L.sw * 0.75 : L.lfs * 0.95 + li * L.lineH;
+                    out.push('<text x="' + (legendX + L.lpad + L.sw + L.gap).toFixed(1) + '" y="' + (ly + base).toFixed(1) + '">' + esc(line) + '</text>');
+                });
+                ly += row.h + L.rowGap;
             });
             out.push('</g>');
         }

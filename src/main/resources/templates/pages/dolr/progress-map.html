@@ -1,0 +1,190 @@
+<div th:fragment="progress-map">
+    <style>
+        #dpmRoot .dpm-preview { background: #f4f6f9; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px; min-height: 320px; }
+        #dpmRoot .dpm-preview svg { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+        #dpmRoot .dpm-status { padding: 60px 16px; text-align: center; color: #6c757d; }
+        #dpmRoot .dpm-group { border-left: 6px solid #ccc; }
+        #dpmRoot .dpm-group.is-active { box-shadow: 0 0 0 2px #80bdff; }
+        #dpmRoot .dpm-g-color { width: 3rem; padding: 2px; height: calc(1.8125rem + 2px); }
+        #dpmRoot .dpm-states { max-height: 340px; overflow-y: auto; }
+        #dpmRoot .dpm-states tr { cursor: pointer; }
+        #dpmRoot .dpm-states .dpm-dot { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: middle; margin-right: 4px; border: 1px solid rgba(0,0,0,.2); }
+        #dpmRoot .dpm-warn:empty { display: none; }
+    </style>
+
+    <section class="content" id="dpmRoot">
+        <div class="container-fluid">
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title" style="font-size: 1.125rem">Progress Map for Presentation</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        Make your own groups (for example progress ranges), give each a legend label and colour,
+                        and list the States/UTs in it by <strong>State LGD code</strong> or name. The map uses the
+                        official State/UT boundaries from BharatMaps. Download it as PNG or SVG for slides.
+                        Your last settings are kept in this browser.
+                    </p>
+
+                    <div class="row">
+                        <!-- Settings -->
+                        <div class="col-xl-5 col-lg-6">
+                            <div class="form-group mb-2">
+                                <label for="dpmTitle" class="mb-1">Map title</label>
+                                <input type="text" id="dpmTitle" class="form-control form-control-sm" maxlength="150">
+                            </div>
+                            <div class="form-group mb-2">
+                                <label for="dpmSubtitle" class="mb-1">Subtitle <span class="text-muted small">(optional, e.g. “As on 31.12.2026”)</span></label>
+                                <input type="text" id="dpmSubtitle" class="form-control form-control-sm" maxlength="150">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-sm-6 mb-2">
+                                    <label for="dpmLegendTitle" class="mb-1">Legend heading</label>
+                                    <input type="text" id="dpmLegendTitle" class="form-control form-control-sm" maxlength="60">
+                                </div>
+                                <div class="form-group col-sm-6 mb-2">
+                                    <label for="dpmNote" class="mb-1">Footer note / source</label>
+                                    <input type="text" id="dpmNote" class="form-control form-control-sm" maxlength="150">
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+                                <h6 class="mb-0 font-weight-bold">Groups (legend)</h6>
+                                <button type="button" id="dpmAddGroup" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus"></i> Add group
+                                </button>
+                            </div>
+                            <div id="dpmGroups"></div>
+
+                            <div class="card card-body p-2 mb-2" style="border-left: 6px solid #adb5bd;">
+                                <div class="form-row align-items-center">
+                                    <div class="col-auto">
+                                        <input type="color" id="dpmOthersColor" class="form-control form-control-sm dpm-g-color"
+                                               title="Colour for States/UTs not in any group">
+                                    </div>
+                                    <div class="col">
+                                        <input type="text" id="dpmOthersLabel" class="form-control form-control-sm" maxlength="60"
+                                               aria-label="Legend label for States/UTs not in any group">
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="dpmOthersShow">
+                                            <label class="custom-control-label small" for="dpmOthersShow">Show in legend</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="small text-muted mt-1">All States/UTs not listed in any group.</div>
+                            </div>
+
+                            <div id="dpmWarnings" class="dpm-warn alert alert-warning small py-2 mb-2"></div>
+
+                            <details class="mb-3">
+                                <summary class="small font-weight-bold">Paste from Excel</summary>
+                                <div class="mt-2">
+                                    <p class="small text-muted mb-1">
+                                        Two columns per line: <strong>State LGD code (or name)</strong> and <strong>group label</strong>.
+                                        New group labels are added automatically.
+                                    </p>
+                                    <textarea id="dpmBulk" class="form-control form-control-sm" rows="5"
+                                              placeholder="27&#9;Above 90%&#10;33&#9;65% - 90%&#10;Kerala&#9;Above 90%"></textarea>
+                                    <div class="custom-control custom-checkbox mt-1">
+                                        <input type="checkbox" class="custom-control-input" id="dpmBulkReplace" checked>
+                                        <label class="custom-control-label small" for="dpmBulkReplace">Clear existing States/UTs from all groups first</label>
+                                    </div>
+                                    <button type="button" id="dpmBulkApply" class="btn btn-sm btn-secondary mt-2">Apply</button>
+                                </div>
+                            </details>
+
+                            <div class="form-row">
+                                <div class="form-group col-sm-6 mb-2">
+                                    <label for="dpmSize" class="mb-1">Image size</label>
+                                    <select id="dpmSize" class="form-control form-control-sm">
+                                        <option value="1920x1080">Slide 16:9 (1920 × 1080)</option>
+                                        <option value="3840x2160">Slide 16:9 high-res (3840 × 2160)</option>
+                                        <option value="1600x1600">Square (1600 × 1600)</option>
+                                        <option value="3508x2480">A4 landscape print (3508 × 2480)</option>
+                                        <option value="2480x3508">A4 portrait print (2480 × 3508)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-sm-6 mb-2">
+                                    <label for="dpmLegendPos" class="mb-1">Legend position</label>
+                                    <select id="dpmLegendPos" class="form-control form-control-sm">
+                                        <option value="inside">On map (bottom-left)</option>
+                                        <option value="right">Right side</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-sm-6 mb-2">
+                                    <label for="dpmLabels" class="mb-1">State/UT labels</label>
+                                    <select id="dpmLabels" class="form-control form-control-sm">
+                                        <option value="none">None</option>
+                                        <option value="names">Names</option>
+                                        <option value="codes">LGD codes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-sm-6 mb-2 d-flex align-items-end">
+                                    <div class="custom-control custom-checkbox mb-1">
+                                        <input type="checkbox" class="custom-control-input" id="dpmShowCounts">
+                                        <label class="custom-control-label" for="dpmShowCounts">Show count in legend</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap mb-3" style="gap: 6px;">
+                                <button type="button" id="dpmExportJson" class="btn btn-sm btn-outline-secondary"
+                                        title="Save these groups and colours to a file to reuse later">
+                                    <i class="fas fa-save"></i> Save settings
+                                </button>
+                                <label class="btn btn-sm btn-outline-secondary mb-0" title="Load groups and colours from a saved file">
+                                    <i class="fas fa-folder-open"></i> Load settings
+                                    <input type="file" id="dpmImportJson" accept=".json,application/json" hidden>
+                                </label>
+                                <button type="button" id="dpmReset" class="btn btn-sm btn-outline-danger">Reset</button>
+                            </div>
+
+                            <h6 class="font-weight-bold mb-1">States/UTs and LGD codes</h6>
+                            <p class="small text-muted mb-1">Click a State/UT to add it to the highlighted group.</p>
+                            <input type="search" id="dpmStateFilter" class="form-control form-control-sm mb-1"
+                                   placeholder="Search by name or LGD code" aria-label="Search States/UTs">
+                            <div class="dpm-states border rounded">
+                                <table class="table table-sm table-hover mb-0 small">
+                                    <thead class="thead-light">
+                                    <tr><th style="width: 70px">LGD</th><th>State/UT</th><th>Group</th></tr>
+                                    </thead>
+                                    <tbody id="dpmStateRows">
+                                    <tr><td colspan="3" class="text-muted text-center">Loading…</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="col-xl-7 col-lg-6 mt-3 mt-lg-0">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 6px;">
+                                <h6 class="mb-0 font-weight-bold">Preview</h6>
+                                <div class="d-flex flex-wrap" style="gap: 6px;">
+                                    <button type="button" id="dpmDownloadPng" class="btn btn-sm btn-primary" disabled>
+                                        <i class="fas fa-download"></i> Download PNG
+                                    </button>
+                                    <button type="button" id="dpmDownloadSvg" class="btn btn-sm btn-outline-primary" disabled
+                                            title="Vector image: stays sharp at any size in PowerPoint">
+                                        <i class="fas fa-download"></i> Download SVG
+                                    </button>
+                                    <button type="button" id="dpmCopyPng" class="btn btn-sm btn-outline-secondary" disabled
+                                            title="Copy the image, then paste it straight into a slide">
+                                        <i class="fas fa-copy"></i> Copy image
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="dpmMessage" class="small mb-2" role="status" aria-live="polite"></div>
+                            <div id="dpmPreview" class="dpm-preview">
+                                <div class="dpm-status">Loading State/UT boundaries from BharatMaps…</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script th:src="@{/static/js/dolr-progress-map.js}"></script>
+</div>

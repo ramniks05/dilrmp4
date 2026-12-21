@@ -114,6 +114,8 @@ public class UserSecurityConfiguration {
                                                 .hasRole("ADMIN")
                                                 .requestMatchers("/dolr/prayas-darpan", "/dolr/prayas-darpan/**")
                                                 .hasRole("ADMIN")
+                                                .requestMatchers("/dolr/progress-map", "/dolr/progress-map/**")
+                                                .hasAnyRole("DOLR","ADMIN")
                                                 .requestMatchers("/finance", "/finance/**")
                                                 .hasAnyAuthority("ROLE_FINANCE")
                                                 .requestMatchers("/district")

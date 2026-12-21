@@ -206,6 +206,13 @@
                         <p>Expenditure Status Report</p>
                     </a>
                 </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_ADMIN')">
+                    <a href="#" hx-get="/dolr/progress-map" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link"
+                       title="Colour States/UTs by your own progress groups and download the map for presentations">
+                        <i class="nav-icon fas fa-map"></i>
+                        <p>Progress Map (Presentation)</p>
+                    </a>
+                </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_FINANCE')">
                     <a href="#" hx-get="/dolr/cna-bank-balance" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-university"></i>

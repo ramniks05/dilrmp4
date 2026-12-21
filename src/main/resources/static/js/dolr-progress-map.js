@@ -1,0 +1,665 @@
+/* DoLR presentation map: States/UTs coloured by user-defined groups, drawn as SVG from the
+   BharatMaps State boundary layer so the download is a clean, full-resolution image. */
+(function () {
+    "use strict";
+
+    var root = document.getElementById("dpmRoot");
+    if (!root) { return; }
+
+    var STATE_LAYER_URL = "https://mapservice.gov.in/gismapservice/rest/services/BharatMapService/Admin_Boundary_Village/MapServer/0";
+    var SERVICE_TOKEN = "RC8vcGojsNt3GLCKzRWLKMVSh4e-HQVPx3QaXecXrUwIFIB37XRG_aJwIsX6bMd7";
+    var STORE_KEY = "dilrmp.dolrProgressMap.v1";
+    var PALETTE = ["#059212", "#FFDB00", "#FF9A00", "#FF0000", "#1d4ed8", "#7c3aed", "#0891b2", "#db2777", "#65a30d", "#78350f"];
+    var FONT = "'Segoe UI', 'Noto Sans', Arial, sans-serif";
+
+    var states = [];          // [{ lgd, name, rings, labelPoint, labelSize }]
+    var stateBounds = null;   // Web Mercator extent of all States/UTs
+    var config = loadConfig();
+    var activeGroup = 0;
+    var currentSvg = "";
+    var refreshTimer = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    function defaultConfig() {
+        return {
+            title: "DILRMP Progress: State/UT-wise",
+            subtitle: "",
+            legendTitle: "Progress",
+            note: "Source: DILRMP MIS, Department of Land Resources, Government of India",
+            size: "1920x1080",
+            legendPos: "inside",
+            labels: "none",
+            showCounts: true,
+            others: { label: "Not applicable / No data", color: "#e5e7eb", show: true },
+            groups: [
+                { label: "Above 90%", color: "#059212", codes: "" },
+                { label: "65% - 90%", color: "#FFDB00", codes: "" },
+                { label: "30% - 65%", color: "#FF9A00", codes: "" },
+                { label: "Below 30%", color: "#FF0000", codes: "" }
+            ]
+        };
+    }
+
+    function loadConfig() {
+        try {
+            var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+            if (saved && Array.isArray(saved.groups)) { return normaliseConfig(saved); }
+        } catch (e) { /* fall back to defaults */ }
+        return defaultConfig();
+    }
+
+    function normaliseConfig(c) {
+        var d = defaultConfig();
+        var out = {};
+        Object.keys(d).forEach(function (k) { out[k] = c[k] !== undefined ? c[k] : d[k]; });
+        out.others = Object.assign({}, d.others, c.others || {});
+        out.groups = (c.groups || []).map(function (g, i) {
+            return {
+                label: String(g.label || ""),
+                color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : PALETTE[i % PALETTE.length],
+                codes: Array.isArray(g.codes) ? g.codes.join(", ") : String(g.codes || "")
+            };
+        });
+        return out;
+    }
+
+    function saveConfig() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(config)); } catch (e) { /* storage full or blocked */ }
+    }
+
+    function showMessage(type, text) {
+        var box = $("dpmMessage");
+        box.className = "small mb-2 text-" + type;
+        box.textContent = text || "";
+    }
+
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+    }
+
+    function displayName(s) {
+        s = String(s || "").trim();
+        if (s !== s.toUpperCase()) { return s; }
+        return s.toLowerCase().replace(/\b([a-z])/g, function (m) { return m.toUpperCase(); })
+            .replace(/\b(And|Of|The)\b/g, function (m) { return m.toLowerCase(); });
+    }
+
+    function normName(s) { return String(s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z]/g, ""); }
+
+    /* ---------- Settings form ---------- */
+
+    function fillForm() {
+        $("dpmTitle").value = config.title;
+        $("dpmSubtitle").value = config.subtitle;
+        $("dpmLegendTitle").value = config.legendTitle;
+        $("dpmNote").value = config.note;
+        $("dpmSize").value = config.size;
+        $("dpmLegendPos").value = config.legendPos;
+        $("dpmLabels").value = config.labels;
+        $("dpmShowCounts").checked = !!config.showCounts;
+        $("dpmOthersLabel").value = config.others.label;
+        $("dpmOthersColor").value = config.others.color;
+        $("dpmOthersShow").checked = !!config.others.show;
+        renderGroupRows();
+    }
+
+    function readForm() {
+        config.title = $("dpmTitle").value;
+        config.subtitle = $("dpmSubtitle").value;
+        config.legendTitle = $("dpmLegendTitle").value;
+        config.note = $("dpmNote").value;
+        config.size = $("dpmSize").value;
+        config.legendPos = $("dpmLegendPos").value;
+        config.labels = $("dpmLabels").value;
+        config.showCounts = $("dpmShowCounts").checked;
+        config.others.label = $("dpmOthersLabel").value;
+        config.others.color = $("dpmOthersColor").value;
+        config.others.show = $("dpmOthersShow").checked;
+    }
+
+    function renderGroupRows() {
+        var holder = $("dpmGroups");
+        holder.innerHTML = "";
+        if (activeGroup >= config.groups.length) { activeGroup = Math.max(0, config.groups.length - 1); }
+        config.groups.forEach(function (g, i) {
+            var row = document.createElement("div");
+            row.className = "dpm-group card card-body p-2 mb-2" + (i === activeGroup ? " is-active" : "");
+            row.style.borderLeftColor = g.color;
+            row.innerHTML =
+                '<div class="form-row align-items-center">' +
+                '<div class="col-auto"><input type="color" class="form-control form-control-sm dpm-g-color" title="Group colour"></div>' +
+                '<div class="col"><input type="text" class="form-control form-control-sm dpm-g-label" maxlength="60" placeholder="Legend label, e.g. Above 90%" aria-label="Legend label"></div>' +
+                '<div class="col-auto"><span class="badge badge-light border dpm-g-count">0</span></div>' +
+                '<div class="col-auto btn-group btn-group-sm">' +
+                '<button type="button" class="btn btn-outline-secondary dpm-g-up" title="Move up" aria-label="Move group up">&uarr;</button>' +
+                '<button type="button" class="btn btn-outline-danger dpm-g-remove" title="Remove group" aria-label="Remove group">&times;</button>' +
+                '</div></div>' +
+                '<textarea class="form-control form-control-sm mt-2 dpm-g-codes" rows="2" aria-label="State LGD codes or names" ' +
+                'placeholder="State LGD codes or names, separated by commas, e.g. 27, 33, Kerala"></textarea>';
+            var color = row.querySelector(".dpm-g-color");
+            var label = row.querySelector(".dpm-g-label");
+            var codes = row.querySelector(".dpm-g-codes");
+            color.value = g.color;
+            label.value = g.label;
+            codes.value = g.codes;
+
+            function activate() {
+                activeGroup = i;
+                Array.prototype.forEach.call(holder.children, function (el, j) { el.classList.toggle("is-active", j === i); });
+            }
+            row.addEventListener("focusin", activate);
+            row.addEventListener("click", activate);
+            color.addEventListener("input", function () { g.color = color.value; row.style.borderLeftColor = g.color; scheduleRefresh(); });
+            label.addEventListener("input", function () { g.label = label.value; scheduleRefresh(); });
+            codes.addEventListener("input", function () { g.codes = codes.value; scheduleRefresh(); });
+            row.querySelector(".dpm-g-remove").addEventListener("click", function (e) {
+                e.stopPropagation();
+                if (g.codes.trim() && !confirm("Remove group \"" + (g.label || "untitled") + "\"?")) { return; }
+                config.groups.splice(i, 1);
+                renderGroupRows();
+                scheduleRefresh();
+            });
+            row.querySelector(".dpm-g-up").addEventListener("click", function (e) {
+                e.stopPropagation();
+                if (i === 0) { return; }
+                config.groups.splice(i - 1, 0, config.groups.splice(i, 1)[0]);
+                activeGroup = i - 1;
+                renderGroupRows();
+                scheduleRefresh();
+            });
+            holder.appendChild(row);
+        });
+    }
+
+    /* ---------- Resolving groups to States/UTs ---------- */
+
+    function findState(token) {
+        if (/^\d+$/.test(token)) {
+            var code = String(Number(token));
+            return states.filter(function (s) { return s.lgd === code; })[0] || null;
+        }
+        var n = normName(token);
+        if (!n) { return null; }
+        var exact = states.filter(function (s) { return normName(s.name) === n; });
+        if (exact.length === 1) { return exact[0]; }
+        var partial = states.filter(function (s) { return normName(s.name).indexOf(n) >= 0; });
+        return partial.length === 1 ? partial[0] : null;
+    }
+
+    function splitTokens(text) {
+        return String(text || "").split(/[,;\n\t]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+    }
+
+    function resolveGroups() {
+        var assign = {};
+        var counts = config.groups.map(function () { return 0; });
+        var unknown = [];
+        var dupes = [];
+        config.groups.forEach(function (g, gi) {
+            splitTokens(g.codes).forEach(function (tok) {
+                var s = findState(tok);
+                if (!s) { unknown.push(tok); return; }
+                if (assign[s.lgd] !== undefined) {
+                    if (assign[s.lgd] !== gi) { dupes.push(s.name + " (" + (config.groups[assign[s.lgd]].label || "group " + (assign[s.lgd] + 1)) + ")"); }
+                    return;
+                }
+                assign[s.lgd] = gi;
+                counts[gi]++;
+            });
+        });
+        return { assign: assign, counts: counts, unknown: unknown, dupes: dupes };
+    }
+
+    function showWarnings(res) {
+        var parts = [];
+        if (res.unknown.length) {
+            parts.push("Not recognised: " + res.unknown.map(esc).join(", ") + ".");
+        }
+        if (res.dupes.length) {
+            parts.push("Listed in more than one group (the first group is used): " + res.dupes.map(esc).join(", ") + ".");
+        }
+        $("dpmWarnings").innerHTML = parts.join("<br>");
+    }
+
+    function renderStateRows(res) {
+        var filter = normName($("dpmStateFilter").value);
+        var digits = ($("dpmStateFilter").value || "").replace(/\D/g, "");
+        var body = $("dpmStateRows");
+        body.innerHTML = "";
+        states.forEach(function (s) {
+            if (filter && normName(s.name).indexOf(filter) < 0 && !(digits && s.lgd.indexOf(digits) === 0)) { return; }
+            var gi = res.assign[s.lgd];
+            var g = gi !== undefined ? config.groups[gi] : null;
+            var tr = document.createElement("tr");
+            tr.title = "Add to the highlighted group";
+            var tdCode = document.createElement("td");
+            tdCode.textContent = s.lgd;
+            var tdName = document.createElement("td");
+            tdName.textContent = s.name;
+            var tdGroup = document.createElement("td");
+            var dot = document.createElement("span");
+            dot.className = "dpm-dot";
+            dot.style.background = g ? g.color : config.others.color;
+            tdGroup.appendChild(dot);
+            tdGroup.appendChild(document.createTextNode(g ? (g.label || "Group " + (gi + 1)) : "—"));
+            tr.appendChild(tdCode);
+            tr.appendChild(tdName);
+            tr.appendChild(tdGroup);
+            tr.addEventListener("click", function () { addStateToActiveGroup(s); });
+            body.appendChild(tr);
+        });
+        if (!body.children.length) {
+            body.innerHTML = '<tr><td colspan="3" class="text-muted text-center">No match</td></tr>';
+        }
+    }
+
+    function addStateToActiveGroup(s) {
+        if (!config.groups.length) {
+            config.groups.push({ label: "Group 1", color: PALETTE[0], codes: "" });
+            activeGroup = 0;
+        }
+        // Take the State/UT out of any other group first, so a click moves it.
+        config.groups.forEach(function (g, gi) {
+            var kept = splitTokens(g.codes).filter(function (tok) {
+                var hit = findState(tok);
+                return !(hit && hit.lgd === s.lgd && gi !== activeGroup);
+            });
+            g.codes = kept.join(", ");
+        });
+        var target = config.groups[activeGroup];
+        var already = splitTokens(target.codes).some(function (tok) { var h = findState(tok); return h && h.lgd === s.lgd; });
+        if (!already) { target.codes = splitTokens(target.codes).concat([s.lgd]).join(", "); }
+        renderGroupRows();
+        scheduleRefresh();
+    }
+
+    /* ---------- Bulk paste ---------- */
+
+    function applyBulk() {
+        var lines = $("dpmBulk").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        if (!lines.length) { showMessage("muted", "Nothing to apply."); return; }
+        if ($("dpmBulkReplace").checked) { config.groups.forEach(function (g) { g.codes = ""; }); }
+        var skipped = 0;
+        lines.forEach(function (line) {
+            var cols = line.split(/\t|,|;/).map(function (c) { return c.trim(); });
+            if (cols.length < 2 || !cols[0] || !cols[1]) { skipped++; return; }
+            var s = findState(cols[0]);
+            if (!s) { skipped++; return; }
+            var label = cols.slice(1).join(", ").trim();
+            var g = config.groups.filter(function (x) { return x.label.trim().toLowerCase() === label.toLowerCase(); })[0];
+            if (!g) {
+                g = { label: label, color: PALETTE[config.groups.length % PALETTE.length], codes: "" };
+                config.groups.push(g);
+            }
+            g.codes = splitTokens(g.codes).concat([s.lgd]).join(", ");
+        });
+        renderGroupRows();
+        scheduleRefresh();
+        showMessage(skipped ? "warning" : "success", "Applied " + (lines.length - skipped) + " line(s)"
+            + (skipped ? "; skipped " + skipped + " line(s) with an unknown State/UT or missing group." : "."));
+    }
+
+    /* ---------- SVG map ---------- */
+
+    function sizeOf() {
+        var p = String(config.size).split("x");
+        var w = Number(p[0]) || 1920, h = Number(p[1]) || 1080;
+        return { w: w, h: h };
+    }
+
+    function fitFont(text, maxFs, maxWidth) {
+        var len = Math.max(1, String(text).length);
+        return Math.max(10, Math.min(maxFs, maxWidth / (len * 0.56)));
+    }
+
+    function buildSvg(res) {
+        var sz = sizeOf(), W = sz.w, H = sz.h;
+        var unit = Math.min(W, H);
+        var pad = Math.round(unit * 0.035);
+        var out = [];
+        out.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="' + esc(FONT) + '">');
+        out.push('<rect width="100%" height="100%" fill="#ffffff"/>');
+
+        var y = pad;
+        if (config.title.trim()) {
+            var tfs = fitFont(config.title, unit * 0.045, W - 2 * pad);
+            y += tfs;
+            out.push('<text x="' + W / 2 + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + tfs.toFixed(1)
+                + '" font-weight="700" fill="#012c6f">' + esc(config.title.trim()) + '</text>');
+            y += tfs * 0.35;
+        }
+        if (config.subtitle.trim()) {
+            var sfs = fitFont(config.subtitle, unit * 0.026, W - 2 * pad);
+            y += sfs * 1.1;
+            out.push('<text x="' + W / 2 + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + sfs.toFixed(1)
+                + '" fill="#374151">' + esc(config.subtitle.trim()) + '</text>');
+            y += sfs * 0.3;
+        }
+
+        var nfs = unit * 0.017;
+        var footerH = nfs * 2;
+        var mapTop = y + pad * 0.6;
+        var mapBottom = H - pad - footerH;
+
+        // Legend entries
+        var items = [];
+        config.groups.forEach(function (g, gi) {
+            var label = g.label.trim() || "Group " + (gi + 1);
+            items.push({ color: g.color, text: label + (config.showCounts ? " (" + res.counts[gi] + ")" : "") });
+        });
+        if (config.others.show) {
+            var othersCount = states.filter(function (s) { return res.assign[s.lgd] === undefined; }).length;
+            items.push({ color: config.others.color, text: (config.others.label.trim() || "Others") + (config.showCounts ? " (" + othersCount + ")" : "") });
+        }
+        var lfs = unit * 0.022;
+        var sw = lfs * 1.4, rowH = lfs * 1.85, lpad = lfs * 0.8;
+        var legendTitle = config.legendTitle.trim();
+        var longest = items.reduce(function (m, it) { return Math.max(m, it.text.length); }, legendTitle.length * 1.05);
+        var legendW = lpad * 2 + sw + lfs * 0.6 + longest * lfs * 0.56;
+        var legendH = lpad * 2 + items.length * rowH + (legendTitle ? rowH * 1.1 : 0) - (rowH - sw);
+        var mapLeft = pad, mapRight = W - pad, legendX, legendY;
+        if (config.legendPos === "right") {
+            legendW = Math.min(legendW, W * 0.32);
+            mapRight = W - pad - legendW - pad;
+            legendX = W - pad - legendW;
+            legendY = mapTop + Math.max(0, (mapBottom - mapTop - legendH) / 2);
+        } else {
+            legendX = pad;
+            legendY = mapBottom - legendH;
+        }
+
+        // Map, scaled to fit while keeping the shape of India
+        if (stateBounds) {
+            var bw = stateBounds.xmax - stateBounds.xmin, bh = stateBounds.ymax - stateBounds.ymin;
+            var scale = Math.min((mapRight - mapLeft) / bw, (mapBottom - mapTop) / bh);
+            var ox = mapLeft + ((mapRight - mapLeft) - bw * scale) / 2;
+            var oy = mapTop + ((mapBottom - mapTop) - bh * scale) / 2;
+            var px = function (x) { return (ox + (x - stateBounds.xmin) * scale).toFixed(1); };
+            var py = function (yy) { return (oy + (stateBounds.ymax - yy) * scale).toFixed(1); };
+            var strokeW = Math.max(0.6, unit / 1400);
+            out.push('<g stroke="#4b5563" stroke-width="' + strokeW.toFixed(2) + '" stroke-linejoin="round" fill-rule="evenodd">');
+            states.forEach(function (s) {
+                var gi = res.assign[s.lgd];
+                var fill = gi !== undefined ? config.groups[gi].color : config.others.color;
+                var d = s.rings.map(function (ring) {
+                    return "M" + ring.map(function (pt) { return px(pt[0]) + " " + py(pt[1]); }).join("L") + "Z";
+                }).join("");
+                out.push('<path fill="' + esc(fill) + '" d="' + d + '"><title>' + esc(s.name + " (" + s.lgd + ")") + '</title></path>');
+            });
+            out.push('</g>');
+
+            if (config.labels !== "none") {
+                var labFs = unit * 0.014;
+                out.push('<g font-size="' + labFs.toFixed(1) + '" text-anchor="middle" fill="#111827" stroke="#ffffff" stroke-width="'
+                    + (labFs * 0.22).toFixed(1) + '" paint-order="stroke" stroke-linejoin="round" font-weight="600">');
+                states.forEach(function (s) {
+                    if (!s.labelPoint) { return; }
+                    var text = config.labels === "codes" ? s.lgd : s.name;
+                    var room = s.labelSize * scale;
+                    if (config.labels === "names" && room < text.length * labFs * 0.45) { return; }
+                    if (config.labels === "codes" && room < labFs * 1.2) { return; }
+                    out.push('<text x="' + px(s.labelPoint[0]) + '" y="' + (Number(py(s.labelPoint[1])) + labFs * 0.35).toFixed(1) + '">' + esc(text) + '</text>');
+                });
+                out.push('</g>');
+            }
+        }
+
+        // Legend box
+        if (items.length) {
+            out.push('<g font-size="' + lfs.toFixed(1) + '" fill="#111827">');
+            out.push('<rect x="' + legendX.toFixed(1) + '" y="' + legendY.toFixed(1) + '" width="' + legendW.toFixed(1) + '" height="' + legendH.toFixed(1)
+                + '" rx="' + (lfs * 0.4).toFixed(1) + '" fill="#ffffff" fill-opacity="0.94" stroke="#9ca3af" stroke-width="1"/>');
+            var ly = legendY + lpad;
+            if (legendTitle) {
+                out.push('<text x="' + (legendX + lpad).toFixed(1) + '" y="' + (ly + lfs * 0.95).toFixed(1) + '" font-weight="700">' + esc(legendTitle) + '</text>');
+                ly += rowH * 1.1;
+            }
+            items.forEach(function (it) {
+                out.push('<rect x="' + (legendX + lpad).toFixed(1) + '" y="' + ly.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sw.toFixed(1)
+                    + '" fill="' + esc(it.color) + '" stroke="#4b5563" stroke-width="1"/>');
+                out.push('<text x="' + (legendX + lpad + sw + lfs * 0.6).toFixed(1) + '" y="' + (ly + sw * 0.75).toFixed(1) + '">' + esc(it.text) + '</text>');
+                ly += rowH;
+            });
+            out.push('</g>');
+        }
+
+        // Footer
+        var dateText = "Generated on " + new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+        out.push('<g font-size="' + nfs.toFixed(1) + '" fill="#4b5563">');
+        if (config.note.trim()) {
+            var noteFs = Math.min(nfs, fitFont(config.note, nfs, W * 0.7));
+            out.push('<text x="' + pad + '" y="' + (H - pad).toFixed(1) + '" font-size="' + noteFs.toFixed(1) + '">' + esc(config.note.trim()) + '</text>');
+        }
+        out.push('<text x="' + (W - pad) + '" y="' + (H - pad).toFixed(1) + '" text-anchor="end">' + esc(dateText) + '</text>');
+        out.push('</g>');
+
+        out.push('</svg>');
+        return out.join("");
+    }
+
+    /* ---------- Refresh ---------- */
+
+    function scheduleRefresh() {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(refresh, 250);
+    }
+
+    function refresh() {
+        readForm();
+        saveConfig();
+        if (!states.length) { return; }
+        var res = resolveGroups();
+        var badges = document.querySelectorAll("#dpmGroups .dpm-g-count");
+        Array.prototype.forEach.call(badges, function (b, i) {
+            b.textContent = res.counts[i] + " State" + (res.counts[i] === 1 ? "" : "s") + "/UT" + (res.counts[i] === 1 ? "" : "s");
+        });
+        showWarnings(res);
+        renderStateRows(res);
+        currentSvg = buildSvg(res);
+        $("dpmPreview").innerHTML = currentSvg;
+    }
+
+    /* ---------- Boundaries from BharatMaps ---------- */
+
+    function ringArea(ring) {
+        var a = 0;
+        for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            a += (ring[j][0] + ring[i][0]) * (ring[j][1] - ring[i][1]);
+        }
+        return a / 2;
+    }
+
+    function ringCentroid(ring) {
+        var a = 0, cx = 0, cy = 0;
+        for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            var f = ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+            a += f;
+            cx += (ring[j][0] + ring[i][0]) * f;
+            cy += (ring[j][1] + ring[i][1]) * f;
+        }
+        if (!a) { return ring[0]; }
+        return [cx / (3 * a), cy / (3 * a)];
+    }
+
+    function loadStates() {
+        if (typeof window.require !== "function") {
+            $("dpmPreview").innerHTML = '<div class="dpm-status text-danger">Map library did not load. Please refresh the page.</div>';
+            return;
+        }
+        window.require(["esri/tasks/QueryTask", "esri/tasks/query", "esri/SpatialReference"], function (QueryTask, Query, SpatialReference) {
+            var q = new Query();
+            q.where = "1=1";
+            q.outFields = ["STNAME", "State_LGD"];
+            q.returnGeometry = true;
+            q.outSpatialReference = new SpatialReference(102100);
+            q.maxAllowableOffset = 800;
+            new QueryTask(STATE_LAYER_URL + "?Token=" + SERVICE_TOKEN).execute(q, function (result) {
+                var b = { xmin: Infinity, ymin: Infinity, xmax: -Infinity, ymax: -Infinity };
+                states = (result.features || []).filter(function (f) {
+                    return f.geometry && f.geometry.rings && f.geometry.rings.length && f.attributes && f.attributes.State_LGD != null;
+                }).map(function (f) {
+                    var rings = f.geometry.rings;
+                    var largest = null, largestArea = 0;
+                    rings.forEach(function (r) {
+                        r.forEach(function (pt) {
+                            if (pt[0] < b.xmin) { b.xmin = pt[0]; }
+                            if (pt[0] > b.xmax) { b.xmax = pt[0]; }
+                            if (pt[1] < b.ymin) { b.ymin = pt[1]; }
+                            if (pt[1] > b.ymax) { b.ymax = pt[1]; }
+                        });
+                        var a = Math.abs(ringArea(r));
+                        if (a > largestArea) { largestArea = a; largest = r; }
+                    });
+                    return {
+                        lgd: String(Number(f.attributes.State_LGD)),
+                        name: displayName(f.attributes.STNAME),
+                        rings: rings,
+                        labelPoint: largest ? ringCentroid(largest) : null,
+                        labelSize: Math.sqrt(largestArea)
+                    };
+                }).sort(function (x, y) { return x.name.localeCompare(y.name); });
+                if (!states.length) {
+                    $("dpmPreview").innerHTML = '<div class="dpm-status text-danger">BharatMaps returned no State/UT boundaries.</div>';
+                    return;
+                }
+                stateBounds = b;
+                ["dpmDownloadPng", "dpmDownloadSvg", "dpmCopyPng"].forEach(function (id) { $(id).disabled = false; });
+                refresh();
+            }, function () {
+                $("dpmPreview").innerHTML = '<div class="dpm-status text-danger">Could not load State/UT boundaries from BharatMaps (mapservice.gov.in). '
+                    + 'Check the internet connection and try again.</div>';
+            });
+        });
+    }
+
+    /* ---------- Export ---------- */
+
+    function fileBase() {
+        var slug = (config.title || "progress-map").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+        return (slug || "progress-map") + "-" + new Date().toISOString().slice(0, 10);
+    }
+
+    function downloadBlob(blob, name) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
+
+    function toPngBlob(callback) {
+        refresh();
+        var sz = sizeOf();
+        var url = URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" }));
+        var img = new Image();
+        img.onload = function () {
+            var canvas = document.createElement("canvas");
+            canvas.width = sz.w;
+            canvas.height = sz.h;
+            var ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, sz.w, sz.h);
+            ctx.drawImage(img, 0, 0, sz.w, sz.h);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(callback, "image/png");
+        };
+        img.onerror = function () {
+            URL.revokeObjectURL(url);
+            showMessage("danger", "Could not create the image. Please try Download SVG instead.");
+        };
+        img.src = url;
+    }
+
+    $("dpmDownloadPng").addEventListener("click", function () {
+        toPngBlob(function (blob) {
+            if (blob) { downloadBlob(blob, fileBase() + ".png"); showMessage("success", "PNG downloaded."); }
+        });
+    });
+
+    $("dpmDownloadSvg").addEventListener("click", function () {
+        refresh();
+        downloadBlob(new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" }), fileBase() + ".svg");
+        showMessage("success", "SVG downloaded.");
+    });
+
+    $("dpmCopyPng").addEventListener("click", function () {
+        if (!navigator.clipboard || typeof window.ClipboardItem !== "function") {
+            showMessage("warning", "This browser cannot copy images. Use Download PNG instead.");
+            return;
+        }
+        toPngBlob(function (blob) {
+            if (!blob) { return; }
+            navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob })]).then(function () {
+                showMessage("success", "Image copied. Paste it into your slide.");
+            }, function () {
+                showMessage("warning", "Copy was blocked by the browser. Use Download PNG instead.");
+            });
+        });
+    });
+
+    /* ---------- Settings file ---------- */
+
+    $("dpmExportJson").addEventListener("click", function () {
+        readForm();
+        downloadBlob(new Blob([JSON.stringify(config, null, 2)], { type: "application/json" }), fileBase() + "-settings.json");
+    });
+
+    $("dpmImportJson").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        var input = this;
+        if (!file) { return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+            try {
+                var loaded = JSON.parse(reader.result);
+                if (!loaded || !Array.isArray(loaded.groups)) { throw new Error("no groups"); }
+                config = normaliseConfig(loaded);
+                activeGroup = 0;
+                fillForm();
+                refresh();
+                showMessage("success", "Settings loaded.");
+            } catch (e) {
+                showMessage("danger", "That file is not a saved progress map settings file.");
+            }
+            input.value = "";
+        };
+        reader.readAsText(file);
+    });
+
+    $("dpmReset").addEventListener("click", function () {
+        if (!confirm("Clear all groups and go back to the default settings?")) { return; }
+        config = defaultConfig();
+        activeGroup = 0;
+        fillForm();
+        refresh();
+    });
+
+    /* ---------- Wiring ---------- */
+
+    $("dpmAddGroup").addEventListener("click", function () {
+        config.groups.push({ label: "", color: PALETTE[config.groups.length % PALETTE.length], codes: "" });
+        activeGroup = config.groups.length - 1;
+        renderGroupRows();
+        var labels = document.querySelectorAll("#dpmGroups .dpm-g-label");
+        if (labels.length) { labels[labels.length - 1].focus(); }
+        scheduleRefresh();
+    });
+
+    ["dpmTitle", "dpmSubtitle", "dpmLegendTitle", "dpmNote", "dpmOthersLabel", "dpmOthersColor"].forEach(function (id) {
+        $(id).addEventListener("input", scheduleRefresh);
+    });
+    ["dpmSize", "dpmLegendPos", "dpmLabels", "dpmShowCounts", "dpmOthersShow"].forEach(function (id) {
+        $(id).addEventListener("change", scheduleRefresh);
+    });
+    $("dpmStateFilter").addEventListener("input", function () { if (states.length) { renderStateRows(resolveGroups()); } });
+    $("dpmBulkApply").addEventListener("click", applyBulk);
+
+    fillForm();
+    loadStates();
+})();

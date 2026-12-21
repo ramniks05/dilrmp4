@@ -8,7 +8,8 @@
 
     var STATE_LAYER_URL = "https://mapservice.gov.in/gismapservice/rest/services/BharatMapService/Admin_Boundary_Village/MapServer/0";
     var SERVICE_TOKEN = "RC8vcGojsNt3GLCKzRWLKMVSh4e-HQVPx3QaXecXrUwIFIB37XRG_aJwIsX6bMd7";
-    var STORE_KEY = "dilrmp.dolrProgressMap.v1";
+    var STORE_KEY = "dilrmp.dolrProgressMap.v2";
+    var OLD_STORE_KEY = "dilrmp.dolrProgressMap.v1";
     var PALETTE = ["#059212", "#FFDB00", "#FF9A00", "#FF0000", "#1d4ed8", "#7c3aed", "#0891b2", "#db2777", "#65a30d", "#78350f"];
     /* Older or short State/UT names (letters only, lower case) to State LGD code. */
     var NAME_ALIASES = {
@@ -52,6 +53,11 @@
     function loadConfig() {
         try {
             var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+            if (!saved) {
+                // Settings saved before the Tamil Nadu–Andaman legend position existed.
+                saved = JSON.parse(localStorage.getItem(OLD_STORE_KEY) || "null");
+                if (saved && saved.legendPos === "inside") { saved.legendPos = "bay"; }
+            }
             if (saved && Array.isArray(saved.groups)) { return normaliseConfig(saved); }
         } catch (e) { /* fall back to defaults */ }
         return defaultConfig();

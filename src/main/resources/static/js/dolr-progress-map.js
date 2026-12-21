@@ -98,7 +98,7 @@
         $("dpmNote").value = config.note;
         $("dpmSize").value = config.size;
         $("dpmLegendPos").value = config.legendPos;
-        $("dpmLabels").value = config.labels;
+        $("dpmLabels").checked = config.labels === "names";
         $("dpmShowCounts").checked = !!config.showCounts;
         $("dpmOthersLabel").value = config.others.label;
         $("dpmOthersColor").value = config.others.color;
@@ -113,7 +113,7 @@
         config.note = $("dpmNote").value;
         config.size = $("dpmSize").value;
         config.legendPos = $("dpmLegendPos").value;
-        config.labels = $("dpmLabels").value;
+        config.labels = $("dpmLabels").checked ? "names" : "none";
         config.showCounts = $("dpmShowCounts").checked;
         config.others.label = $("dpmOthersLabel").value;
         config.others.color = $("dpmOthersColor").value;
@@ -391,16 +391,14 @@
             });
             out.push('</g>');
 
-            if (config.labels !== "none") {
+            if (config.labels === "names") {
                 var labFs = unit * 0.014;
                 out.push('<g font-size="' + labFs.toFixed(1) + '" text-anchor="middle" fill="#111827" stroke="#ffffff" stroke-width="'
                     + (labFs * 0.22).toFixed(1) + '" paint-order="stroke" stroke-linejoin="round" font-weight="600">');
                 states.forEach(function (s) {
                     if (!s.labelPoint) { return; }
-                    var text = config.labels === "codes" ? s.lgd : s.name;
-                    var room = s.labelSize * scale;
-                    if (config.labels === "names" && room < text.length * labFs * 0.45) { return; }
-                    if (config.labels === "codes" && room < labFs * 1.2) { return; }
+                    var text = s.name;
+                    if (s.labelSize * scale < text.length * labFs * 0.45) { return; }
                     out.push('<text x="' + px(s.labelPoint[0]) + '" y="' + (Number(py(s.labelPoint[1])) + labFs * 0.35).toFixed(1) + '">' + esc(text) + '</text>');
                 });
                 out.push('</g>');

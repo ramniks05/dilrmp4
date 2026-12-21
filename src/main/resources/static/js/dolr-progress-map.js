@@ -31,6 +31,7 @@
             legendPos: "inside",
             labels: "none",
             showCounts: true,
+            background: "#ffffff",
             others: { label: "Not applicable / No data", color: "#e5e7eb", show: true },
             groups: [
                 { label: "Above 90%", color: "#059212", codes: "" },
@@ -100,6 +101,7 @@
         $("dpmLegendPos").value = config.legendPos;
         $("dpmLabels").checked = config.labels === "names";
         $("dpmShowCounts").checked = !!config.showCounts;
+        $("dpmBackground").value = config.background;
         $("dpmOthersLabel").value = config.others.label;
         $("dpmOthersColor").value = config.others.color;
         $("dpmOthersShow").checked = !!config.others.show;
@@ -115,6 +117,7 @@
         config.legendPos = $("dpmLegendPos").value;
         config.labels = $("dpmLabels").checked ? "names" : "none";
         config.showCounts = $("dpmShowCounts").checked;
+        config.background = $("dpmBackground").value;
         config.others.label = $("dpmOthersLabel").value;
         config.others.color = $("dpmOthersColor").value;
         config.others.show = $("dpmOthersShow").checked;
@@ -315,27 +318,42 @@
         return Math.max(10, Math.min(maxFs, maxWidth / (len * 0.56)));
     }
 
+    function backgroundColor() {
+        return /^#[0-9a-f]{6}$/i.test(config.background) ? config.background : "#ffffff";
+    }
+
+    function isDark(hex) {
+        var n = parseInt(hex.slice(1), 16);
+        var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+    }
+
     function buildSvg(res) {
         var sz = sizeOf(), W = sz.w, H = sz.h;
         var unit = Math.min(W, H);
         var pad = Math.round(unit * 0.035);
         var out = [];
+        var bg = backgroundColor();
+        var dark = isDark(bg);
+        var titleColor = dark ? "#ffffff" : "#012c6f";
+        var textColor = dark ? "#e5e7eb" : "#374151";
+        var footColor = dark ? "#d1d5db" : "#4b5563";
         out.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="' + esc(FONT) + '">');
-        out.push('<rect width="100%" height="100%" fill="#ffffff"/>');
+        out.push('<rect width="100%" height="100%" fill="' + bg + '"/>');
 
         var y = pad;
         if (config.title.trim()) {
             var tfs = fitFont(config.title, unit * 0.045, W - 2 * pad);
             y += tfs;
             out.push('<text x="' + W / 2 + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + tfs.toFixed(1)
-                + '" font-weight="700" fill="#012c6f">' + esc(config.title.trim()) + '</text>');
+                + '" font-weight="700" fill="' + titleColor + '">' + esc(config.title.trim()) + '</text>');
             y += tfs * 0.35;
         }
         if (config.subtitle.trim()) {
             var sfs = fitFont(config.subtitle, unit * 0.026, W - 2 * pad);
             y += sfs * 1.1;
             out.push('<text x="' + W / 2 + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + sfs.toFixed(1)
-                + '" fill="#374151">' + esc(config.subtitle.trim()) + '</text>');
+                + '" fill="' + textColor + '">' + esc(config.subtitle.trim()) + '</text>');
             y += sfs * 0.3;
         }
 
@@ -426,7 +444,7 @@
 
         // Footer
         var dateText = "Generated on " + new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
-        out.push('<g font-size="' + nfs.toFixed(1) + '" fill="#4b5563">');
+        out.push('<g font-size="' + nfs.toFixed(1) + '" fill="' + footColor + '">');
         if (config.note.trim()) {
             var noteFs = Math.min(nfs, fitFont(config.note, nfs, W * 0.7));
             out.push('<text x="' + pad + '" y="' + (H - pad).toFixed(1) + '" font-size="' + noteFs.toFixed(1) + '">' + esc(config.note.trim()) + '</text>');
@@ -561,7 +579,7 @@
             canvas.width = sz.w;
             canvas.height = sz.h;
             var ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = backgroundColor();
             ctx.fillRect(0, 0, sz.w, sz.h);
             ctx.drawImage(img, 0, 0, sz.w, sz.h);
             URL.revokeObjectURL(url);
@@ -649,7 +667,12 @@
         scheduleRefresh();
     });
 
-    ["dpmTitle", "dpmSubtitle", "dpmLegendTitle", "dpmNote", "dpmOthersLabel", "dpmOthersColor"].forEach(function (id) {
+    $("dpmBackgroundReset").addEventListener("click", function () {
+        $("dpmBackground").value = "#ffffff";
+        scheduleRefresh();
+    });
+
+    ["dpmTitle", "dpmSubtitle", "dpmLegendTitle", "dpmNote", "dpmOthersLabel", "dpmOthersColor", "dpmBackground"].forEach(function (id) {
         $(id).addEventListener("input", scheduleRefresh);
     });
     ["dpmSize", "dpmLegendPos", "dpmLabels", "dpmShowCounts", "dpmOthersShow"].forEach(function (id) {

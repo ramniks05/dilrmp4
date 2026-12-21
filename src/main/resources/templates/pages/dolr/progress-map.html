@@ -1,7 +1,7 @@
 <div th:fragment="progress-map">
     <style>
         #dpmRoot .dpm-preview { background: #f4f6f9; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px; min-height: 320px; }
-        #dpmRoot .dpm-preview svg { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+        #dpmRoot .dpm-preview svg { display: block; width: auto; height: auto; max-width: 100%; max-height: 78vh; margin: 0 auto; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
         #dpmRoot .dpm-status { padding: 60px 16px; text-align: center; color: #6c757d; }
         #dpmRoot .dpm-group { border-left: 6px solid #ccc; }
         #dpmRoot .dpm-group.is-active { box-shadow: 0 0 0 2px #80bdff; }
@@ -133,6 +133,14 @@
                                         <label class="custom-control-label" for="dpmShowCounts">Show count in legend</label>
                                     </div>
                                 </div>
+                                <div class="form-group col-12 mb-2">
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="dpmTrim">
+                                        <label class="custom-control-label" for="dpmTrim">
+                                            Remove white space on left and right <span class="text-muted small">(map fills the slide)</span>
+                                        </label>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="d-flex flex-wrap mb-3" style="gap: 6px;">
@@ -192,5 +200,5 @@
         </div>
     </section>
 
-    <script th:src="@{/static/js/dolr-progress-map.js(v=20261221b)}"></script>
+    <script th:src="@{/static/js/dolr-progress-map.js(v=20261221c)}"></script>
 </div>

@@ -25,6 +25,7 @@
     var config = loadConfig();
     var activeGroup = 0;
     var currentSvg = "";
+    var lastSize = null;      // pixel size of currentSvg after trimming
     var refreshTimer = null;
 
     function $(id) { return document.getElementById(id); }
@@ -39,6 +40,7 @@
             legendPos: "bay",
             labels: "none",
             showCounts: true,
+            trim: true,
             background: "#ffffff",
             others: { label: "Not applicable / No data", color: "#e5e7eb", show: true },
             groups: [
@@ -114,6 +116,7 @@
         $("dpmLegendPos").value = config.legendPos;
         $("dpmLabels").checked = config.labels === "names";
         $("dpmShowCounts").checked = !!config.showCounts;
+        $("dpmTrim").checked = !!config.trim;
         $("dpmBackground").value = config.background;
         $("dpmOthersLabel").value = config.others.label;
         $("dpmOthersColor").value = config.others.color;
@@ -130,6 +133,7 @@
         config.legendPos = $("dpmLegendPos").value;
         config.labels = $("dpmLabels").checked ? "names" : "none";
         config.showCounts = $("dpmShowCounts").checked;
+        config.trim = $("dpmTrim").checked;
         config.background = $("dpmBackground").value;
         config.others.label = $("dpmOthersLabel").value;
         config.others.color = $("dpmOthersColor").value;
@@ -581,14 +585,32 @@
             out.push('</g>');
         }
 
+        // Side white space is trimmed symmetrically so the centred title stays centred.
+        var cropX = 0, cropW = W;
+        if (config.trim && stateBounds) {
+            var cx = W / 2;
+            var half = Math.max(cx - ox, ox + bw * scale - cx);
+            if (items.length) { half = Math.max(half, cx - legendX, legendX + legend.w - cx); }
+            if (config.title.trim()) { half = Math.max(half, config.title.trim().length * tfs * 0.56 / 2); }
+            if (config.subtitle.trim()) { half = Math.max(half, config.subtitle.trim().length * sfs * 0.56 / 2); }
+            half = Math.min(cx, half + pad);
+            cropX = cx - half;
+            cropW = half * 2;
+        }
+        out[0] = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(cropW) + '" height="' + H + '" viewBox="'
+            + cropX.toFixed(1) + ' 0 ' + cropW.toFixed(1) + ' ' + H + '" font-family="' + esc(FONT) + '">';
+        out[1] = '<rect x="' + cropX.toFixed(1) + '" y="0" width="' + cropW.toFixed(1) + '" height="' + H + '" fill="' + bg + '"/>';
+        lastSize = { w: Math.round(cropW), h: H };
+
         // Footer
         var dateText = "Generated on " + new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+        var dateW = dateText.length * nfs * 0.56;
         out.push('<g font-size="' + nfs.toFixed(1) + '" fill="' + footColor + '">');
         if (config.note.trim()) {
-            var noteFs = Math.min(nfs, fitFont(config.note, nfs, W * 0.7));
-            out.push('<text x="' + pad + '" y="' + (H - pad).toFixed(1) + '" font-size="' + noteFs.toFixed(1) + '">' + esc(config.note.trim()) + '</text>');
+            var noteFs = Math.min(nfs, fitFont(config.note, nfs, Math.max(cropW - dateW - pad * 3, cropW * 0.3)));
+            out.push('<text x="' + (cropX + pad).toFixed(1) + '" y="' + (H - pad).toFixed(1) + '" font-size="' + noteFs.toFixed(1) + '">' + esc(config.note.trim()) + '</text>');
         }
-        out.push('<text x="' + (W - pad) + '" y="' + (H - pad).toFixed(1) + '" text-anchor="end">' + esc(dateText) + '</text>');
+        out.push('<text x="' + (cropX + cropW - pad).toFixed(1) + '" y="' + (H - pad).toFixed(1) + '" text-anchor="end">' + esc(dateText) + '</text>');
         out.push('</g>');
 
         out.push('</svg>');
@@ -710,7 +732,7 @@
 
     function toPngBlob(callback) {
         refresh();
-        var sz = sizeOf();
+        var sz = lastSize || sizeOf();
         var url = URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" }));
         var img = new Image();
         img.onload = function () {
@@ -814,7 +836,7 @@
     ["dpmTitle", "dpmSubtitle", "dpmLegendTitle", "dpmNote", "dpmOthersLabel", "dpmOthersColor", "dpmBackground"].forEach(function (id) {
         $(id).addEventListener("input", scheduleRefresh);
     });
-    ["dpmSize", "dpmLegendPos", "dpmLabels", "dpmShowCounts", "dpmOthersShow"].forEach(function (id) {
+    ["dpmSize", "dpmLegendPos", "dpmLabels", "dpmShowCounts", "dpmOthersShow", "dpmTrim"].forEach(function (id) {
         $(id).addEventListener("change", scheduleRefresh);
     });
     $("dpmStateFilter").addEventListener("input", function () { if (states.length) { renderStateRows(resolveGroups()); } });

@@ -87,6 +87,7 @@ public class DistrictMISDataEntryBackup {
     private Integer villagesFinalPromulgationDone;
     private Integer villagesSurveySanctionNotStarted;
     private Double areaSurveySanctionNotStarted;
+    private Double areaSubDivisionSurveySanctionNotStarted;
     // Component 6: Computerization of Revenue Court Management System (e-RCMS)
     private Integer totalRevenueCourts;
     private Integer revenueCourtsComputerized;

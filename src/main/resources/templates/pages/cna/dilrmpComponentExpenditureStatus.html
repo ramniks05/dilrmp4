@@ -1,93 +1,77 @@
 <div th:fragment="dilrmp-component-expenditure">
-    <section class="content">
+    <section class="content fin-exp">
         <div class="container-fluid">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card card-info">
-                        <div class="card-header">
-                            <h3 class="card-title" style="font-size: 1.125rem">
-                                DILRMP Expenditure Status
-                            </h3>
+            <div class="fin-exp__hero">
+                <span class="fin-exp__icon"><i class="fas fa-chart-bar"></i></span>
+                <div>
+                    <h3>DILRMP Expenditure Status</h3>
+                    <p>Select DILRMP, a State/UT, and a Financial Year, then enter the expenditure.</p>
+                </div>
+            </div>
+            <div class="fin-exp__card">
+                <form id="componentExpenditureForm" onsubmit="return saveComponentExpenditure(event)">
+                    <div class="fin-exp__filters">
+                        <div>
+                            <label for="expDilrmpPhase">DILRMP</label>
+                            <select id="expDilrmpPhase" name="dilrmpPhase" class="form-control"
+                                    hx-trigger="change"
+                                    hx-post="/dolr/dilrmp-expenditure-status/form/load"
+                                    hx-target="#componentExpenditureTableWrap"
+                                    hx-include="#expDilrmpPhase, #expStateId, #expFinancialYear"
+                                    hx-indicator="#componentExpLoading">
+                                <option th:each="phase : ${dilrmpPhases}"
+                                        th:value="${phase}"
+                                        th:text="${phase}"
+                                        th:selected="${phase == selectedPhase}">
+                                </option>
+                            </select>
                         </div>
-                        <div class="card-body">
-                            <form id="componentExpenditureForm" onsubmit="return saveComponentExpenditure(event)">
-                                <div class="table-responsive mb-3">
-                                    <table class="table table-bordered exp-filter-table mb-0">
-                                        <tbody>
-                                        <tr>
-                                            <td class="exp-filter-label"><strong>DILRMP :</strong></td>
-                                            <td class="exp-filter-value">
-                                                <select id="expDilrmpPhase" name="dilrmpPhase" class="form-control form-control-sm exp-filter-select"
-                                                        hx-trigger="change"
-                                                        hx-post="/dolr/dilrmp-expenditure-status/form/load"
-                                                        hx-target="#componentExpenditureTableWrap"
-                                                        hx-include="#expDilrmpPhase, #expStateId, #expFinancialYear"
-                                                        hx-indicator="#componentExpLoading">
-                                                    <option th:each="phase : ${dilrmpPhases}"
-                                                            th:value="${phase}"
-                                                            th:text="${phase}"
-                                                            th:selected="${phase == selectedPhase}">
-                                                    </option>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="exp-filter-label"><strong>STATE / UT :</strong></td>
-                                            <td class="exp-filter-value">
-                                                <select id="expStateId" name="stateId" class="form-control form-control-sm exp-filter-select"
-                                                        hx-trigger="change"
-                                                        hx-post="/dolr/dilrmp-expenditure-status/form/load"
-                                                        hx-target="#componentExpenditureTableWrap"
-                                                        hx-include="#expDilrmpPhase, #expStateId, #expFinancialYear"
-                                                        hx-indicator="#componentExpLoading">
-                                                    <option th:each="state : ${states}"
-                                                            th:value="${state.id}"
-                                                            th:text="${state.name}"
-                                                            th:selected="${state.id == selectedStateId}">
-                                                    </option>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="exp-filter-label"><strong>Financial Year :</strong></td>
-                                            <td class="exp-filter-value">
-                                                <select id="expFinancialYear" name="financialYear" class="form-control form-control-sm exp-filter-select"
-                                                        hx-trigger="change"
-                                                        hx-post="/dolr/dilrmp-expenditure-status/form/load"
-                                                        hx-target="#componentExpenditureTableWrap"
-                                                        hx-include="#expDilrmpPhase, #expStateId, #expFinancialYear"
-                                                        hx-indicator="#componentExpLoading">
-                                                    <option th:each="fy : ${financialYears}"
-                                                            th:value="${fy}"
-                                                            th:text="${fy}"
-                                                            th:selected="${fy == selectedFinancialYear}">
-                                                    </option>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <div id="componentExpLoading" class="htmx-indicator text-muted mb-2">
-                                    <i class="fas fa-spinner fa-spin"></i> Loading expenditure data...
-                                </div>
-
-                                <div id="componentExpenditureTableWrap">
-                                    <div th:replace="~{pages/cna/dilrmpComponentExpenditureStatus :: component-expenditure-table}"></div>
-                                </div>
-
-                                <div class="mt-3">
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="fas fa-save"></i> Save Expenditure Status
-                                    </button>
-                                </div>
-                            </form>
-
-                            <div id="componentExpSaveMessage" class="mt-3"></div>
+                        <div>
+                            <label for="expStateId">State/UT</label>
+                            <select id="expStateId" name="stateId" class="form-control"
+                                    hx-trigger="change"
+                                    hx-post="/dolr/dilrmp-expenditure-status/form/load"
+                                    hx-target="#componentExpenditureTableWrap"
+                                    hx-include="#expDilrmpPhase, #expStateId, #expFinancialYear"
+                                    hx-indicator="#componentExpLoading">
+                                <option th:each="state : ${states}"
+                                        th:value="${state.id}"
+                                        th:text="${state.name}"
+                                        th:selected="${state.id == selectedStateId}">
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="expFinancialYear">Financial Year</label>
+                            <select id="expFinancialYear" name="financialYear" class="form-control"
+                                    hx-trigger="change"
+                                    hx-post="/dolr/dilrmp-expenditure-status/form/load"
+                                    hx-target="#componentExpenditureTableWrap"
+                                    hx-include="#expDilrmpPhase, #expStateId, #expFinancialYear"
+                                    hx-indicator="#componentExpLoading">
+                                <option th:each="fy : ${financialYears}"
+                                        th:value="${fy}"
+                                        th:text="${fy}"
+                                        th:selected="${fy == selectedFinancialYear}">
+                                </option>
+                            </select>
                         </div>
                     </div>
-                </div>
+
+                    <div id="componentExpLoading" class="htmx-indicator fin-exp__hint mb-2">
+                        <i class="fas fa-spinner fa-spin"></i> Loading expenditure data...
+                    </div>
+
+                    <div id="componentExpenditureTableWrap">
+                        <div th:replace="~{pages/cna/dilrmpComponentExpenditureStatus :: component-expenditure-table}"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mt-2">
+                        <i class="fas fa-save"></i> Save Expenditure Status
+                    </button>
+                </form>
+
+                <div id="componentExpSaveMessage" class="mt-3"></div>
             </div>
         </div>
     </section>
@@ -96,79 +80,152 @@
         .htmx-indicator { display: none; }
         .htmx-request .htmx-indicator,
         .htmx-request.htmx-indicator { display: inline-block; }
-
-        .exp-filter-table {
-            max-width: 520px;
-            background-color: var(--ux4g-bg-neutral);
+        .fin-exp__hero {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 18px 20px;
+            border-radius: 16px;
+            background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 68%, #0e7c66 140%);
+            color: #fff;
         }
-
-        .exp-filter-table td {
-            vertical-align: middle;
-            border-color: #b6d7a8 !important;
-            padding: 8px 12px;
+        .fin-exp__icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,.18);
+            font-size: 1.3rem;
         }
-
-        .exp-filter-label {
-            width: 38%;
-            white-space: nowrap;
+        #content .fin-exp__hero h3,
+        .fin-exp__hero h3 { margin: 0 0 4px; color: #fff !important; font-size: 1.35rem; font-weight: 700; }
+        #content .fin-exp__hero p,
+        .fin-exp__hero p { margin: 0; color: #fff !important; }
+        .fin-exp__card {
+            padding: 16px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid #e4ebf3;
+            box-shadow: 0 8px 20px rgba(1, 44, 111, .05);
         }
-
-        .exp-filter-value {
-            width: 62%;
+        .fin-exp__filters {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
         }
-
-        .exp-filter-select {
-            background-color: #fff;
-            border: 1px solid #93c47d;
-            font-weight: 600;
-        }
-
-        #componentExpenditureTable {
-            margin-bottom: 0;
-        }
-
+        .fin-exp__filters label { display: block; margin-bottom: 6px; font-weight: 700; color: #012c6f; }
+        .fin-exp__hint { color: #5c6b7a; }
+        #componentExpenditureTable { width: 100%; margin-bottom: 0; border-collapse: collapse; }
         #componentExpenditureTable thead th {
-            background-color: var(--dilrmp-th-bg);
-            color: var(--dilrmp-th-text);
+            background: #f4f7fb;
+            color: #012c6f;
             text-align: center;
             vertical-align: middle;
-            font-size: 13px;
-            border-color: #9fc5e8 !important;
+            font-size: 12px;
+            letter-spacing: .03em;
+            text-transform: uppercase;
+            padding: 10px 8px;
+            border-bottom: 1px solid #e8eef5;
         }
-
-        #componentExpenditureTable tbody td {
-            vertical-align: middle;
-            font-size: 13px;
-        }
-
-        #componentExpenditureTable .exp-col-sn {
-            width: 4%;
-            text-align: center;
+        #componentExpenditureTable tbody td { vertical-align: middle; font-size: 13px; padding: 8px; border-bottom: 1px solid #e8eef5; }
+        #componentExpenditureTable .exp-col-sn { width: 4%; text-align: center; white-space: nowrap; }
+        #componentExpenditureTable .exp-col-component { width: 22%; }
+        #componentExpenditureTable .exp-col-amount { width: 12%; }
+        #componentExpenditureTable .exp-col-date { width: 12%; }
+        #componentExpenditureTable .exp-revised-cell { font-weight: 700; text-align: right; color: #012c6f; background: #f7f9fc; }
+        #componentExpenditureTable input.form-control { font-size: 13px; padding: 4px 8px; height: auto; text-align: right; }
+        #componentExpenditureTable input.fund-released-date { text-align: left; }
+        .exp-rupee { color: #012c6f; font-weight: 700; }
+        #componentExpenditureTable tfoot td { font-weight: 700; background: #f4f7fb; color: #012c6f; text-align: right; }
+        #componentExpenditureTable tfoot td.exp-total-label { text-align: left; }
+        #componentExpenditureTable .exp-col-install { width: 16%; text-align: left; }
+        .exp-inst__actions { display: flex; align-items: center; flex-wrap: nowrap; white-space: nowrap; }
+        .exp-inst__actions[hidden] { display: none !important; }
+        .exp-inst__actions .exp-inst__bar { margin: 0 8px; color: #8aa0b8; }
+        .exp-inst__btn {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #012c6f;
+            font-weight: 700;
             white-space: nowrap;
+            line-height: 1.2;
         }
-
-        #componentExpenditureTable .exp-col-component {
-            width: 34%;
+        .exp-inst__btn:hover { text-decoration: underline; color: #0b4f9c; }
+        .exp-inst__saved { margin-top: 8px; }
+        .exp-inst__saved[hidden] { display: none !important; }
+        .exp-inst__list { margin: 0; padding-left: 16px; }
+        .exp-inst__list li { margin: 0; color: #012c6f; font-size: 12px; }
+        .exp-inst__modal[hidden] { display: none !important; }
+        .exp-inst__modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(1, 25, 68, .5);
         }
-
-        #componentExpenditureTable .exp-col-amount {
-            width: 11%;
+        .exp-inst__dialog {
+            width: min(480px, 100%);
+            max-height: 90vh;
+            overflow: auto;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 24px 50px rgba(1, 25, 68, .28);
         }
-
-        #componentExpenditureTable .exp-col-date {
-            width: 12%;
+        .exp-inst__dialog--wide { width: min(680px, 100%); }
+        .exp-inst__head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px;
+            background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 68%, #0e7c66 140%);
+            color: #fff;
         }
-
-        #componentExpenditureTable .exp-revised-cell {
-            background-color: var(--ux4g-bg-neutral);
-            font-weight: 600;
-            text-align: right;
+        #content .exp-inst__head h4,
+        .exp-inst__head h4 { margin: 0; color: #fff !important; font-size: 1.15rem; font-weight: 700; }
+        .exp-inst__head p { margin: 4px 0 0; color: #fff !important; font-size: 13px; }
+        .exp-inst__close {
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 8px;
+            background: rgba(255,255,255,.18);
+            color: #fff;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
         }
-
-        #componentExpenditureTable input.form-control {
-            font-size: 13px;
-            padding: 4px 8px;
-            height: auto;
+        .exp-inst__body { padding: 18px; }
+        .exp-inst__dialog label { display: block; margin: 0 0 6px; font-weight: 700; color: #012c6f; font-size: 13px; }
+        .exp-inst__field { margin-bottom: 14px; }
+        .exp-inst__dialog input.form-control { height: 40px; border-radius: 8px; border: 1px solid #d5e0ec; }
+        .exp-inst__dialog input[readonly] { background: #f4f7fb; color: #012c6f; font-weight: 700; }
+        .exp-inst__actions-bar { display: flex; justify-content: flex-end; margin-top: 4px; }
+        .exp-inst__message { min-height: 20px; margin: 12px 0 0; font-size: 13px; }
+        #componentInstallmentViewList .table { margin: 0; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 10px; }
+        #componentInstallmentViewList thead th {
+            background: #012c6f;
+            color: #fff;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            border-color: #012c6f;
+        }
+        #componentInstallmentViewList tbody td { font-size: 13px; color: #1d2b3a; vertical-align: middle; }
+        #componentInstallmentViewList tbody tr:nth-child(even) td { background: #f7f9fc; }
+        #componentInstallmentViewList td.text-right { text-align: right; font-weight: 700; color: #012c6f; }
+        #componentInstallmentViewList td.exp-inst__row-actions { white-space: nowrap; text-align: center; }
+        #componentInstallmentViewList td.exp-inst__row-actions .btn { margin: 0 2px; }
+        @media (max-width: 768px) {
+            .fin-exp__filters { grid-template-columns: 1fr; }
         }
     </style>
 
@@ -180,13 +237,261 @@
             row.querySelector('.revised-sanction').textContent = revised === '0.00' && !row.querySelector('.sanction-issued').value && !row.querySelector('.sanction-cancelled').value ? '' : revised;
         }
 
-        function bindRevisedSanctionCalculations() {
-            document.querySelectorAll('#componentExpenditureTable tbody tr').forEach(function (row) {
-                row.querySelectorAll('.sanction-issued, .sanction-cancelled').forEach(function (input) {
-                    input.removeEventListener('input', input._revisedHandler);
-                    input._revisedHandler = function () { computeRevisedSanction(row); };
-                    input.addEventListener('input', input._revisedHandler);
+        function amountNumber(value) {
+            var text = String(value || '').trim();
+            if (text === '' || text === '.') {
+                return 0;
+            }
+            var number = parseFloat(text);
+            return isNaN(number) ? 0 : number;
+        }
+
+        function showAmountAlert(message) {
+            showComponentExpMessage('danger', message);
+            if (window.Swal) {
+                Swal.fire({
+                    title: 'Invalid amount',
+                    text: message,
+                    icon: 'warning',
+                    confirmButtonText: 'OK',
+                    position: 'center'
                 });
+            } else {
+                window.alert(message);
+            }
+        }
+
+        function revertIfGreater(input, limit, message) {
+            var text = input.value.trim();
+            if (text === '' || text === '.') {
+                input.classList.remove('is-invalid');
+                input.dataset.prevAmount = '';
+                return false;
+            }
+            var value = parseFloat(text);
+            var limitCents = Math.round(limit * 100);
+            if (isNaN(value) || Math.round(value * 100) <= limitCents) {
+                input.classList.remove('is-invalid');
+                input.dataset.prevAmount = input.value;
+                return false;
+            }
+            var previous = input.dataset.defaultAmount != null ? input.dataset.defaultAmount : '';
+            var previousNumber = parseFloat(previous);
+            if (previous !== '' && previous !== '.' && !isNaN(previousNumber) && Math.round(previousNumber * 100) <= limitCents) {
+                input.value = previous;
+                input.dataset.prevAmount = previous;
+                input.classList.remove('is-invalid');
+            } else {
+                input.value = '';
+                input.dataset.prevAmount = '';
+                input.dataset.defaultAmount = '';
+                input.classList.remove('is-invalid');
+            }
+            showAmountAlert(message);
+            return true;
+        }
+
+        function refreshSanctionRow(row) {
+            if (!row) {
+                return;
+            }
+            var serial = row.dataset.serialNo || '';
+            var issued = amountNumber(row.querySelector('.sanction-issued').value);
+            revertIfGreater(
+                row.querySelector('.sanction-cancelled'),
+                issued,
+                'Sanction Cancelled (B) cannot be greater than Sanction Issued (A) for S.no ' + serial + '.'
+            );
+            computeRevisedSanction(row);
+            var revisedText = row.querySelector('.revised-sanction').textContent.trim();
+            var revised = revisedText === '' ? 0 : amountNumber(revisedText);
+            revertIfGreater(
+                row.querySelector('.fund-released'),
+                revised,
+                'Fund Released cannot be greater than Revised Sanction (A-B) for S.no ' + serial + '.'
+            );
+            syncFundBalance(row);
+            updateInstallmentActions(row);
+        }
+
+        function updateInstallmentActions(row) {
+            if (!row) {
+                return;
+            }
+            var actions = row.querySelector('.exp-inst__actions');
+            var released = row.querySelector('.fund-released');
+            if (!actions || !released) {
+                return;
+            }
+            var text = released.value.trim();
+            var number = parseFloat(text);
+            actions.hidden = text === '' || text === '.' || isNaN(number);
+        }
+
+        function syncFundBalance(row) {
+            if (!row) {
+                return;
+            }
+            var released = row.querySelector('.fund-released');
+            var balance = row.querySelector('.fund-balance');
+            if (!released || !balance) {
+                return;
+            }
+            var text = released.value.trim();
+            if (text === '' || text === '.') {
+                balance.textContent = '';
+            } else {
+                var value = amountNumber(text) - amountNumber(row.dataset.installmentTotal);
+                balance.textContent = value.toFixed(2);
+            }
+            updateComponentExpTotals();
+        }
+
+        function enforceInstallmentFloor(row) {
+            if (!row) {
+                return false;
+            }
+            var released = row.querySelector('.fund-released');
+            var minimum = amountNumber(row.dataset.installmentTotal);
+            if (!released || minimum <= 0) {
+                return false;
+            }
+            var text = released.value.trim();
+            if (text !== '' && text !== '.' && amountNumber(text) + 0.0000001 >= minimum) {
+                return false;
+            }
+            var previous = released.dataset.prevAmount || '';
+            if (previous !== '' && amountNumber(previous) + 0.0000001 >= minimum) {
+                released.value = previous;
+            } else {
+                released.value = minimum.toFixed(2);
+                released.dataset.prevAmount = released.value;
+            }
+            showAmountAlert('Fund Released cannot be less than the total Fund Released Installments for S.no ' + (row.dataset.serialNo || '') + '.');
+            syncFundBalance(row);
+            return true;
+        }
+
+        function nextInstallmentTotal(row, amountValue, editing) {
+            var current = amountNumber(row ? row.dataset.installmentTotal : '');
+            var modal = document.getElementById('componentInstallmentModal');
+            var previous = editing ? amountNumber(modal.dataset.previousInstallment) : 0;
+            return current - previous + amountNumber(amountValue);
+        }
+
+        function rejectInstallmentAmount(input) {
+            var modal = document.getElementById('componentInstallmentModal');
+            var limit = componentInstallmentLimit();
+            var text = input.value.trim();
+            var editing = !!modal.dataset.installmentId;
+            if (text === '' || text === '.') {
+                input.classList.remove('is-invalid');
+                input.dataset.prevAmount = '';
+                return false;
+            }
+            if (nextInstallmentTotal(modal._row, text, editing) <= limit + 0.0000001) {
+                input.classList.remove('is-invalid');
+                input.dataset.prevAmount = input.value;
+                return false;
+            }
+            var previous = input.dataset.defaultAmount != null ? input.dataset.defaultAmount : '';
+            if (previous !== '' && previous !== '.' && nextInstallmentTotal(modal._row, previous, editing) <= limit + 0.0000001) {
+                input.value = previous;
+                input.dataset.prevAmount = previous;
+            } else {
+                input.value = '';
+                input.dataset.prevAmount = '';
+                input.dataset.defaultAmount = '';
+            }
+            input.classList.remove('is-invalid');
+            showAmountAlert('Total Fund Released Installments cannot be greater than Fund Released.');
+            return true;
+        }
+
+        function applyInstallmentTotal(panel) {
+            var row = document.querySelector('#componentExpenditureTable tbody tr[data-serial-no="' + panel.serialNo + '"]');
+            if (!row) {
+                return;
+            }
+            var total = 0;
+            (panel.installments || []).forEach(function (item) {
+                total += amountNumber(item.fundReleased);
+            });
+            row.dataset.installmentTotal = total.toFixed(2);
+            syncFundBalance(row);
+        }
+
+        function updateComponentExpTotals() {
+            var table = document.getElementById('componentExpenditureTable');
+            if (!table) {
+                return;
+            }
+            var issued = 0;
+            var cancelled = 0;
+            var revised = 0;
+            var released = 0;
+            var balance = 0;
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                issued += amountNumber(row.querySelector('.sanction-issued').value);
+                cancelled += amountNumber(row.querySelector('.sanction-cancelled').value);
+                revised += amountNumber(row.querySelector('.revised-sanction').textContent);
+                released += amountNumber(row.querySelector('.fund-released').value);
+                balance += amountNumber(row.querySelector('.fund-balance').textContent);
+            });
+            document.getElementById('expTotalIssued').textContent = issued.toFixed(2);
+            document.getElementById('expTotalCancelled').textContent = cancelled.toFixed(2);
+            document.getElementById('expTotalRevised').textContent = revised.toFixed(2);
+            document.getElementById('expTotalReleased').textContent = released.toFixed(2);
+            document.getElementById('expTotalBalance').textContent = balance.toFixed(2);
+        }
+
+        function keepAmountOnly(input) {
+            var cleaned = input.value.replace(/[^\d.]/g, '');
+            var dot = cleaned.indexOf('.');
+            if (dot !== -1) {
+                cleaned = cleaned.substring(0, dot + 1) + cleaned.substring(dot + 1).replace(/\./g, '');
+            }
+            if (cleaned !== input.value) {
+                input.value = cleaned;
+            }
+        }
+
+        function bindRevisedSanctionCalculations() {
+            document.querySelectorAll('#componentExpenditureTable .sanction-issued, #componentExpenditureTable .sanction-cancelled, #componentExpenditureTable .fund-released').forEach(function (input) {
+                input.removeEventListener('input', input._amountHandler);
+                input.removeEventListener('focus', input._rememberHandler);
+                input.removeEventListener('blur', input._floorHandler);
+                if (input.dataset.defaultAmount == null) {
+                    input.dataset.defaultAmount = input.value || '';
+                }
+                if (input.dataset.prevAmount == null) {
+                    input.dataset.prevAmount = input.value || '';
+                }
+                input._rememberHandler = function () {
+                    input.dataset.defaultAmount = input.value || '';
+                };
+                input._amountHandler = function () {
+                    keepAmountOnly(input);
+                    refreshSanctionRow(input.closest('tr'));
+                };
+                input._floorHandler = function () {
+                    var row = input.closest('tr');
+                    refreshSanctionRow(row);
+                    if (input.classList.contains('fund-released')) {
+                        enforceInstallmentFloor(row);
+                    }
+                    if (!input.classList.contains('is-invalid')) {
+                        input.dataset.defaultAmount = input.value || '';
+                    }
+                };
+                input.addEventListener('focus', input._rememberHandler);
+                input.addEventListener('input', input._amountHandler);
+                input.addEventListener('blur', input._floorHandler);
+            });
+            updateComponentExpTotals();
+            document.querySelectorAll('#componentExpenditureTable tbody tr').forEach(function (row) {
+                updateInstallmentActions(row);
+                syncFundBalance(row);
             });
         }
 
@@ -199,7 +504,7 @@
                     sanctionCancelled: row.querySelector('.sanction-cancelled').value,
                     fundReleased: row.querySelector('.fund-released').value,
                     fundReleasedDate: row.querySelector('.fund-released-date').value,
-                    fundBalance: row.querySelector('.fund-balance').value
+                    fundBalance: row.querySelector('.fund-balance').textContent
                 });
             });
             return rows;
@@ -212,6 +517,17 @@
 
         function saveComponentExpenditure(event) {
             event.preventDefault();
+            var blocked = false;
+            document.querySelectorAll('#componentExpenditureTable tbody tr').forEach(function (row) {
+                refreshSanctionRow(row);
+                if (enforceInstallmentFloor(row) || row.querySelector('.is-invalid')) {
+                    blocked = true;
+                }
+            });
+            if (blocked) {
+                return false;
+            }
+
             const payload = {
                 dilrmpPhase: document.getElementById('expDilrmpPhase').value,
                 stateId: document.getElementById('expStateId').value,
@@ -241,13 +557,361 @@
             return false;
         }
 
-        document.addEventListener('DOMContentLoaded', bindRevisedSanctionCalculations);
+        function isAmountField(el) {
+            return el && el.matches && el.matches('#componentExpenditureTable .sanction-issued, #componentExpenditureTable .sanction-cancelled, #componentExpenditureTable .fund-released');
+        }
 
-        document.body.addEventListener('htmx:afterSwap', function (evt) {
-            if (evt.detail.target && evt.detail.target.id === 'componentExpenditureTableWrap') {
-                bindRevisedSanctionCalculations();
+        function amountFromText(text) {
+            var cleaned = String(text || '').replace(/[^\d.]/g, '');
+            var dot = cleaned.indexOf('.');
+            if (dot !== -1) {
+                cleaned = cleaned.substring(0, dot + 1) + cleaned.substring(dot + 1).replace(/\./g, '');
             }
-        });
+            return cleaned;
+        }
+
+        if (!window.componentExpAmountBound) {
+            window.componentExpAmountBound = true;
+            document.addEventListener('beforeinput', function (event) {
+                var input = event.target;
+                if (!isAmountField(input) || event.data == null) {
+                    return;
+                }
+                var start = input.selectionStart;
+                var end = input.selectionEnd;
+                var next = input.value.slice(0, start) + event.data + input.value.slice(end);
+                var cleaned = amountFromText(next);
+                if (cleaned !== next) {
+                    event.preventDefault();
+                    input.value = cleaned;
+                    var row = input.closest('tr');
+                    if (row) {
+                        refreshSanctionRow(row);
+                    }
+                }
+            });
+            document.body.addEventListener('htmx:afterSwap', function (evt) {
+                if (evt.detail.target && evt.detail.target.id === 'componentExpenditureTableWrap') {
+                    bindRevisedSanctionCalculations();
+                }
+            });
+        }
+
+        bindRevisedSanctionCalculations();
+
+        function openComponentInstallments(button) {
+            var modal = document.getElementById('componentInstallmentModal');
+            var amount = document.getElementById('componentInstallmentAmount');
+            modal.dataset.serialNo = button.getAttribute('data-serial-no');
+            modal.dataset.installmentId = '';
+            modal.dataset.previousInstallment = '';
+            modal._row = button.closest('tr');
+            document.querySelector('#componentInstallmentForm button[type="submit"]').textContent = 'Save Installment';
+            document.getElementById('componentInstallmentTitle').textContent = button.getAttribute('data-component-name');
+            document.getElementById('componentInstallmentMessage').textContent = '';
+            document.getElementById('componentInstallmentDate').value = '';
+            amount.value = '';
+            amount.dataset.prevAmount = '';
+            amount.dataset.defaultAmount = '';
+            amount.classList.remove('is-invalid');
+            modal.hidden = false;
+            loadComponentInstallments();
+        }
+
+        function componentInstallmentLimit() {
+            var modal = document.getElementById('componentInstallmentModal');
+            var row = modal._row;
+            if (!row) {
+                return 0;
+            }
+            return amountNumber(row.querySelector('.fund-released').value);
+        }
+
+        function installmentResultHtml(saved) {
+            if (!saved || saved.length === 0) {
+                return '<p class="fin-exp__hint">No installment saved yet.</p>';
+            }
+            var html = '<table class="table table-bordered mb-0"><thead><tr><th>Installment Name</th><th>Fund Released</th><th>Release Date</th><th>Action</th></tr></thead><tbody>';
+            saved.forEach(function (item) {
+                html += '<tr><td>' + installmentText(item.name) + '</td><td class="text-right">' + installmentText(item.fundReleased) + '</td><td>' + installmentText(item.releaseDate) + '</td><td class="exp-inst__row-actions">'
+                    + '<button type="button" class="btn btn-sm btn-outline-primary" data-edit-id="' + installmentText(item.id) + '" data-name="' + installmentText(item.name) + '" data-amount="' + installmentText(item.fundReleased) + '" data-date="' + installmentText(item.releaseDateIso) + '" onclick="editComponentInstallment(this)">Edit</button>'
+                    + '<button type="button" class="btn btn-sm btn-outline-danger" data-delete-id="' + installmentText(item.id) + '" data-name="' + installmentText(item.name) + '" onclick="deleteComponentInstallment(this)">Delete</button>'
+                    + '</td></tr>';
+            });
+            html += '</tbody></table>';
+            return html;
+        }
+
+        function installmentText(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+            });
+        }
+
+        function showComponentInstallments(button) {
+            var serial = button.getAttribute('data-serial-no');
+            var view = document.getElementById('componentInstallmentViewModal');
+            view.dataset.serialNo = button.getAttribute('data-serial-no');
+            view.dataset.componentName = button.getAttribute('data-component-name');
+            document.getElementById('componentInstallmentViewTitle').textContent = button.getAttribute('data-component-name');
+            document.getElementById('componentInstallmentViewList').innerHTML = '<p class="fin-exp__hint">Loading...</p>';
+            view.hidden = false;
+            var query = 'dilrmpPhase=' + encodeURIComponent(document.getElementById('expDilrmpPhase').value)
+                + '&stateId=' + encodeURIComponent(document.getElementById('expStateId').value)
+                + '&financialYear=' + encodeURIComponent(document.getElementById('expFinancialYear').value)
+                + '&serialNo=' + encodeURIComponent(serial);
+            fetch('/dolr/dilrmp-expenditure-status/form/installments?' + query)
+                .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
+                .then(function (result) {
+                    if (!result.ok) {
+                        document.getElementById('componentInstallmentViewList').innerHTML = '<p class="fin-exp__hint">' + installmentText(result.data.message || 'Could not load installments.') + '</p>';
+                        return;
+                    }
+                    document.getElementById('componentInstallmentViewList').innerHTML = installmentResultHtml(result.data.installments);
+                })
+                .catch(function () {
+                    document.getElementById('componentInstallmentViewList').innerHTML = '<p class="fin-exp__hint">Could not load installments.</p>';
+                });
+        }
+
+        function closeComponentInstallmentView() {
+            document.getElementById('componentInstallmentViewModal').hidden = true;
+        }
+
+        function refreshComponentInstallmentView(panel) {
+            var view = document.getElementById('componentInstallmentViewModal');
+            view.dataset.serialNo = panel.serialNo;
+            view.dataset.componentName = panel.componentName || view.dataset.componentName || '';
+            document.getElementById('componentInstallmentViewTitle').textContent = view.dataset.componentName;
+            document.getElementById('componentInstallmentViewList').innerHTML = installmentResultHtml(panel.installments);
+            view.hidden = false;
+            closeComponentInstallments();
+        }
+
+        function editComponentInstallment(button) {
+            var view = document.getElementById('componentInstallmentViewModal');
+            var modal = document.getElementById('componentInstallmentModal');
+            var amount = document.getElementById('componentInstallmentAmount');
+            var serial = view.dataset.serialNo;
+            modal.dataset.serialNo = serial;
+            modal.dataset.installmentId = button.getAttribute('data-edit-id');
+            modal.dataset.previousInstallment = button.getAttribute('data-amount') || '0';
+            modal._row = document.querySelector('#componentExpenditureTable tbody tr[data-serial-no="' + serial + '"]');
+            document.getElementById('componentInstallmentTitle').textContent = view.dataset.componentName || '';
+            document.getElementById('componentInstallmentName').value = button.getAttribute('data-name');
+            document.getElementById('componentInstallmentDate').value = button.getAttribute('data-date') || '';
+            document.getElementById('componentInstallmentMessage').textContent = '';
+            amount.value = button.getAttribute('data-amount') || '';
+            amount.dataset.prevAmount = amount.value;
+            amount.dataset.defaultAmount = amount.value;
+            amount.classList.remove('is-invalid');
+            document.querySelector('#componentInstallmentForm button[type="submit"]').textContent = 'Update Installment';
+            view.hidden = true;
+            modal.hidden = false;
+        }
+
+        function deleteComponentInstallment(button) {
+            var name = button.getAttribute('data-name') || 'this installment';
+            var run = function () {
+                var view = document.getElementById('componentInstallmentViewModal');
+                fetch('/dolr/dilrmp-expenditure-status/form/installments/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dilrmpPhase: document.getElementById('expDilrmpPhase').value,
+                        stateId: document.getElementById('expStateId').value,
+                        financialYear: document.getElementById('expFinancialYear').value,
+                        serialNo: view.dataset.serialNo,
+                        id: button.getAttribute('data-delete-id')
+                    })
+                })
+                    .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
+                    .then(function (result) {
+                        if (!result.ok) {
+                            window.alert(result.data.message || 'Could not delete the installment.');
+                            return;
+                        }
+                        renderComponentInstallments(result.data);
+                        refreshComponentInstallmentView(result.data);
+                    })
+                    .catch(function () {
+                        window.alert('Could not delete the installment.');
+                    });
+            };
+            if (window.Swal) {
+                Swal.fire({
+                    title: 'Delete installment',
+                    text: 'Delete ' + name + '?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Delete',
+                    cancelButtonText: 'Cancel'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        run();
+                    }
+                });
+            } else if (window.confirm('Delete ' + name + '?')) {
+                run();
+            }
+        }
+
+        function closeComponentInstallments() {
+            document.getElementById('componentInstallmentModal').hidden = true;
+        }
+
+        function componentInstallmentQuery() {
+            var modal = document.getElementById('componentInstallmentModal');
+            return 'dilrmpPhase=' + encodeURIComponent(document.getElementById('expDilrmpPhase').value)
+                + '&stateId=' + encodeURIComponent(document.getElementById('expStateId').value)
+                + '&financialYear=' + encodeURIComponent(document.getElementById('expFinancialYear').value)
+                + '&serialNo=' + encodeURIComponent(modal.dataset.serialNo);
+        }
+
+        function renderComponentInstallments(panel) {
+            document.getElementById('componentInstallmentName').value = panel.nextName;
+            applyInstallmentTotal(panel);
+            var html = installmentResultHtml(panel.installments);
+            var rowList = document.getElementById('exp-installments-' + panel.serialNo);
+            if (rowList) {
+                rowList.innerHTML = html;
+            }
+        }
+
+        function loadComponentInstallments() {
+            fetch('/dolr/dilrmp-expenditure-status/form/installments?' + componentInstallmentQuery())
+                .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
+                .then(function (result) {
+                    if (!result.ok) {
+                        document.getElementById('componentInstallmentMessage').textContent = result.data.message || 'Could not load installments.';
+                        return;
+                    }
+                    renderComponentInstallments(result.data);
+                });
+        }
+
+        function saveComponentInstallment(event) {
+            event.preventDefault();
+            var date = document.getElementById('componentInstallmentDate').value;
+            var amount = document.getElementById('componentInstallmentAmount');
+            var message = document.getElementById('componentInstallmentMessage');
+            keepAmountOnly(amount);
+            if (!date) {
+                message.textContent = 'Release Date is mandatory.';
+                return false;
+            }
+            if (amount.value.trim() === '' || amount.value.trim() === '.') {
+                message.textContent = 'Fund Released is mandatory.';
+                return false;
+            }
+            if (rejectInstallmentAmount(amount)) {
+                message.textContent = 'Total Fund Released Installments cannot be greater than Fund Released.';
+                return false;
+            }
+            var modal = document.getElementById('componentInstallmentModal');
+            var row = modal._row;
+            message.textContent = 'Saving...';
+            fetch('/dolr/dilrmp-expenditure-status/form/installments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    dilrmpPhase: document.getElementById('expDilrmpPhase').value,
+                    stateId: document.getElementById('expStateId').value,
+                    financialYear: document.getElementById('expFinancialYear').value,
+                    serialNo: modal.dataset.serialNo,
+                    id: modal.dataset.installmentId || '',
+                    releaseDate: date,
+                    fundReleased: amount.value,
+                    componentFundReleased: row ? row.querySelector('.fund-released').value : ''
+                })
+            })
+                .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
+                .then(function (result) {
+                    if (!result.ok) {
+                        message.textContent = result.data.message || 'Could not save the installment.';
+                        return;
+                    }
+                    var edited = modal.dataset.installmentId;
+                    document.getElementById('componentInstallmentDate').value = '';
+                    amount.value = '';
+                    amount.dataset.prevAmount = '';
+                    amount.dataset.defaultAmount = '';
+                    modal.dataset.installmentId = '';
+                    modal.dataset.previousInstallment = '';
+                    document.querySelector('#componentInstallmentForm button[type="submit"]').textContent = 'Save Installment';
+                    message.textContent = edited ? 'Installment updated.' : 'Installment saved. Enter the next Fund Released and release date.';
+                    renderComponentInstallments(result.data);
+                    if (edited) {
+                        refreshComponentInstallmentView(result.data);
+                    }
+                })
+                .catch(function () {
+                    message.textContent = 'Could not save the installment.';
+                });
+            return false;
+        }
+    </script>
+    <div id="componentInstallmentModal" class="exp-inst__modal" hidden onclick="if (event.target === this) closeComponentInstallments()">
+        <div class="exp-inst__dialog" role="dialog" aria-modal="true" aria-labelledby="componentInstallmentHeading">
+            <div class="exp-inst__head">
+                <div>
+                    <h4 id="componentInstallmentHeading">Fund Released Installment</h4>
+                    <p id="componentInstallmentTitle"></p>
+                </div>
+                <button type="button" class="exp-inst__close" onclick="closeComponentInstallments()" aria-label="Close">&times;</button>
+            </div>
+            <div class="exp-inst__body">
+                <form id="componentInstallmentForm" onsubmit="return saveComponentInstallment(event)">
+                    <div class="exp-inst__field">
+                        <label for="componentInstallmentName">Installment Name</label>
+                        <input id="componentInstallmentName" class="form-control" readonly>
+                    </div>
+                    <div class="exp-inst__field">
+                        <label for="componentInstallmentAmount">Fund Released</label>
+                        <input type="text" inputmode="decimal" maxlength="16" id="componentInstallmentAmount" class="form-control text-right" required>
+                    </div>
+                    <div class="exp-inst__field">
+                        <label for="componentInstallmentDate">Release Date</label>
+                        <input type="date" id="componentInstallmentDate" class="form-control" required>
+                    </div>
+                    <div class="exp-inst__actions-bar">
+                        <button type="submit" class="btn btn-primary">Save Installment</button>
+                    </div>
+                </form>
+                <p id="componentInstallmentMessage" class="exp-inst__message"></p>
+            </div>
+        </div>
+    </div>
+    <div id="componentInstallmentViewModal" class="exp-inst__modal" hidden onclick="if (event.target === this) closeComponentInstallmentView()">
+        <div class="exp-inst__dialog exp-inst__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="componentInstallmentViewHeading">
+            <div class="exp-inst__head">
+                <div>
+                    <h4 id="componentInstallmentViewHeading">Fund Released Installments</h4>
+                    <p id="componentInstallmentViewTitle"></p>
+                </div>
+                <button type="button" class="exp-inst__close" onclick="closeComponentInstallmentView()" aria-label="Close">&times;</button>
+            </div>
+            <div class="exp-inst__body">
+                <div id="componentInstallmentViewList"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var amountInput = document.getElementById('componentInstallmentAmount');
+            if (!amountInput || amountInput.dataset.bound === '1') {
+                return;
+            }
+            amountInput.dataset.bound = '1';
+            amountInput.dataset.defaultAmount = amountInput.value || '';
+            amountInput.addEventListener('focus', function () {
+                amountInput.dataset.defaultAmount = amountInput.value || '';
+            });
+            amountInput.addEventListener('input', function () {
+                keepAmountOnly(amountInput);
+                rejectInstallmentAmount(amountInput);
+            });
+        })();
     </script>
 </div>
 
@@ -264,37 +928,71 @@
                 <th class="exp-col-amount">Fund Released</th>
                 <th class="exp-col-date">Fund Released (Date)</th>
                 <th class="exp-col-amount">Fund Balance (as on date)</th>
+                <th class="exp-col-install">Fund Released Installment</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="row : ${componentRows}" th:attr="data-serial-no=${row.serialNo}">
+            <tr th:each="row : ${componentRows}" th:attr="data-serial-no=${row.serialNo},data-installment-total=${row.installmentTotal}">
                 <td class="exp-col-sn" th:text="${row.serialNo}">1</td>
                 <td class="exp-col-component" th:text="${row.componentName}">Component</td>
                 <td>
-                    <input type="number" step="0.01" min="0" class="form-control sanction-issued text-right"
+                    <input type="text" inputmode="decimal" maxlength="16" class="form-control sanction-issued text-right"
                            th:value="${row.sanctionIssued}" placeholder="0.00" />
                 </td>
                 <td>
-                    <input type="number" step="0.01" min="0" class="form-control sanction-cancelled text-right"
+                    <input type="text" inputmode="decimal" maxlength="16" class="form-control sanction-cancelled text-right"
                            th:value="${row.sanctionCancelled}" placeholder="0.00" />
                 </td>
                 <td class="exp-revised-cell">
                     <span class="revised-sanction" th:text="${row.revisedSanction}"></span>
                 </td>
                 <td>
-                    <input type="number" step="0.01" min="0" class="form-control fund-released text-right"
+                    <input type="text" inputmode="decimal" maxlength="16" class="form-control fund-released text-right"
                            th:value="${row.fundReleased}" placeholder="0.00" />
                 </td>
                 <td>
                     <input type="date" class="form-control fund-released-date"
                            th:value="${row.fundReleasedDate}" />
                 </td>
-                <td>
-                    <input type="number" step="0.01" min="0" class="form-control fund-balance text-right"
-                           th:value="${row.fundBalance}" placeholder="0.00" />
+                <td class="exp-revised-cell">
+                    <span class="fund-balance" th:text="${row.fundBalance}"></span>
                 </td>
-            </tr>
+                <td class="exp-col-install">
+                    <div class="exp-inst__actions" th:hidden="${row.fundReleased == null or row.fundReleased == ''}">
+                        <button type="button" class="exp-inst__btn"
+                                th:attr="data-serial-no=${row.serialNo}, data-component-name=${row.componentName}"
+                                onclick="openComponentInstallments(this)">Add</button>
+                        <span class="exp-inst__bar">|</span>
+                        <button type="button" class="exp-inst__btn"
+                                th:attr="data-serial-no=${row.serialNo}, data-component-name=${row.componentName}"
+                                onclick="showComponentInstallments(this)">View</button>
+                    </div>
+                    <div class="exp-inst__saved" th:id="'exp-installments-' + ${row.serialNo}" hidden>
+                        <ul class="exp-inst__list" th:if="${row.installments != null and !row.installments.isEmpty()}">
+                            <li th:each="item : ${row.installments}">
+                                <strong th:text="${item.name}">1st Installment</strong>
+                                — <span th:text="${item.fundReleased}">0.00</span>
+                                — <span th:text="${item.releaseDate}">20-10-2026</span>
+                            </li>
+                        </ul>
+                        <p class="fin-exp__hint" th:if="${row.installments == null or row.installments.isEmpty()}">No installment saved yet.</p>
+                    </div>
+                </td>
+                </tr>
             </tbody>
+            <tfoot>
+            <tr>
+                <td></td>
+                <td class="exp-total-label">Total</td>
+                <td><span class="exp-rupee">&#8377;</span> <span id="expTotalIssued">0.00</span></td>
+                <td><span class="exp-rupee">&#8377;</span> <span id="expTotalCancelled">0.00</span></td>
+                <td class="exp-revised-cell"><span class="exp-rupee">&#8377;</span> <span id="expTotalRevised">0.00</span></td>
+                <td><span class="exp-rupee">&#8377;</span> <span id="expTotalReleased">0.00</span></td>
+                <td></td>
+                <td><span class="exp-rupee">&#8377;</span> <span id="expTotalBalance">0.00</span></td>
+                <td></td>
+            </tr>
+            </tfoot>
         </table>
     </div>
 </div>

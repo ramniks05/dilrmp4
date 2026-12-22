@@ -16,9 +16,9 @@
                     <div class="tab-content">
                         <div class="tab-pane fade show active" id="mis-entry-permissions" role="tabpanel">
                             <p class="text-muted">
-                                Select a state to grant or revoke permissions. By default every permission is <strong>Increase Only</strong>.
-                                Check a row (or <strong>ALL</strong> for districts) to allow <strong>Increase &amp; Decrease</strong>.
-                                State MIS, IGR MIS, and each district are independent of one another.
+                                Select a state, then select a component to grant or revoke permissions. By default every permission is <strong>Increase Only</strong>.
+                                After the component is selected, its questions are shown for each district. Check a question (or <strong>ALL</strong>) to allow <strong>Increase &amp; Decrease</strong> for that question.
+                                State MIS, IGR MIS, and each district question are independent of one another.
                                 <br><strong>Note:</strong> Increase &amp; Decrease permission is valid for <strong>24 hours</strong> only.
                                 After 24 hours, permission automatically reverts to <strong>Increase Only</strong>.
                                 Saving permissions does not decrease, delete, or otherwise change existing MIS data.
@@ -38,8 +38,9 @@
                                     State login and IGR login users can update only their own state.
                                 </li>
                                 <li>
-                                    <strong>District MIS Data Entry</strong> controls question numbers
-                                    4, 5, 6, 7, 11–17, 20, 22–42 for the checked districts.
+                                    <strong>District MIS Data Entry</strong> is granted separately for each restricted question.
+                                    Select a component first, then check the questions of that component.
+                                    The permission key is the District MIS field name, such as <code>totalRuralRevenueArea</code> or <code>totalSRO</code>.
                                 </li>
                             </ul>
 
@@ -59,7 +60,9 @@
                                                 hx-post="/dolr/district-mis-permissions/load"
                                                 hx-target="#districtPermissionList"
                                                 hx-include="#permissionStateId"
-                                                hx-indicator="#districtPermissionLoading">
+                                                hx-indicator="#districtPermissionLoading"
+                                                hx-on::after-swap="initDistrictPermissionList()"
+                                                hx-on::after-settle="initDistrictPermissionList()">
                                             <option value="">-- Select State --</option>
                                             <option th:each="state : ${states}"
                                                     th:value="${state.id}"
@@ -99,7 +102,7 @@
         .htmx-request.htmx-indicator { display: inline-block; }
 
         .district-permission-table-wrap {
-            max-height: 440px;
+            max-height: 560px;
             overflow: auto;
         }
 
@@ -125,18 +128,24 @@
 
         #districtPermissionTable thead th label {
             color: inherit;
-            white-space: nowrap;
+            white-space: normal;
+            display: block;
+            font-size: 0.75rem;
         }
 
         #districtPermissionTable tbody td {
             vertical-align: middle;
         }
 
-        #districtPermissionTable .perm-col-sn { width: 8%; }
-        #districtPermissionTable .perm-col-check { width: 14%; min-width: 88px; }
-        #districtPermissionTable .perm-col-district { width: 48%; }
+        #districtPermissionTable .perm-col-sn { width: 48px; min-width: 48px; }
+        #districtPermissionTable .perm-col-check { width: 64px; min-width: 64px; }
+        #districtPermissionTable .perm-col-district { min-width: 140px; }
         #districtPermissionTable tbody .perm-col-district { text-align: left; }
-        #districtPermissionTable .perm-col-type { width: 30%; min-width: 180px; }
+        #districtPermissionTable .perm-col-component { min-width: 92px; max-width: 120px; }
+        #districtPermissionTable .perm-col-type { min-width: 180px; }
+        .district-component-questions { margin-bottom: 0; }
+        .district-question-item { margin-left: 0.25rem; }
+        #districtPermissionTable .perm-col-questions { min-width: 280px; text-align: left; }
 
         .permission-audit-wrap {
             max-height: 420px;
@@ -182,21 +191,93 @@
             });
         }
 
+        function selectedPermissionComponent() {
+            const select = document.getElementById('permissionComponentId');
+            return select ? select.value : '';
+        }
+
         function getDistrictPermissionCheckboxes() {
-            return document.querySelectorAll('#districtPermissionList input.district-permission-checkbox');
+            return document.querySelectorAll('#districtPermissionList input.district-field-checkbox');
+        }
+
+        function getVisibleDistrictPermissionCheckboxes() {
+            const component = selectedPermissionComponent();
+            if (!component) {
+                return [];
+            }
+            return document.querySelectorAll('#districtPermissionList input.district-field-checkbox[data-component="' + component + '"]');
+        }
+
+        function districtFieldCheckboxes(districtId) {
+            return document.querySelectorAll('#districtPermissionList input.district-field-checkbox[data-district-id="' + districtId + '"]');
+        }
+
+        function districtVisibleFieldCheckboxes(districtId) {
+            const component = selectedPermissionComponent();
+            if (!component) {
+                return [];
+            }
+            return document.querySelectorAll('#districtPermissionList input.district-field-checkbox[data-district-id="' + districtId + '"][data-component="' + component + '"]');
+        }
+
+        function applyComponentFilter() {
+            const component = selectedPermissionComponent();
+            window.districtMisSelectedComponent = component;
+            const hint = document.getElementById('componentQuestionHint');
+            const tableWrap = document.getElementById('districtPermissionTableWrap');
+            if (hint) {
+                hint.style.display = component ? 'none' : '';
+            }
+            if (tableWrap) {
+                tableWrap.style.display = component ? '' : 'none';
+            }
+            document.querySelectorAll('#districtPermissionList .district-component-questions').forEach(function (panel) {
+                panel.style.display = component && panel.getAttribute('data-component') === component ? '' : 'none';
+            });
+            document.querySelectorAll('#districtPermissionList .district-component-placeholder').forEach(function (placeholder) {
+                placeholder.style.display = component ? 'none' : '';
+            });
+            const master = document.getElementById('selectAllDistrictPermissions');
+            if (master) {
+                master.disabled = !component;
+            }
+            document.querySelectorAll('#districtPermissionList input.district-row-all').forEach(function (rowAll) {
+                rowAll.disabled = !component;
+            });
+            syncSelectAllDistrictPermissions();
         }
 
         function setPermissionLabelForCheckbox(checkbox, checked) {
-            const label = document.getElementById('permLabel_' + checkbox.value);
+            updateDistrictPermissionLabel(checkbox.getAttribute('data-district-id'));
+        }
+
+        function updateDistrictPermissionLabel(districtId) {
+            const label = document.getElementById('permLabel_' + districtId);
             if (!label) {
                 return;
             }
-            if (checked) {
+            const checkboxes = districtFieldCheckboxes(districtId);
+            const checkedCount = Array.from(checkboxes).filter(function (cb) { return cb.checked; }).length;
+            const visibleBoxes = districtVisibleFieldCheckboxes(districtId);
+            const visibleChecked = Array.from(visibleBoxes).filter(function (cb) { return cb.checked; }).length;
+            const rowAll = document.getElementById('permAll_' + districtId);
+            if (rowAll) {
+                rowAll.checked = visibleBoxes.length > 0 && visibleChecked === visibleBoxes.length;
+                rowAll.indeterminate = visibleChecked > 0 && visibleChecked < visibleBoxes.length;
+            }
+            const countEl = document.getElementById('permCount_' + districtId);
+            if (countEl) {
+                countEl.textContent = checkedCount + ' of ' + checkboxes.length;
+            }
+            if (checkedCount === 0) {
+                label.textContent = 'Increase Only';
+                label.className = 'text-muted';
+            } else if (checkedCount === checkboxes.length) {
                 label.textContent = 'Increase & Decrease (24 hours)';
                 label.className = 'text-success font-weight-bold';
             } else {
-                label.textContent = 'Increase Only';
-                label.className = 'text-muted';
+                label.textContent = checkedCount + ' of ' + checkboxes.length + ' questions: Increase & Decrease (24 hours)';
+                label.className = 'text-success font-weight-bold';
             }
             updatePermissionSummary();
         }
@@ -225,9 +306,13 @@
             if (!summaryEl) {
                 return;
             }
-            const checkboxes = getDistrictPermissionCheckboxes();
-            const checkedCount = Array.from(checkboxes).filter(function (cb) { return cb.checked; }).length;
-            summaryEl.textContent = checkedCount;
+            const districtIds = {};
+            Array.from(getDistrictPermissionCheckboxes()).forEach(function (cb) {
+                if (cb.checked) {
+                    districtIds[cb.getAttribute('data-district-id')] = true;
+                }
+            });
+            summaryEl.textContent = Object.keys(districtIds).length;
         }
 
         function syncSelectAllDistrictPermissions() {
@@ -235,7 +320,7 @@
             if (!master) {
                 return;
             }
-            const checkboxes = getDistrictPermissionCheckboxes();
+            const checkboxes = getVisibleDistrictPermissionCheckboxes();
             if (checkboxes.length === 0) {
                 master.checked = false;
                 master.indeterminate = false;
@@ -244,21 +329,47 @@
             const checkedCount = Array.from(checkboxes).filter(function (cb) { return cb.checked; }).length;
             master.checked = checkedCount === checkboxes.length;
             master.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+            document.querySelectorAll('#districtPermissionList tr.district-permission-row').forEach(function (row) {
+                updateDistrictPermissionLabel(row.getAttribute('data-district-id'));
+            });
             updatePermissionSummary();
         }
 
         function toggleAllDistrictPermissions(masterCheckbox) {
             const isChecked = masterCheckbox.checked;
-            const checkboxes = getDistrictPermissionCheckboxes();
+            const checkboxes = getVisibleDistrictPermissionCheckboxes();
             checkboxes.forEach(function (cb) {
                 cb.checked = isChecked;
-                setPermissionLabelForCheckbox(cb, isChecked);
             });
             masterCheckbox.indeterminate = false;
+            syncSelectAllDistrictPermissions();
+        }
+
+        function toggleDistrictAllComponents(masterCheckbox) {
+            const districtId = masterCheckbox.getAttribute('data-district-id');
+            districtVisibleFieldCheckboxes(districtId).forEach(function (cb) {
+                cb.checked = masterCheckbox.checked;
+            });
+            masterCheckbox.indeterminate = false;
+            syncSelectAllDistrictPermissions();
+        }
+
+        function toggleDistrictComponent(masterCheckbox) {
+            const districtId = masterCheckbox.getAttribute('data-district-id');
+            const component = masterCheckbox.getAttribute('data-component');
+            document.querySelectorAll('#districtPermissionList input.district-field-checkbox[data-district-id="' + districtId + '"][data-component="' + component + '"]').forEach(function (cb) {
+                cb.checked = masterCheckbox.checked;
+            });
+            masterCheckbox.indeterminate = false;
+            syncSelectAllDistrictPermissions();
         }
 
         function initDistrictPermissionList() {
-            syncSelectAllDistrictPermissions();
+            const componentSelect = document.getElementById('permissionComponentId');
+            if (componentSelect && window.districtMisSelectedComponent) {
+                componentSelect.value = window.districtMisSelectedComponent;
+            }
+            applyComponentFilter();
             const hasRows = document.querySelector('#districtPermissionList .district-permission-row');
             const hasStateIgr = document.getElementById('stateIgrPermissionTable');
             document.getElementById('permissionSaveActions').style.display = (hasRows || hasStateIgr) ? 'block' : 'none';
@@ -329,6 +440,11 @@
                     const stateSelect = document.getElementById('permissionStateId');
                     if (stateSelect && window.htmx) {
                         htmx.trigger(stateSelect, 'change');
+                        setTimeout(function () {
+                            if (typeof initDistrictPermissionList === 'function') {
+                                initDistrictPermissionList();
+                            }
+                        }, 300);
                     }
                 })
                 .catch(function () {
@@ -339,12 +455,25 @@
 
         document.getElementById('districtMisPermissionForm').addEventListener('change', function (evt) {
             const target = evt.target;
+            if (target.id === 'permissionComponentId') {
+                applyComponentFilter();
+                return;
+            }
             if (target.id === 'selectAllDistrictPermissions') {
                 toggleAllDistrictPermissions(target);
                 return;
             }
-            if (target.classList && target.classList.contains('district-permission-checkbox')) {
+            if (target.classList && target.classList.contains('district-row-all')) {
+                toggleDistrictAllComponents(target);
+                return;
+            }
+            if (target.classList && target.classList.contains('district-component-all')) {
+                toggleDistrictComponent(target);
+                return;
+            }
+            if (target.classList && target.classList.contains('district-field-checkbox')) {
                 updatePermissionLabel(target);
+                syncSelectAllDistrictPermissions();
                 return;
             }
             if (target.classList && target.classList.contains('state-igr-permission-checkbox')) {
@@ -359,6 +488,11 @@
         }
 
         document.body.addEventListener('htmx:afterSwap', function (evt) {
+            if (evt.detail.target && evt.detail.target.id === 'districtPermissionList') {
+                initDistrictPermissionList();
+            }
+        });
+        document.body.addEventListener('htmx:afterSettle', function (evt) {
             if (evt.detail.target && evt.detail.target.id === 'districtPermissionList') {
                 initDistrictPermissionList();
             }
@@ -448,36 +582,72 @@
         <p class="text-muted small mb-2">
             <span th:text="${totalDistrictCount}"></span> district(s) |
             Increase &amp; Decrease: <strong id="dmisAllowedCount" th:text="${allowedDistrictCount}">0</strong> |
-            Scroll the table to view all districts.
+            Select a component, then check its questions for each district. The stored permission key is the District MIS field name.
         </p>
-        <div class="table-responsive district-permission-table-wrap">
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label" for="permissionComponentId">Select Component<span style="color:red"> *</span></label>
+            <div class="col-md-6">
+                <select id="permissionComponentId" class="form-control" autocomplete="off" onchange="applyComponentFilter()">
+                    <option value="">-- Select Component --</option>
+                    <option th:each="component : ${districtMisComponents}"
+                            th:value="${component.key}"
+                            th:text="${component.label}">
+                    </option>
+                </select>
+            </div>
+        </div>
+        <p id="componentQuestionHint" class="text-muted">Select a component to view its questions and grant permission.</p>
+        <div class="table-responsive district-permission-table-wrap" id="districtPermissionTableWrap" style="display: none;">
             <table class="table table-bordered table-striped table-sm mb-0" id="districtPermissionTable">
                 <thead>
                 <tr>
                     <th class="text-center perm-col-sn">S.No.</th>
+                    <th class="perm-col-district">District</th>
                     <th class="text-center perm-col-check">
                         <input type="checkbox" id="selectAllDistrictPermissions"
-                               th:checked="${allAllowDecrease}"
-                               title="Select all districts for Increase & Decrease"/>
+                               title="Select all districts and all questions of the selected component for Increase & Decrease"/>
                         <label for="selectAllDistrictPermissions" class="font-weight-bold mb-0 ml-1" style="cursor: pointer;">ALL</label>
                     </th>
-                    <th class="perm-col-district">District</th>
+                    <th class="perm-col-questions">Questions</th>
+                    <th class="text-center">Questions allowed</th>
                     <th class="text-center perm-col-type">Permission Type</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="row, stat : ${districtRows}" class="district-permission-row">
+                <tr class="district-permission-row" th:each="row, stat : ${districtRows}" th:attr="data-district-id=${row.districtId}">
                     <td class="text-center" th:text="${stat.count}"></td>
+                    <td class="perm-col-district" th:text="${row.districtName}"></td>
                     <td class="text-center">
                         <input type="checkbox"
-                               class="district-permission-checkbox"
-                               name="allowDecreaseDistrictIds"
-                               th:value="${row.districtId}"
-                               th:checked="${row.allowDecrease}"
-                               th:id="${'perm_' + row.districtId}"/>
+                               class="district-row-all"
+                               th:id="${'permAll_' + row.districtId}"
+                               th:attr="data-district-id=${row.districtId}"
+                               title="Select all questions of the selected component for this district"/>
                     </td>
-                    <td class="perm-col-district">
-                        <label th:for="${'perm_' + row.districtId}" th:text="${row.districtName}" style="margin-bottom: 0; cursor: pointer;"></label>
+                    <td class="perm-col-questions">
+                        <span class="text-muted district-component-placeholder">Select a component</span>
+                        <div class="district-component-questions"
+                             th:each="compEntry : ${districtMisFieldsByComponent}"
+                             th:attr="data-component=${compEntry.key.key}"
+                             style="display: none;">
+                            <div class="district-question-item" th:each="field : ${compEntry.value}">
+                                <input type="checkbox"
+                                       class="district-field-checkbox"
+                                       name="fieldPermissions"
+                                       th:value="${row.districtId + ':' + field.propertyName}"
+                                       th:checked="${row.isFieldAllowed(field.propertyName)}"
+                                       th:id="${'perm_' + row.districtId + '_' + field.propertyName}"
+                                       th:attr="data-district-id=${row.districtId},data-component=${compEntry.key.key},data-field=${field.propertyName}"/>
+                                <label class="mb-0 ml-1" th:for="${'perm_' + row.districtId + '_' + field.propertyName}">
+                                    <span th:text="${field.displayLabel}"></span>
+                                    <small class="text-muted" th:text="${' (' + field.propertyName + ')'}"></small>
+                                </label>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <span th:id="${'permCount_' + row.districtId}"
+                              th:text="${row.allowedFieldCount + ' of ' + restrictedFieldCount}"></span>
                     </td>
                     <td class="text-center perm-col-type">
                         <span th:id="${'permLabel_' + row.districtId}"
@@ -490,6 +660,11 @@
             </table>
         </div>
     </div>
+    <script>
+        if (typeof initDistrictPermissionList === 'function') {
+            initDistrictPermissionList();
+        }
+    </script>
 </div>
 
 <div th:fragment="permission-audit-results">

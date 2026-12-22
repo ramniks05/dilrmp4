@@ -13,12 +13,14 @@
               <div id="districtMisPermissionBanner">
                 <div th:if="${increaseOnlyPolicyActive}" class="alert alert-warning" role="alert">
                   <i class="fas fa-lock"></i>
-                  <strong>Increase Only:</strong> For this district, values for question numbers
-                  4, 5, 6, 7, 11–17, 20, 22–42 cannot be decreased. Contact the administrator to enable decrease permission.
+                  <strong>Increase Only:</strong> For this district, restricted question values without decrease permission cannot be decreased.
+                  Contact the administrator to enable decrease permission for the required questions.
                 </div>
                 <div th:if="${allowDecrease}" class="alert alert-success" role="alert">
                   <i class="fas fa-lock-open"></i>
-                  <strong>Increase &amp; Decrease (24 hours):</strong> This district may update restricted question values upward or downward
+                  <strong>Increase &amp; Decrease (24 hours):</strong>
+                  <span th:if="${allComponentsDecreaseAllowed}">This district may update restricted question values upward or downward</span>
+                  <span th:unless="${allComponentsDecreaseAllowed}">This district may decrease <strong th:text="${decreaseAllowedComponentLabels}"></strong></span>
                   until <strong th:text="${decreaseAllowedUntilDisplay}"></strong>. After 24 hours, permission automatically reverts to Increase Only.
                 </div>
               </div>
@@ -33,7 +35,7 @@
              <!-- <form th:action="@{/state/district-mis-data/save}"th:object="${districtMISDataEntry}" method="post" onsubmit="return validateForm()" id="districtMisDataForm">-->
                   <form th:action="@{/state/district-mis-data/save}" th:object="${districtMISDataEntry}" method="post"
               hx-target="#content" id="districtMisDataForm"
-              th:attr="data-increase-only=${increaseOnlyPolicyActive},data-decrease-until-epoch=${decreaseAllowedUntilEpoch}">
+              th:attr="data-increase-only=${increaseOnlyPolicyActive},data-decrease-until-epoch=${decreaseAllowedUntilEpoch},data-decrease-fields=${decreaseAllowedComponentsCsv}">
               <!-- Conditionally include the hidden input if id is not null -->
               <div th:if="${districtMISDataEntry.id != null}">
                 <input type="hidden" name="id" th:value="${districtMISDataEntry.id}" />
@@ -641,16 +643,19 @@
                   </div>
 
                   <div class="form-group row">
-                    <label for="areaSurveyNotStarted" class="col-sm-8 col-form-label">
-                      <span>[36]</span> Area of villages where survey is sanctioned but not yet started (Sq. Km)
+                    <label for="areaSubDivisionSurveyNotStarted" class="col-sm-8 col-form-label">
+                      <span>[36]</span> Area of Sub-Division where survey is sanctioned but not yet started (Sq. Km)
                     </label>
                     <div class="col-sm-4">
-                      <input type="text" id="areaSurveyNotStarted" name="areaSurveySanctionNotStarted"
-                        th:field="*{areaSurveySanctionNotStarted}" onchange="validateSurvey()" class="form-control"
+                      <input type="text" id="areaSubDivisionSurveyNotStarted" name="areaSubDivisionSurveySanctionNotStarted"
+                        th:field="*{areaSubDivisionSurveySanctionNotStarted}" onchange="validateSurvey()" class="form-control"
                              oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
                              min="0" maxlength="10">
                     </div>
                   </div>
+
+                  <input type="hidden" id="areaSurveyNotStarted" name="areaSurveySanctionNotStarted"
+                    th:field="*{areaSurveySanctionNotStarted}">
                 </div>
 
 
@@ -1010,9 +1015,12 @@
                 window.districtMisIncreaseOnlyInit = true;
 
                 var restrictedFieldQuestionNos = {
+                  totalTehsils: 2,
+                  totalVillages: 3,
                   villagesComputerizationCompleted: 4,
                   totalRoR: 5,
                   rorComputerized: 6,
+                  rorWithCadastralMap: '6.1',
                   totalLandOwners: 7,
                   totalCadastralMaps: 11,
                   digitizedCadastralMaps: 12,
@@ -1036,7 +1044,7 @@
                   villagesDraftMapPublished: 33,
                   villagesFinalPromulgationDone: 34,
                   villagesSurveyNotStarted: 35,
-                  areaSurveyNotStarted: 36,
+                  areaSubDivisionSurveyNotStarted: 36,
                   totalRevenueCourts: 37,
                   revenueCourtsComputerized: 38,
                   villagesWithRoRLinkedAadhaar: 39,
@@ -1053,8 +1061,80 @@
                   legacyTotalDigitisedPages: 50,
                   revenueLegacyTotalPages: 52,
                   revenueLegacyDigitisedStateFundsPages: 53,
-                  revenueLegacyDigitisedDilrmpFundsPages: 54
+                  revenueLegacyDigitisedDilrmpFundsPages: 54,
+                  totalSRO: 1,
+                  sroComputerized: 2,
+                  srosModernisedStateFunds: 3,
+                  srosModernisedDilrmpFunds: 4
                 };
+
+                var restrictedFieldComponents = {
+                  totalTehsils: 'TEHSILS_VILLAGES',
+                  totalVillages: 'TEHSILS_VILLAGES',
+                  villagesComputerizationCompleted: 'CLR',
+                  totalRoR: 'CLR',
+                  rorComputerized: 'CLR',
+                  rorWithCadastralMap: 'CLR',
+                  totalLandOwners: 'CLR',
+                  totalCadastralMaps: 'MAP_DIGITIZATION',
+                  digitizedCadastralMaps: 'MAP_DIGITIZATION',
+                  totalFMBs: 'MAP_DIGITIZATION',
+                  digitizedFMBs: 'MAP_DIGITIZATION',
+                  totalTippans: 'MAP_DIGITIZATION',
+                  digitizedTippans: 'MAP_DIGITIZATION',
+                  villagesLinkedWithRoR: 'MAP_DIGITIZATION',
+                  villagesGeoreferenced: 'MAP_DIGITIZATION',
+                  totalLandParcels: 'MAP_DIGITIZATION',
+                  georeferencedLandParcels: 'MAP_DIGITIZATION',
+                  villagesWithULIPN: 'MAP_DIGITIZATION',
+                  landParcelsWithULIPN: 'MAP_DIGITIZATION',
+                  mrrSanctioned: 'MRR',
+                  mrrCompleted: 'MRR',
+                  totalRuralRevenueArea: 'SURVEY',
+                  areaSanctionedForSurvey: 'SURVEY',
+                  villagesDroneFlyingCompleted: 'SURVEY',
+                  areaDroneFlyingCompleted: 'SURVEY',
+                  villagesMap1Generated: 'SURVEY',
+                  villagesDraftMapPublished: 'SURVEY',
+                  villagesFinalPromulgationDone: 'SURVEY',
+                  villagesSurveyNotStarted: 'SURVEY',
+                  areaSubDivisionSurveyNotStarted: 'SURVEY',
+                  totalRevenueCourts: 'ERCMS',
+                  revenueCourtsComputerized: 'ERCMS',
+                  villagesWithRoRLinkedAadhaar: 'AADHAAR',
+                  villagesWith100PercentRoRLinkedAadhaar: 'AADHAAR',
+                  rorLinkedWithAadhaar: 'AADHAAR',
+                  rorLinkedWithMobileNumber: 'AADHAAR',
+                  rorLinkedWithAddress: 'AADHAAR',
+                  landOwnersAadhar: 'AADHAAR',
+                  landOwnersLinkedWithMobile: 'AADHAAR',
+                  landOwnersLinkedWithAddress: 'AADHAAR',
+                  legacyTotalPages: 'LEGACY_DIGITIZATION',
+                  legacyDigitisedStateFundsPages: 'LEGACY_DIGITIZATION',
+                  legacyDigitisedDilrmpFundsPages: 'LEGACY_DIGITIZATION',
+                  legacyTotalDigitisedPages: 'LEGACY_DIGITIZATION',
+                  revenueLegacyTotalPages: 'LEGACY_REVENUE',
+                  revenueLegacyDigitisedStateFundsPages: 'LEGACY_REVENUE',
+                  revenueLegacyDigitisedDilrmpFundsPages: 'LEGACY_REVENUE',
+                  totalSRO: 'SRO',
+                  sroComputerized: 'SRO',
+                  srosModernisedStateFunds: 'SRO',
+                  srosModernisedDilrmpFunds: 'SRO'
+                };
+
+                function allowedDecreaseFields() {
+                  var form = document.getElementById('districtMisDataForm');
+                  var raw = form ? (form.getAttribute('data-decrease-fields') || '') : '';
+                  return raw ? raw.split(',') : [];
+                }
+
+                function isFieldDecreaseAllowed(propertyName) {
+                  return allowedDecreaseFields().indexOf(propertyName) !== -1;
+                }
+
+                function fieldPermissionKey(field) {
+                  return field && field.name ? field.name : '';
+                }
 
                 function isDistrictMisIncreaseOnly() {
                   var form = document.getElementById('districtMisDataForm');
@@ -1063,6 +1143,13 @@
 
                 function isRestrictedField(field) {
                   return field && field.id && Object.prototype.hasOwnProperty.call(restrictedFieldQuestionNos, field.id);
+                }
+
+                function isFieldIncreaseOnly(field) {
+                  if (!isRestrictedField(field)) {
+                    return false;
+                  }
+                  return !isFieldDecreaseAllowed(fieldPermissionKey(field));
                 }
 
                 function formatRestoredValue(value) {
@@ -1088,7 +1175,7 @@
                 }
 
                 function enforceIncreaseOnly(field) {
-                  if (!isDistrictMisIncreaseOnly() || !isRestrictedField(field)) {
+                  if (!isFieldIncreaseOnly(field)) {
                     return;
                   }
                   var original = parseFloat(field.getAttribute('data-original-value') || '0');
@@ -1103,9 +1190,6 @@
                 }
 
                 window.refreshDistrictMisOriginalValues = function () {
-                  if (!isDistrictMisIncreaseOnly()) {
-                    return;
-                  }
                   Object.keys(restrictedFieldQuestionNos).forEach(function (id) {
                     var field = document.getElementById(id);
                     if (field) {
@@ -1149,8 +1233,12 @@
                 };
 
                 window.showDistrictMisPermissionAllowedMessage = function (allowedUntilDisplay) {
+                  var allowed = (document.getElementById('districtMisDataForm') || {}).getAttribute
+                      ? (document.getElementById('districtMisDataForm').getAttribute('data-decrease-fields') || '')
+                      : '';
                   var message = 'Increase & Decrease permission is active for this district until '
-                      + allowedUntilDisplay + '. You may update restricted question values upward or downward.';
+                      + allowedUntilDisplay + '. You may decrease restricted values'
+                      + (allowed ? ' for the permitted questions.' : ' upward or downward.');
                   if (typeof Swal !== 'undefined') {
                     Swal.fire({
                       title: 'Increase & Decrease',
@@ -1169,13 +1257,14 @@
                   if (form) {
                     form.setAttribute('data-increase-only', 'true');
                     form.removeAttribute('data-decrease-until-epoch');
+                    form.setAttribute('data-decrease-fields', '');
                   }
                   var banner = document.getElementById('districtMisPermissionBanner');
                   if (banner) {
                     banner.innerHTML = '<div class="alert alert-warning" role="alert">'
                         + '<i class="fas fa-lock"></i> '
                         + '<strong>Increase Only:</strong> Increase &amp; Decrease permission has expired after 24 hours. '
-                        + 'Values for question numbers 4, 5, 6, 7, 11–17, 20, 22–42 cannot be decreased.'
+                        + 'Restricted District MIS question values cannot be decreased.'
                         + '</div>';
                   }
                   window.refreshDistrictMisOriginalValues();
@@ -1183,7 +1272,11 @@
 
                 function checkDecreasePermissionExpiry() {
                   var form = document.getElementById('districtMisDataForm');
-                  if (!form || form.getAttribute('data-increase-only') === 'true') {
+                  if (!form) {
+                    return;
+                  }
+                  var allowed = form.getAttribute('data-decrease-fields') || '';
+                  if (!allowed) {
                     return;
                   }
                   var untilEpoch = parseInt(form.getAttribute('data-decrease-until-epoch') || '0', 10);
@@ -1577,7 +1670,7 @@ $(document).ready(function() {
       { group: "mrr", pane: "mrr", component: "Modern Record Room", field: "mrrCompleted", also: ["mrrSanctioned"], max: function () { return intVal("mrrSanctioned"); }, message: "S.No. [27] must be equal to or lesser than S.No. [26]." },
       { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaSanctionedForSurvey", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [29] must be equal to or lesser than S.No. [28]." },
       { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaDroneFlyingCompleted", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [31] must be equal to or lesser than S.No. [28]." },
-      { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaSurveyNotStarted", also: ["areaSanctionedForSurvey"], decimal: true, max: function () { return decVal("areaSanctionedForSurvey"); }, message: "S.No. [36] must be equal to or lesser than S.No. [29]." },
+      { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaSubDivisionSurveyNotStarted", also: ["areaSanctionedForSurvey"], decimal: true, max: function () { return decVal("areaSanctionedForSurvey"); }, message: "S.No. [36] must be equal to or lesser than S.No. [29]." },
       { group: "courts", pane: "e-rcms", component: "e-RCMS", field: "revenueCourtsComputerized", also: ["totalRevenueCourts"], max: function () { return intVal("totalRevenueCourts"); }, message: "S.No. [38] must be equal to or lesser than S.No. [37]." },
       { group: "legacy", pane: "legacy-digitization", component: "Legacy Registered Documents", field: "legacyDigitisedStateFundsPages", also: ["legacyTotalPages"], max: function () { return intVal("legacyTotalPages"); }, message: "S.No. [48] must be equal to or lesser than S.No. [47]." },
       { group: "legacy", pane: "legacy-digitization", component: "Legacy Registered Documents", field: "legacyTotalDigitisedPages", also: ["legacyTotalPages"], max: function () { return intVal("legacyTotalPages"); }, message: "S.No. [50] must be equal to or lesser than S.No. [47]." },
@@ -2163,6 +2256,7 @@ function validateTotalMaps() {
    const totalRuralRevenueArea = parseFloat(document.getElementById('totalRuralRevenueArea').value || 0);
    const areaSanctionedForSurvey = parseFloat(document.getElementById('areaSanctionedForSurvey').value || 0);
    const areaDroneFlyingCompleted = parseFloat(document.getElementById('areaDroneFlyingCompleted').value || 0);
+   const areaSubDivisionSurveyNotStarted = parseFloat(document.getElementById('areaSubDivisionSurveyNotStarted').value || 0);
    const areaSurveyNotStarted = parseFloat(document.getElementById('areaSurveyNotStarted').value || 0);
 
         if (totalRuralRevenueArea === '' || totalRuralRevenueArea === null) {
@@ -2177,13 +2271,17 @@ function validateTotalMaps() {
         document.getElementById("areaDroneFlyingCompleted").value = 0.0;
         }
 
+         if (areaSubDivisionSurveyNotStarted === '' || areaSubDivisionSurveyNotStarted === null) {
+        document.getElementById("areaSubDivisionSurveyNotStarted").value = 0.0;
+        }
+
          if (areaSurveyNotStarted === '' || areaSurveyNotStarted === null) {
         document.getElementById("areaSurveyNotStarted").value = 0.0;
         }
 
          checkMisLimit(document.getElementById("areaSanctionedForSurvey"), totalRuralRevenueArea, "S.No. [29] must be equal to or less than S.No. [28].");
          checkMisLimit(document.getElementById("areaDroneFlyingCompleted"), totalRuralRevenueArea, "S.No. [31] must be equal to or less than S.No. [28].");
-         checkMisLimit(document.getElementById("areaSurveyNotStarted"), parseFloat(document.getElementById("areaSanctionedForSurvey").value) || 0, "S.No. [36] must be equal to or less than S.No. [29].");
+         checkMisLimit(document.getElementById("areaSubDivisionSurveyNotStarted"), parseFloat(document.getElementById("areaSanctionedForSurvey").value) || 0, "S.No. [36] must be equal to or less than S.No. [29].");
   }
 
   function validateNotStarted(){
@@ -2209,22 +2307,27 @@ function validateTotalMaps() {
 function validateArea(){
    return validateDistrictMisGroup("survey");
    const totalRuralRevenueArea = parseFloat(document.getElementById('totalRuralRevenueArea').value || 0);
+   const areaSubDivisionSurveyNotStarted = parseFloat(document.getElementById('areaSubDivisionSurveyNotStarted').value || 0);
    const areaSurveyNotStarted = parseFloat(document.getElementById('areaSurveyNotStarted').value || 0);
 
        if (totalRuralRevenueArea === '' || totalRuralRevenueArea === null) {
         document.getElementById("totalRuralRevenueArea").value = 0.0;
         }
 
+         if (areaSubDivisionSurveyNotStarted === '' || areaSubDivisionSurveyNotStarted === null) {
+        document.getElementById("areaSubDivisionSurveyNotStarted").value = 0.0;
+        }
 
          if (areaSurveyNotStarted === '' || areaSurveyNotStarted === null) {
         document.getElementById("areaSurveyNotStarted").value = 0.0;
         }
 
-         if (parseFloat(areaSurveyNotStarted) > parseFloat(typeof notStartedArea === "undefined" ? "NaN" : notStartedArea)) {
-        var notStartedEl = document.getElementById("areaSurveyNotStarted");
-        restoreMisField(notStartedEl, 0);
-        misErrorEl(notStartedEl).textContent = "S.No. [36] must be equal to or less than the balance area. Previous value restored.";
+         if (parseFloat(areaSubDivisionSurveyNotStarted) > parseFloat(typeof notStartedArea === "undefined" ? "NaN" : notStartedArea)) {
+        var subDivisionNotStartedEl = document.getElementById("areaSubDivisionSurveyNotStarted");
+        restoreMisField(subDivisionNotStartedEl, 0);
+        misErrorEl(subDivisionNotStartedEl).textContent = "S.No. [36] must be equal to or less than the balance area. Previous value restored.";
         }
+
 }
 
 

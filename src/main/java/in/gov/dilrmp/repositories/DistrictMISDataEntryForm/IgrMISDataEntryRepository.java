@@ -15,6 +15,9 @@ public interface IgrMISDataEntryRepository extends JpaRepository<StateRegistrati
 
     StateRegistrationSystem findByState_Id(Long stateID);
 
+    @Query("select e from StateRegistrationSystem e join fetch e.state")
+    List<StateRegistrationSystem> findAllWithState();
+
     Optional<StateRegistrationSystem> findByStateId(Long stateId);
 
     //v5 SRO Modernization aggregates

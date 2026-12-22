@@ -64,6 +64,9 @@ public class LoginSucessfullHandler extends SavedRequestAwareAuthenticationSucce
         } else if (role.equals(Role.USER_ROLE_FINANCE)
                 || FinanceAccessSeeder.FINANCE_USERNAME.equalsIgnoreCase(userDetails.getUsername())) {
             redirectURL = "finance";
+        } else if (role.equals(Role.USER_ROLE_SURVEY_FIN)
+                || SurveyFinAccessSeeder.SURVEYFIN_USERNAME.equalsIgnoreCase(userDetails.getUsername())) {
+            redirectURL = "surveyfin";
         } else if (role.equals(Role.USER_ROLE_ADC)) {
             redirectURL = "adc";
             // check for commit4

@@ -9,6 +9,11 @@ import java.util.List;
 
 public interface StateMISDataEntryBackupRepository extends JpaRepository<StateMISDataEntryBackup,Long> {
 
+    List<StateMISDataEntryBackup> findByState_IdOrderByBackupDateAscIdAsc(Long stateId);
+
+    @Query("select b from StateMISDataEntryBackup b join fetch b.state order by b.state.id, b.backupDate, b.id")
+    List<StateMISDataEntryBackup> findAllWithStateOrderByBackupDate();
+
     // Column order (state_id, date, 9 CLR flags) is read positionally by StateCLRAsOnDateService.
     @Query(value = "SELECT state_id, backup_date, ror_available_online, digitally_signed_ror_available, " +
             "digitally_signed_ror_legally_valid, online_mutation_facility, auto_trigger_mutation, " +

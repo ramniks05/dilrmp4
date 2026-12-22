@@ -174,7 +174,7 @@ public class ReportLabels {
     public static final String DRON_FLYING_COMPLETED = "Drone flying completed";
 
     //newly Added
-    public static final String AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED = "Area of Villages Where Survey Sanctioned but Not Started";
+    public static final String AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED = "Area of Sub-Division Where Survey Sanctioned but Not Started";
     public static final String AREA_OF_VILLAGES_SQ_KM = "Area of Villages (Sq.Km.)";
     public static final String MAP_1_IS_GENERATED = "Map 1 is generated";
     public static final String DRAFT_MAP_PUBLISHED = "Draft map published & objections invited";

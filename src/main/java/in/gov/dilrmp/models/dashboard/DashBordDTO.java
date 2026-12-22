@@ -199,6 +199,11 @@ public class DashBordDTO {
 
     private String surveypercentColor;
 
+    private Integer totalMaleLandOwners;
+    private Integer totalFemaleLandOwners;
+    private Integer totalCadastralMaps;
+    private Integer totalLandParcels;
+
    /* ==============================================================*/
 
 }

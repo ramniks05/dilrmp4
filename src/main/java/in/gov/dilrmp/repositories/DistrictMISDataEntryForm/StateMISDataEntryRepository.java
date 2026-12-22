@@ -15,6 +15,9 @@ public interface StateMISDataEntryRepository extends JpaRepository<StateMISDataE
 
     StateMISDataEntry findByState_Id(Long stateID);
 
+    @Query("select e from StateMISDataEntry e join fetch e.state")
+    List<StateMISDataEntry> findAllWithState();
+
     Optional<StateMISDataEntry> findByStateIdAndUserId(Long id, Long id1);
 
     //v5 CLR — Auto-Mutation Facility Yes/No by state

@@ -77,9 +77,12 @@ public class DashBoardStateService {
             stateDTO.setTotalVillage(stateCLRMoodel.getTotalVillages());
             stateDTO.setVillagesComputerizationCompleted(stateCLRMoodel.getVillagesClrCompleted());
             stateDTO.setVillagesComputerizationCompletedPercent(stateCLRMoodel.getClrCompletionPercent());// need to set value
+            stateDTO.setTotalRor(stateCLRMoodel.getTotalRor());
             stateDTO.setRorComputerized(stateCLRMoodel.getRorComputerized());
             stateDTO.setRorComputerizedPercent(stateCLRMoodel.getRorComputerizedPercent());
             stateDTO.setTotalLandOwners(stateCLRMoodel.getTotalLandOwners());
+            stateDTO.setTotalMaleLandOwners(stateCLRMoodel.getTotalMaleLandOwners());
+            stateDTO.setTotalFemaleLandOwners(stateCLRMoodel.getTotalFemaleLandOwners());
 //            stateDTO.setRorBank(stateCLRMoodel.getRorBank());
 //            stateDTO.setRorBankPercent(stateCLRMoodel.getRorBankPercent());
 
@@ -91,6 +94,10 @@ public class DashBoardStateService {
             stateDTO.setTotalMapsFmbTippans(stateMapMoodel.getTotalMapsFmbTippans());
             stateDTO.setTotalDigitizedMapsFmbTippans(stateMapMoodel.getTotalDigitizedMapsFmbTippans());
             stateDTO.setDigitizedMapsFmbTippansPercent(stateMapMoodel.getDigitizedMapsFmbTippansPercent());
+            stateDTO.setTotalCadastralMaps(stateMapMoodel.getTotalCadastralMaps());
+            stateDTO.setDigitizedCadastralMaps(stateMapMoodel.getDigitizedCadastralMaps());
+            stateDTO.setDigitizedCadastralMapsPercent(stateMapMoodel.getDigitizedCadastralMapsPercent());
+            stateDTO.setTotalLandParcels(stateMapMoodel.getTotalLandParcels());
             stateDTO.setVillagesWithUlipn(stateMapMoodel.getVillagesWithUlipn());
             stateDTO.setVillagesWithUlipnPercent(stateMapMoodel.getVillagesWithUlipnPercent());
             stateDTO.setLandParcelsWithUlipn(stateMapMoodel.getLandParcelsWithUlipn());

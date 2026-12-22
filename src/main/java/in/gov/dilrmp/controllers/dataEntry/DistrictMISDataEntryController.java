@@ -93,7 +93,12 @@ public class DistrictMISDataEntryController {
                 ? permissionService.getPermissionStatus(districtId)
                 : DistrictMISPermissionStatus.increaseOnly();
         model.addAttribute("allowDecrease", permissionStatus.isAllowDecrease());
-        model.addAttribute("increaseOnlyPolicyActive", districtId != null && !permissionStatus.isAllowDecrease());
+        model.addAttribute("increaseOnlyPolicyActive", districtId != null && !permissionStatus.isAllFieldsAllowed());
+        model.addAttribute("allComponentsDecreaseAllowed", permissionStatus.isAllFieldsAllowed());
+        model.addAttribute("decreaseAllowedComponentsCsv", permissionStatus.getDecreaseAllowedFieldsCsv());
+        model.addAttribute("decreaseAllowedComponentLabels",
+                String.join(", ", in.gov.dilrmp.models.dataEntryModel.DistrictMisRestrictedField.labelsFor(
+                        permissionStatus.getDecreaseAllowedFields())));
         model.addAttribute("decreaseAllowedUntilDisplay", permissionStatus.getDecreaseAllowedUntilDisplay());
         model.addAttribute("decreaseAllowedUntilEpoch", permissionStatus.getDecreaseAllowedUntil() != null
                 ? permissionStatus.getDecreaseAllowedUntil()

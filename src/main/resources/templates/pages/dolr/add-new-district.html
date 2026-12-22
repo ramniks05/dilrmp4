@@ -101,6 +101,7 @@
             var namePattern = /^(?=.{3,100}$)[A-Za-z]+(?: [A-Za-z]+)*$/;
             var submitting = false;
             var lgdTaken = false;
+            var lgdTakenMessage = '';
             var mode = form.getAttribute('data-mode') === 'edit' ? 'edit' : 'add';
 
             var stateField = document.getElementById('districtStateId');
@@ -168,7 +169,7 @@
                     message = 'Enter a valid numeric LGD Code.';
                     setError('districtLgdError', message);
                 } else if (lgdTaken) {
-                    message = 'LGD Code already exists. Enter a unique LGD Code.';
+                    message = lgdTakenMessage || 'LGD Code already exists. Enter a unique LGD Code.';
                     setError('districtLgdError', message);
                 }
                 return message;
@@ -205,6 +206,7 @@
                 var lgd = lgdValue();
                 if (!/^[1-9][0-9]{0,8}$/.test(lgd)) {
                     lgdTaken = false;
+                    lgdTakenMessage = '';
                     if (done) {
                         done(false);
                     }
@@ -222,12 +224,14 @@
                     dataType: 'json'
                 }).done(function (response) {
                     lgdTaken = !!(response && response.exists);
+                    lgdTakenMessage = lgdTaken ? (response.message || '') : '';
                     setError('districtLgdError', lgdTaken ? response.message : '');
                     if (done) {
                         done(lgdTaken);
                     }
                 }).fail(function (xhr) {
                     lgdTaken = false;
+                    lgdTakenMessage = '';
                     var message = responseMessage(xhr, 'LGD Code could not be checked. Please try again.');
                     setError('districtLgdError', message);
                     if (done) {
@@ -255,6 +259,7 @@
                     lgdField.value = digits;
                 }
                 lgdTaken = false;
+                lgdTakenMessage = '';
                 setError('districtLgdError', '');
             });
 
@@ -330,6 +335,7 @@
                 }
                 form.reset();
                 lgdTaken = false;
+                lgdTakenMessage = '';
                 clearErrors();
                 applyMode('add');
             });
@@ -341,6 +347,7 @@
                 nameField.value = '';
                 lgdField.value = '';
                 lgdTaken = false;
+                lgdTakenMessage = '';
                 clearErrors();
                 applyMode('edit');
             });
@@ -352,6 +359,7 @@
                 nameField.value = '';
                 lgdField.value = '';
                 lgdTaken = false;
+                lgdTakenMessage = '';
                 setError('districtPickerError', '');
                 loadDistricts(stateField.value, null);
             });
@@ -361,6 +369,7 @@
                 nameField.value = '';
                 lgdField.value = '';
                 lgdTaken = false;
+                lgdTakenMessage = '';
                 clearErrors();
                 if (!id) {
                     return;
@@ -384,6 +393,7 @@
                 }
                 form.reset();
                 lgdTaken = false;
+                lgdTakenMessage = '';
                 clearErrors();
                 if (editing()) {
                     fillDistrictOptions([], null);
@@ -405,7 +415,7 @@
                     if (blocked) {
                         setBusy(false);
                         showError(document.getElementById('districtLgdError').textContent
-                            || 'LGD Code already exists. Enter a unique LGD Code.');
+                            || 'LGD Code could not be checked. Please try again.');
                         return;
                     }
                     var payload = {
@@ -449,6 +459,7 @@
                         var keepDistrict = editing() ? selectedDistrictId() : null;
                         form.reset();
                         lgdTaken = false;
+                        lgdTakenMessage = '';
                         clearErrors();
                         if (editing()) {
                             stateField.value = keepState;
@@ -462,6 +473,7 @@
                                 && xhr.responseJSON.message.toLowerCase().indexOf('lgd') !== -1) {
                             setError('districtLgdError', message);
                             lgdTaken = true;
+                            lgdTakenMessage = message;
                         }
                         showError(message);
                     }).always(function () {

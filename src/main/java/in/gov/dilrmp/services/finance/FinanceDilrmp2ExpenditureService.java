@@ -3,7 +3,9 @@ package in.gov.dilrmp.services.finance;
 import in.gov.dilrmp.models.administrativeBoundry.State;
 import in.gov.dilrmp.models.admin.MasterComponentType;
 import in.gov.dilrmp.models.finance.FinanceDilrmp2Expenditure;
+import in.gov.dilrmp.models.finance.FinanceDilrmp2ReleaseInstallment;
 import in.gov.dilrmp.repositories.finance.FinanceDilrmp2ExpenditureRepository;
+import in.gov.dilrmp.repositories.finance.FinanceDilrmp2ReleaseInstallmentRepository;
 import in.gov.dilrmp.services.adminService.MasterComponentService;
 import in.gov.dilrmp.services.adminService.MasterComponentService.ComponentNode;
 import in.gov.dilrmp.services.administrativeBoundry.StateService;
@@ -13,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,17 +29,21 @@ public class FinanceDilrmp2ExpenditureService {
 
     private static final BigDecimal MAX_AMOUNT = new BigDecimal("9999999999999.99");
     private static final String FINANCE_EXPENDITURE_TYPE = "finance expenditure";
+    private static final DateTimeFormatter INSTALLMENT_DATE = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     private final FinanceDilrmp2ExpenditureRepository repository;
+    private final FinanceDilrmp2ReleaseInstallmentRepository installmentRepository;
     private final MasterComponentService componentService;
     private final StateService stateService;
     private final EntityManager entityManager;
 
     public FinanceDilrmp2ExpenditureService(FinanceDilrmp2ExpenditureRepository repository,
+                                            FinanceDilrmp2ReleaseInstallmentRepository installmentRepository,
                                             MasterComponentService componentService,
                                             StateService stateService,
                                             EntityManager entityManager) {
         this.repository = repository;
+        this.installmentRepository = installmentRepository;
         this.componentService = componentService;
         this.stateService = stateService;
         this.entityManager = entityManager;
@@ -62,6 +70,7 @@ public class FinanceDilrmp2ExpenditureService {
         Map<Long, FinanceDilrmp2Expenditure> savedByComponent = new LinkedHashMap<>();
         Map<String, FinanceDilrmp2Expenditure> savedByName = new LinkedHashMap<>();
         indexSaved(repository.findByStateIdOrderBySerialNoAsc(state.getId()), type.getId(), savedByComponent, savedByName);
+        Map<Long, List<FinanceDilrmp2ReleaseInstallment>> installmentsByComponent = installmentsByComponent(state.getId());
 
         FinanceDilrmp2Form form = new FinanceDilrmp2Form();
         form.setTypeId(type.getId());
@@ -77,7 +86,8 @@ public class FinanceDilrmp2ExpenditureService {
             if (match != null) {
                 saved = true;
             }
-            rows.add(toRow(i + 1, component.getSerialLabel(), component, match));
+            rows.add(toRow(i + 1, component.getSerialLabel(), component, match,
+                    installmentsByComponent.get(component.getId())));
         }
         form.setSaved(saved);
         form.setRows(rows);
@@ -112,6 +122,7 @@ public class FinanceDilrmp2ExpenditureService {
                 throw new IllegalArgumentException("Amount Cancelled cannot exceed Fund Sanctioned for S. No. "
                         + serialLabel + " (" + componentName + ").");
             }
+            requireReleasedWithinRevised(released, sanctioned, cancelled);
 
             FinanceDilrmp2Expenditure entity = takeMatch(component, savedByComponent, savedByName);
             if (entity == null) {
@@ -186,7 +197,7 @@ public class FinanceDilrmp2ExpenditureService {
     public MasterComponentType financeExpenditureType(Long typeId) {
         MasterComponentType type = componentService.requireType(typeId);
         if (!isFinanceExpenditureType(type.getTypeName())) {
-            throw new IllegalArgumentException("Select a Component Type whose name contains Finance Expenditure.");
+            throw new IllegalArgumentException("Select a Sanction and Release component type.");
         }
         return type;
     }
@@ -199,7 +210,77 @@ public class FinanceDilrmp2ExpenditureService {
         return name == null ? "" : name.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ENGLISH);
     }
 
-    private FinanceDilrmp2Form.Row toRow(int serialNo, String serialLabel, ComponentNode component, FinanceDilrmp2Expenditure saved) {
+    public Map<String, Object> installments(Long typeId, Long stateId, Long componentId) {
+        ComponentNode component = requireComponent(typeId, stateId, componentId);
+        return installmentPanel(component, installmentRepository
+                .findByStateIdAndComponentIdOrderByInstallmentNoAsc(stateId, componentId));
+    }
+
+    @Transactional
+    public Map<String, Object> saveInstallment(Long typeId, Long stateId, Long componentId, Long installmentId,
+                                               LocalDate releaseDate, String fundReleased, String componentFundReleased) {
+        if (releaseDate == null) {
+            throw new IllegalArgumentException("Release Date is mandatory.");
+        }
+        ComponentNode component = requireComponent(typeId, stateId, componentId);
+        BigDecimal amount = requireAmount(fundReleased);
+        BigDecimal limit = parseAmount(componentFundReleased);
+        List<FinanceDilrmp2ReleaseInstallment> existing = installmentRepository
+                .findByStateIdAndComponentIdOrderByInstallmentNoAsc(stateId, componentId);
+        requireInstallmentTotal(existing, installmentId, amount, limit);
+        FinanceDilrmp2ReleaseInstallment saved;
+        if (installmentId == null) {
+            int next = 1;
+            for (FinanceDilrmp2ReleaseInstallment item : existing) {
+                if (item.getInstallmentNo() != null && item.getInstallmentNo() >= next) {
+                    next = item.getInstallmentNo() + 1;
+                }
+            }
+            saved = new FinanceDilrmp2ReleaseInstallment();
+            saved.setStateId(stateId);
+            saved.setComponentId(component.getId());
+            saved.setComponentName(component.getName());
+            saved.setInstallmentNo(next);
+            saved.setInstallmentName(installmentName(next));
+            existing.add(saved);
+        } else {
+            saved = requireInstallment(installmentId, stateId, componentId);
+        }
+        saved.setFundReleased(amount);
+        saved.setReleaseDate(releaseDate);
+        saved.setUpdatedOn(LocalDateTime.now());
+        installmentRepository.save(saved);
+        List<FinanceDilrmp2ReleaseInstallment> savedInstallments = installmentRepository
+                .findByStateIdAndComponentIdOrderByInstallmentNoAsc(stateId, componentId);
+        syncFundReleased(stateId, componentId, savedInstallments);
+        return installmentPanel(component, savedInstallments);
+    }
+
+    @Transactional
+    public Map<String, Object> deleteInstallment(Long typeId, Long stateId, Long componentId, Long installmentId) {
+        ComponentNode component = requireComponent(typeId, stateId, componentId);
+        FinanceDilrmp2ReleaseInstallment saved = requireInstallment(installmentId, stateId, componentId);
+        installmentRepository.delete(saved);
+        List<FinanceDilrmp2ReleaseInstallment> savedInstallments = installmentRepository
+                .findByStateIdAndComponentIdOrderByInstallmentNoAsc(stateId, componentId);
+        syncFundReleased(stateId, componentId, savedInstallments);
+        return installmentPanel(component, savedInstallments);
+    }
+
+    private void syncFundReleased(Long stateId, Long componentId, List<FinanceDilrmp2ReleaseInstallment> installments) {
+        BigDecimal total = installmentTotal(installments);
+        for (FinanceDilrmp2Expenditure row : repository.findByStateIdOrderBySerialNoAsc(stateId)) {
+            if (componentId != null && componentId.equals(row.getComponentId())) {
+                row.setFundReleased(blankToNull(total));
+                row.setUpdatedOn(LocalDateTime.now());
+                repository.save(row);
+                return;
+            }
+        }
+    }
+
+    private FinanceDilrmp2Form.Row toRow(int serialNo, String serialLabel, ComponentNode component,
+                                         FinanceDilrmp2Expenditure saved, List<FinanceDilrmp2ReleaseInstallment> installments) {
         FinanceDilrmp2Form.Row row = new FinanceDilrmp2Form.Row();
         row.setSerialNo(serialNo);
         row.setSerialLabel(serialLabel);
@@ -210,9 +291,235 @@ public class FinanceDilrmp2ExpenditureService {
         BigDecimal cancelled = saved != null ? saved.getAmountCancelled() : null;
         row.setFundSanctioned(formatAmount(sanctioned));
         row.setAmountCancelled(formatAmount(cancelled));
-        row.setRevisedSanctionedFund(formatAmount(revised(sanctioned, cancelled)));
-        row.setFundReleased(formatAmount(saved != null ? saved.getFundReleased() : null));
+        BigDecimal revisedAmount = revised(sanctioned, cancelled);
+        row.setRevisedSanctionedFund(formatAmount(revisedAmount));
+        BigDecimal releasedAmount = saved != null ? saved.getFundReleased() : null;
+        BigDecimal installmentSum = installmentTotal(installments);
+        row.setFundReleased(formatAmount(releasedAmount));
+        row.setInstallmentTotal(formatAmount(installmentSum));
+        BigDecimal revisedOrZero = revisedAmount == null ? BigDecimal.ZERO : revisedAmount;
+        row.setFundBalance(formatAmount(revisedOrZero.subtract(installmentSum)));
+        row.setSaved(saved != null);
         return row;
+    }
+
+    @Transactional
+    public void saveComponent(Long typeId, Long stateId, Long componentId,
+                              String fundSanctioned, String amountCancelled, String fundReleased) {
+        MasterComponentType type = financeExpenditureType(typeId);
+        State state = resolveState(stateId);
+        List<ComponentNode> components = componentService.tree(type.getId());
+        ComponentNode component = null;
+        int index = -1;
+        for (int i = 0; i < components.size(); i++) {
+            if (componentId != null && componentId.equals(components.get(i).getId())) {
+                component = components.get(i);
+                index = i;
+                break;
+            }
+        }
+        if (component == null) {
+            throw new IllegalArgumentException("Select a component from this Component Type.");
+        }
+        Map<String, Object> input = new LinkedHashMap<>();
+        input.put("fundSanctioned", fundSanctioned);
+        input.put("amountCancelled", amountCancelled);
+        input.put("fundReleased", fundReleased);
+        String serialLabel = component.getSerialLabel();
+        String componentName = component.getName();
+        BigDecimal sanctioned = parseAmount(input, "fundSanctioned", "Fund Sanctioned", serialLabel, componentName);
+        BigDecimal cancelled = parseAmount(input, "amountCancelled", "Amount Cancelled", serialLabel, componentName);
+        BigDecimal released = parseAmount(input, "fundReleased", "Fund Released", serialLabel, componentName);
+        if (cancelled.compareTo(sanctioned) > 0) {
+            throw new IllegalArgumentException("Amount Cancelled cannot exceed Fund Sanctioned for S. No. "
+                    + serialLabel + " (" + componentName + ").");
+        }
+        requireReleasedWithinRevised(released, sanctioned, cancelled);
+        BigDecimal installmentSum = installmentTotal(installmentRepository
+                .findByStateIdAndComponentIdOrderByInstallmentNoAsc(state.getId(), componentId));
+        if (released.compareTo(installmentSum) < 0) {
+            throw new IllegalArgumentException("Fund Released cannot be less than the total Released Installments for S. No. "
+                    + serialLabel + " (" + componentName + ").");
+        }
+
+        List<FinanceDilrmp2Expenditure> existing = repository.findByStateIdOrderBySerialNoAsc(state.getId());
+        FinanceDilrmp2Expenditure entity = null;
+        int maxSerial = 0;
+        int desired = index + 1;
+        boolean serialTaken = false;
+        for (FinanceDilrmp2Expenditure row : existing) {
+            if (row.getComponentTypeId() != null && !row.getComponentTypeId().equals(type.getId())) {
+                continue;
+            }
+            if (row.getSerialNo() != null && row.getSerialNo() > maxSerial) {
+                maxSerial = row.getSerialNo();
+            }
+            if (componentId.equals(row.getComponentId())) {
+                entity = row;
+            } else if (row.getSerialNo() != null && row.getSerialNo() == desired) {
+                serialTaken = true;
+            }
+        }
+        if (entity == null) {
+            entity = new FinanceDilrmp2Expenditure();
+            entity.setStateId(state.getId());
+            entity.setSerialNo(serialTaken ? maxSerial + 1 : desired);
+        }
+        entity.setStateName(state.getName());
+        entity.setComponentTypeId(type.getId());
+        entity.setComponentId(component.getId());
+        entity.setComponentName(componentName);
+        entity.setFundSanctioned(blankToNull(sanctioned));
+        entity.setAmountCancelled(blankToNull(cancelled));
+        entity.setFundReleased(blankToNull(released));
+        entity.setUpdatedOn(LocalDateTime.now());
+        repository.save(entity);
+    }
+
+    private ComponentNode requireComponent(Long typeId, Long stateId, Long componentId) {
+        MasterComponentType type = financeExpenditureType(typeId);
+        resolveState(stateId);
+        if (componentId == null) {
+            throw new IllegalArgumentException("Select a component.");
+        }
+        for (ComponentNode component : componentService.tree(type.getId())) {
+            if (componentId.equals(component.getId())) {
+                return component;
+            }
+        }
+        throw new IllegalArgumentException("Select a component from this Component Type.");
+    }
+
+    private FinanceDilrmp2ReleaseInstallment requireInstallment(Long installmentId, Long stateId, Long componentId) {
+        if (installmentId == null) {
+            throw new IllegalArgumentException("Select an installment.");
+        }
+        FinanceDilrmp2ReleaseInstallment saved = installmentRepository.findById(installmentId)
+                .orElseThrow(() -> new IllegalArgumentException("Installment was not found."));
+        if (!stateId.equals(saved.getStateId()) || !componentId.equals(saved.getComponentId())) {
+            throw new IllegalArgumentException("Installment was not found.");
+        }
+        return saved;
+    }
+
+    private Map<Long, List<FinanceDilrmp2ReleaseInstallment>> installmentsByComponent(Long stateId) {
+        Map<Long, List<FinanceDilrmp2ReleaseInstallment>> grouped = new LinkedHashMap<>();
+        for (FinanceDilrmp2ReleaseInstallment item : installmentRepository.findByStateIdOrderByInstallmentNoAsc(stateId)) {
+            List<FinanceDilrmp2ReleaseInstallment> list = grouped.get(item.getComponentId());
+            if (list == null) {
+                list = new ArrayList<>();
+                grouped.put(item.getComponentId(), list);
+            }
+            list.add(item);
+        }
+        return grouped;
+    }
+
+    private Map<String, Object> installmentPanel(ComponentNode component, List<FinanceDilrmp2ReleaseInstallment> saved) {
+        Map<String, Object> panel = new LinkedHashMap<>();
+        panel.put("componentId", component.getId());
+        panel.put("componentName", component.getName());
+        List<Map<String, String>> items = new ArrayList<>();
+        int max = 0;
+        if (saved != null) {
+            for (FinanceDilrmp2ReleaseInstallment item : saved) {
+                Map<String, String> view = new LinkedHashMap<>();
+                view.put("id", item.getId() == null ? "" : item.getId().toString());
+                view.put("name", item.getInstallmentName());
+                view.put("fundReleased", formatAmount(item.getFundReleased()));
+                view.put("releaseDate", item.getReleaseDate() == null ? "" : item.getReleaseDate().format(INSTALLMENT_DATE));
+                view.put("releaseDateIso", item.getReleaseDate() == null ? "" : item.getReleaseDate().toString());
+                items.add(view);
+                if (item.getInstallmentNo() != null && item.getInstallmentNo() > max) {
+                    max = item.getInstallmentNo();
+                }
+            }
+        }
+        panel.put("installments", items);
+        panel.put("nextName", installmentName(max + 1));
+        panel.put("installmentTotal", formatAmount(installmentTotal(saved)));
+        return panel;
+    }
+
+    private void requireInstallmentTotal(List<FinanceDilrmp2ReleaseInstallment> existing, Long ignoreId,
+                                         BigDecimal amount, BigDecimal limit) {
+        BigDecimal total = amount == null ? BigDecimal.ZERO : amount;
+        if (existing != null) {
+            for (FinanceDilrmp2ReleaseInstallment item : existing) {
+                if (ignoreId != null && ignoreId.equals(item.getId())) {
+                    continue;
+                }
+                if (item.getFundReleased() != null) {
+                    total = total.add(item.getFundReleased());
+                }
+            }
+        }
+        if (limit == null) {
+            limit = BigDecimal.ZERO;
+        }
+        if (total.compareTo(limit) > 0) {
+            throw new IllegalArgumentException("Total Released Installments cannot be greater than Revised Sanctioned Fund.");
+        }
+    }
+
+    private BigDecimal installmentTotal(List<FinanceDilrmp2ReleaseInstallment> installments) {
+        BigDecimal total = BigDecimal.ZERO;
+        if (installments == null) {
+            return total;
+        }
+        for (FinanceDilrmp2ReleaseInstallment item : installments) {
+            if (item.getFundReleased() != null) {
+                total = total.add(item.getFundReleased());
+            }
+        }
+        return total;
+    }
+
+    private BigDecimal requireAmount(String value) {
+        BigDecimal amount = parseAmount(value);
+        if (amount == null) {
+            throw new IllegalArgumentException("Fund Released is mandatory.");
+        }
+        return amount;
+    }
+
+    private BigDecimal parseAmount(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            BigDecimal amount = new BigDecimal(value.trim()).setScale(2, RoundingMode.HALF_UP);
+            if (amount.signum() < 0) {
+                throw new IllegalArgumentException("Fund Released must be a number.");
+            }
+            return amount;
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Fund Released must be a number.");
+        }
+    }
+
+    private String installmentName(int number) {
+        int tens = number % 100;
+        String suffix = "th";
+        if (tens < 11 || tens > 13) {
+            int ones = number % 10;
+            if (ones == 1) {
+                suffix = "st";
+            } else if (ones == 2) {
+                suffix = "nd";
+            } else if (ones == 3) {
+                suffix = "rd";
+            }
+        }
+        return number + suffix + " Installment";
+    }
+
+    private void requireReleasedWithinRevised(BigDecimal released, BigDecimal sanctioned, BigDecimal cancelled) {
+        BigDecimal revisedAmount = revised(sanctioned, cancelled);
+        BigDecimal revisedOrZero = revisedAmount == null ? BigDecimal.ZERO : revisedAmount;
+        if (released.compareTo(revisedOrZero) > 0) {
+            throw new IllegalArgumentException("Fund Released cannot be greater than Revised Sanctioned Fund.");
+        }
     }
 
     private BigDecimal revised(BigDecimal sanctioned, BigDecimal cancelled) {
@@ -318,6 +625,9 @@ public class FinanceDilrmp2ExpenditureService {
             private String amountCancelled;
             private String revisedSanctionedFund;
             private String fundReleased;
+            private String installmentTotal;
+            private String fundBalance;
+            private boolean saved;
 
             public int getSerialNo() { return serialNo; }
             public void setSerialNo(int serialNo) { this.serialNo = serialNo; }
@@ -337,6 +647,12 @@ public class FinanceDilrmp2ExpenditureService {
             public void setRevisedSanctionedFund(String revisedSanctionedFund) { this.revisedSanctionedFund = revisedSanctionedFund; }
             public String getFundReleased() { return fundReleased; }
             public void setFundReleased(String fundReleased) { this.fundReleased = fundReleased; }
+            public String getInstallmentTotal() { return installmentTotal; }
+            public void setInstallmentTotal(String installmentTotal) { this.installmentTotal = installmentTotal; }
+            public String getFundBalance() { return fundBalance; }
+            public void setFundBalance(String fundBalance) { this.fundBalance = fundBalance; }
+            public boolean isSaved() { return saved; }
+            public void setSaved(boolean saved) { this.saved = saved; }
         }
     }
 }

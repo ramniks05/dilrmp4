@@ -13,6 +13,9 @@ public interface DistrictMISDataEntryRepository extends JpaRepository<DistrictMI
    // Method to find by district id
    DistrictMISDataEntry findByDistrictId(Long districtId);
 
+   @Query("select e from DistrictMISDataEntry e join fetch e.state join fetch e.district")
+   List<DistrictMISDataEntry> findAllWithStateAndDistrict();
+
    List<DistrictMISDataEntry> findByStateId(Long stateId);
 
     //v5 Map Digitization report — aggregate S.No. [11.1] from district MIS data entry

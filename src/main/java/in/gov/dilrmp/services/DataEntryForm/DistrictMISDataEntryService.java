@@ -84,8 +84,8 @@ public class DistrictMISDataEntryService {
                 return sroError;
             }
 
-            boolean allowDecrease = permissionService.isDecreaseAllowed(entry.getDistrict().getId());
-            int revertedFields = DistrictMISIncreaseOnlyEnforcer.enforce(entry, existingEntry, allowDecrease);
+            int revertedFields = DistrictMISIncreaseOnlyEnforcer.enforce(
+                    entry, existingEntry, permissionService.getPermissionStatus(entry.getDistrict().getId()).getDecreaseAllowedFields());
             if (revertedFields > 0) {
                 logger.info("Increase-only policy reverted {} field(s) for district ID: {}",
                         revertedFields, entry.getDistrict().getId());

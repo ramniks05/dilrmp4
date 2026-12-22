@@ -10,6 +10,12 @@ import java.util.List;
 
 public interface DistrictMISDataEntryBackupRepository extends JpaRepository<DistrictMISDataEntryBackup,Long> {
 
+    List<DistrictMISDataEntryBackup> findByDistrict_IdOrderByBackupDateAscIdAsc(Long districtId);
+
+    @Query("select b from DistrictMISDataEntryBackup b join fetch b.state join fetch b.district "
+            + "order by b.district.id, b.backupDate, b.id")
+    List<DistrictMISDataEntryBackup> findAllWithStateOrderByBackupDate();
+
     /**
      * Latest district row on or before the date, plus a current row when that district has no earlier backup.
      * Column order matches DistrictMISDataEntryRepository.sumLegacyDigitizationByStateId().

@@ -165,6 +165,7 @@ public class AddDistrictService {
         district.setMuser(savedUser);
         district.setState(state);
 
+        ensureDistrictIdSequence();
         District savedDistrict = districtRepositry.save(district);
         entityManager.flush();
         logger.info("Created district {} (LGD {}) with username {}", districtName, lgdCode, userName);
@@ -204,6 +205,20 @@ public class AddDistrictService {
         entityManager.flush();
         logger.info("Updated district {} (LGD {})", districtName, lgdCode);
         return savedDistrict;
+    }
+
+    /**
+     * Imported district rows can leave {@code district_id_seq} behind
+     * {@code MAX(id)}. The next insert then collides on the primary key.
+     * Advance the sequence only; never move it backward.
+     */
+    private void ensureDistrictIdSequence() {
+        entityManager.createNativeQuery(
+                "SELECT setval('district_id_seq', GREATEST("
+                        + "COALESCE((SELECT MAX(id) FROM district), 1), "
+                        + "COALESCE((SELECT last_value FROM district_id_seq), 1)"
+                        + "), true)")
+                .getSingleResult();
     }
 
     private void validate(Long stateId, String districtName, Integer lgdCode) {

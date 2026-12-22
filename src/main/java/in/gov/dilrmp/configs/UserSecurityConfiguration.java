@@ -118,7 +118,10 @@ public class UserSecurityConfiguration {
                                                 .hasAnyRole("DOLR","ADMIN")
                                                 .requestMatchers("/finance", "/finance/**")
                                                 .hasAnyAuthority("ROLE_FINANCE")
+                                                .requestMatchers("/surveyfin", "/surveyfin/**")
+                                                .hasAnyAuthority("ROLE_SUR_FIN")
                                                 .requestMatchers("/district")
+
                                                 .hasRole("DISTRICT")
                                                 .requestMatchers(
                                                         "/dolr/generic-mis-data/**",

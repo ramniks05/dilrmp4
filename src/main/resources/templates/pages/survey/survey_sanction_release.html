@@ -1,0 +1,394 @@
+<div th:fragment="page">
+    <section class="content fin-exp">
+        <div class="container-fluid">
+            <div class="fin-exp__hero">
+                <span class="fin-exp__icon"><i class="fas fa-file-invoice-dollar"></i></span>
+                <div>
+                    <h3>Sanction and Release (Survey/Resurvey)</h3>
+                    <p>Select a State/UT to enter district-wise Survey/Resurvey sanction and release for 2026-27 to 2030-31.</p>
+                </div>
+            </div>
+            <div class="fin-exp__card">
+                <div class="fin-exp__filters">
+                    <div>
+                        <label for="surveySanctionState">Select State/UT</label>
+                        <select id="surveySanctionState" name="stateId" class="form-control"
+                                hx-get="/surveyfin/sanction-release/districts"
+                                hx-trigger="change"
+                                hx-target="#surveySanctionTable"
+                                hx-include="this"
+                                hx-indicator="#surveySanctionLoading">
+                            <option value="">Select State/UT</option>
+                            <option th:each="state : ${states}" th:value="${state.id}" th:text="${state.name}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="surveySanctionComponent">Component Name</label>
+                        <input id="surveySanctionComponent" type="text" class="form-control" th:value="${componentName}" readonly>
+                    </div>
+                </div>
+                <div id="surveySanctionLoading" class="htmx-indicator text-muted mb-2">
+                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                </div>
+                <div id="surveySanctionTable">
+                    <p class="fin-exp__hint mb-0">Select a State/UT to see its districts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline-block; }
+        .fin-exp__hero {
+            display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding: 18px 20px;
+            border-radius: 16px; background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 68%, #0e7c66 140%); color: #fff;
+        }
+        .fin-exp__icon {
+            width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,.18); font-size: 1.3rem;
+        }
+        #content .fin-exp__hero h3, .fin-exp__hero h3 { margin: 0 0 4px; color: #fff !important; font-size: 1.35rem; font-weight: 700; }
+        #content .fin-exp__hero p, .fin-exp__hero p { margin: 0; color: #fff !important; }
+        .fin-exp__card { padding: 16px; border-radius: 14px; background: #fff; border: 1px solid #e4ebf3; box-shadow: 0 8px 20px rgba(1, 44, 111, .05); }
+        .fin-exp__filters { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: 14px; margin-bottom: 16px; }
+        .survey-table__bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .fin-exp__hint { color: #5c6b7a; }
+        .survey-table th { background: #d9e2f3; text-align: center; vertical-align: middle; }
+        .survey-table td { vertical-align: middle; text-align: center; }
+        .survey-table tfoot td { font-weight: 700; background: #eef3f8; }
+        .survey-table td.txt { text-align: left; }
+        .survey-modal { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(1, 20, 50, .45); align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; }
+        .survey-modal.is-open { display: flex; }
+        .survey-modal__box { width: min(760px, 100%); background: #fff; border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.2); }
+        .survey-modal__head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #012c6f; color: #fff; border-radius: 12px 12px 0 0; }
+        .survey-modal__head h4 { margin: 0; color: #fff; font-size: 1.05rem; }
+        .survey-modal__body { padding: 16px; }
+        .survey-modal__foot { padding: 0 16px 16px; text-align: right; }
+        .survey-modal .form-control { text-align: left; direction: ltr; }
+    </style>
+
+    <script>
+        (function () {
+            var nodes = document.querySelectorAll('#surveySanctionModal');
+            for (var i = 0; i < nodes.length - 1; i++) {
+                nodes[i].parentNode.removeChild(nodes[i]);
+            }
+        })();
+
+        function surveyPlain(value) {
+            var text = String(value == null ? '' : value).replace(/,/g, '').trim();
+            if (text === '') {
+                return '0.00';
+            }
+            if (!/^\d+(\.\d{1,2})?$/.test(text)) {
+                return null;
+            }
+            var number = Math.round(Number(text) * 100) / 100;
+            return number.toFixed(2);
+        }
+
+        function surveyMoneyDigits(input) {
+            var text = input.value.replace(/[^\d.]/g, '');
+            var dot = text.indexOf('.');
+            if (dot >= 0) {
+                text = text.substring(0, dot + 1) + text.substring(dot + 1).replace(/\./g, '').substring(0, 2);
+            }
+            input.value = text;
+        }
+
+        function surveyDifference(left, right) {
+            if (left == null || right == null) {
+                return '';
+            }
+            var value = (Math.round(Number(left) * 100) - Math.round(Number(right) * 100)) / 100;
+            if (value < 0) {
+                value = 0;
+            }
+            return value.toFixed(2);
+        }
+
+        function surveySyncCalculated() {
+            document.getElementById('surveyRevised').value = surveyDifference(
+                surveyPlain(document.getElementById('surveyFundSanctioned').value),
+                surveyPlain(document.getElementById('surveyAmountCancelled').value));
+            document.getElementById('surveyRevisedArea').value = surveyDifference(
+                surveyPlain(document.getElementById('surveyArea').value),
+                surveyPlain(document.getElementById('surveyAreaCancelled').value));
+        }
+
+        function surveyGuardCancelled() {
+            var sanctionedInput = document.getElementById('surveyFundSanctioned');
+            var cancelledInput = document.getElementById('surveyAmountCancelled');
+            var sanctioned = surveyPlain(sanctionedInput.value);
+            var cancelled = surveyPlain(cancelledInput.value);
+            if (sanctioned != null && cancelled != null && Math.round(Number(cancelled) * 100) > Math.round(Number(sanctioned) * 100)) {
+                cancelledInput.value = cancelledInput.getAttribute('data-previous') || '0.00';
+                surveyAlert('error', 'Amount Cancelled cannot be greater than District Fund Sanctioned.');
+            } else if (cancelled != null) {
+                cancelledInput.setAttribute('data-previous', cancelledInput.value === '' ? '0.00' : cancelledInput.value);
+            }
+            surveySyncCalculated();
+        }
+
+        function surveyGuardArea() {
+            var areaInput = document.getElementById('surveyArea');
+            var cancelledInput = document.getElementById('surveyAreaCancelled');
+            var area = surveyPlain(areaInput.value);
+            var cancelled = surveyPlain(cancelledInput.value);
+            if (area != null && cancelled != null && Math.round(Number(cancelled) * 100) > Math.round(Number(area) * 100)) {
+                cancelledInput.value = cancelledInput.getAttribute('data-previous') || '0.00';
+                surveyAlert('error', 'Area (sq. km) Cancelled cannot be greater than Area (sq. km).');
+            } else if (cancelled != null) {
+                cancelledInput.setAttribute('data-previous', cancelledInput.value === '' ? '0.00' : cancelledInput.value);
+            }
+            surveySyncCalculated();
+        }
+
+        function closeSurveySanctionModal() {
+            var modal = document.getElementById('surveySanctionModal');
+            if (modal) {
+                modal.classList.remove('is-open');
+            }
+        }
+
+        function openSurveySanctionModal(button) {
+            var modal = document.getElementById('surveySanctionModal');
+            if (!modal) {
+                return;
+            }
+            if (modal.parentNode !== document.body) {
+                document.body.appendChild(modal);
+            }
+            document.getElementById('surveyModalDistrictId').value = button.getAttribute('data-district-id');
+            document.getElementById('surveyModalDistrict').value = button.getAttribute('data-district-name');
+            document.getElementById('surveyFundSanctioned').value = button.getAttribute('data-sanctioned');
+            document.getElementById('surveyArea').value = button.getAttribute('data-area');
+            var areaCancelledInput = document.getElementById('surveyAreaCancelled');
+            areaCancelledInput.value = button.getAttribute('data-area-cancelled') || '0.00';
+            areaCancelledInput.setAttribute('data-previous', areaCancelledInput.value || '0.00');
+            var cancelledInput = document.getElementById('surveyAmountCancelled');
+            cancelledInput.value = button.getAttribute('data-cancelled');
+            cancelledInput.setAttribute('data-previous', cancelledInput.value || '0.00');
+            surveySyncCalculated();
+            modal.classList.add('is-open');
+        }
+
+        function saveSurveySanction() {
+            var state = document.getElementById('surveySanctionState');
+            var sanctioned = surveyPlain(document.getElementById('surveyFundSanctioned').value);
+            var area = surveyPlain(document.getElementById('surveyArea').value);
+            var areaCancelled = surveyPlain(document.getElementById('surveyAreaCancelled').value);
+            var cancelled = surveyPlain(document.getElementById('surveyAmountCancelled').value);
+            if (!state || !state.value) {
+                surveyAlert('error', 'Select a State/UT.');
+                return;
+            }
+            if (sanctioned == null) {
+                surveyAlert('error', 'District Fund Sanctioned must be a number with up to 2 decimal places.');
+                return;
+            }
+            if (area == null) {
+                surveyAlert('error', 'Area (sq. km) must be a number with up to 2 decimal places.');
+                return;
+            }
+            if (areaCancelled == null) {
+                surveyAlert('error', 'Area (sq. km) Cancelled must be a number with up to 2 decimal places.');
+                return;
+            }
+            if (cancelled == null) {
+                surveyAlert('error', 'Amount Cancelled must be a number with up to 2 decimal places.');
+                return;
+            }
+            if (Math.round(Number(cancelled) * 100) > Math.round(Number(sanctioned) * 100)) {
+                surveyAlert('error', 'Amount Cancelled cannot be greater than District Fund Sanctioned.');
+                return;
+            }
+            if (Math.round(Number(areaCancelled) * 100) > Math.round(Number(area) * 100)) {
+                surveyAlert('error', 'Area (sq. km) Cancelled cannot be greater than Area (sq. km).');
+                return;
+            }
+            fetch('/surveyfin/sanction-release/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    stateId: state.value,
+                    districtId: document.getElementById('surveyModalDistrictId').value,
+                    fundSanctioned: sanctioned,
+                    areaSqKm: area,
+                    areaCancelled: areaCancelled,
+                    amountCancelled: cancelled
+                })
+            }).then(function (response) {
+                return response.json().then(function (body) {
+                    return { ok: response.ok, body: body };
+                });
+            }).then(function (result) {
+                if (!result.ok || !result.body || result.body.status !== 'success') {
+                    surveyAlert('error', (result.body && result.body.message) || 'Failed to save Sanction and Release.');
+                    return;
+                }
+                closeSurveySanctionModal();
+                surveyAlert('success', result.body.message);
+                if (window.htmx) {
+                    htmx.ajax('GET', '/surveyfin/sanction-release/districts?stateId=' + encodeURIComponent(state.value), {
+                        target: '#surveySanctionTable',
+                        swap: 'innerHTML'
+                    });
+                }
+            }).catch(function () {
+                surveyAlert('error', 'Failed to save Sanction and Release. Please try again.');
+            });
+        }
+
+        function surveyAlert(icon, text) {
+            if (window.Swal) {
+                Swal.fire({
+                    title: icon === 'success' ? 'Success' : 'Check the values',
+                    text: text,
+                    icon: icon,
+                    confirmButtonText: 'OK',
+                    position: 'center',
+                    didOpen: function () {
+                        var container = document.querySelector('.swal2-container');
+                        if (container) {
+                            container.style.zIndex = '4000';
+                        }
+                    }
+                });
+            } else {
+                window.alert(text);
+            }
+        }
+    </script>
+
+    <div id="surveySanctionModal" class="survey-modal" onclick="if (event.target === this) closeSurveySanctionModal();">
+        <div class="survey-modal__box">
+            <div class="survey-modal__head">
+                <h4>Sanction and Release</h4>
+                <button type="button" class="btn btn-sm btn-light" onclick="closeSurveySanctionModal()">Close</button>
+            </div>
+            <div class="survey-modal__body">
+                <input type="hidden" id="surveyModalDistrictId">
+                <div class="form-row">
+                    <div class="col-md-6 mb-2">
+                        <label>District Name</label>
+                        <input type="text" id="surveyModalDistrict" class="form-control" readonly>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>Component Name</label>
+                        <input type="text" class="form-control" value="Survey/Resurvey" readonly>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>District Fund Sanctioned (&#8377;)</label>
+                        <input type="text" id="surveyFundSanctioned" class="form-control text-left" inputmode="decimal" oninput="surveyMoneyDigits(this); surveyGuardCancelled();">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>Area (sq. km)</label>
+                        <input type="text" id="surveyArea" class="form-control text-left" inputmode="decimal" oninput="surveyMoneyDigits(this); surveyGuardArea();">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>Amount Cancelled (&#8377;)</label>
+                        <input type="text" id="surveyAmountCancelled" class="form-control text-left" inputmode="decimal" oninput="surveyMoneyDigits(this); surveyGuardCancelled();">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>Area (sq. km) Cancelled</label>
+                        <input type="text" id="surveyAreaCancelled" class="form-control text-left" inputmode="decimal" oninput="surveyMoneyDigits(this); surveyGuardArea();">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>Revised Sanctioned Fund (&#8377;)</label>
+                        <input type="text" id="surveyRevised" class="form-control text-left" readonly>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>Revised Area (sq. km)</label>
+                        <input type="text" id="surveyRevisedArea" class="form-control text-left" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="survey-modal__foot">
+                <button type="button" class="btn btn-primary" onclick="saveSurveySanction()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="table">
+    <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+    <p class="fin-exp__hint mb-0" th:if="${showTable == null or !showTable}">Select a State/UT to see its districts.</p>
+    <div th:if="${showTable}">
+        <div class="survey-table__bar mb-2">
+            <p class="mb-0"><strong th:text="${entry.stateName}"></strong> — <span th:text="${entry.componentName}"></span> — <span th:text="${entry.period}"></span></p>
+            <a th:href="@{/surveyfin/sanction-release/pdf(stateId=${entry.stateId})}" target="_blank" title="Download PDF">
+                <img th:src="@{/images/pdf.png}" alt="PDF" width="36" height="36"/>
+            </a>
+        </div>
+        <p class="fin-exp__hint" th:if="${#lists.isEmpty(entry.rows)}">No districts are available for this State/UT.</p>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(entry.rows)}">
+            <table class="table table-bordered survey-table mb-0">
+                <thead>
+                <tr>
+                    <th rowspan="2">S. No.</th>
+                    <th rowspan="2">District</th>
+                    <th colspan="2">Sanctioned</th>
+                    <th colspan="2">Cancelled</th>
+                    <th colspan="2">Revised Sanctioned</th>
+                    <th rowspan="2">Action</th>
+                </tr>
+                <tr>
+                    <th>Amount (&#8377;)</th>
+                    <th>Area (sq. km)</th>
+                    <th>Amount (&#8377;)</th>
+                    <th>Area (sq. km)</th>
+                    <th>Amount (&#8377;)</th>
+                    <th>Area (sq. km)</th>
+                </tr>
+                <tr>
+                    <th>(1)</th>
+                    <th>(2)</th>
+                    <th>(3)</th>
+                    <th>(4)</th>
+                    <th>(5)</th>
+                    <th>(6)</th>
+                    <th>(7)</th>
+                    <th>(8)</th>
+                    <th>(9)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${entry.rows}">
+                    <td th:text="${row.serialNo}"></td>
+                    <td class="txt" th:text="${row.districtName}"></td>
+                    <td th:text="${row.fundSanctioned}"></td>
+                    <td th:text="${row.areaSqKm}"></td>
+                    <td th:text="${row.amountCancelled}"></td>
+                    <td th:text="${row.areaCancelled}"></td>
+                    <td th:text="${row.revisedSanctionedFund}"></td>
+                    <td th:text="${row.revisedAreaSqKm}"></td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="openSurveySanctionModal(this)"
+                                th:attr="data-district-id=${row.districtId},
+                                         data-district-name=${row.districtName},
+                                         data-sanctioned=${row.fundSanctioned},
+                                         data-area=${row.areaSqKm},
+                                         data-area-cancelled=${row.areaCancelled},
+                                         data-cancelled=${row.amountCancelled}">Edit</button>
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <td></td>
+                    <td class="txt" th:text="${'Total (' + entry.districtCount + ')'}"></td>
+                    <td th:text="${entry.totalFundSanctioned}"></td>
+                    <td th:text="${entry.totalAreaSqKm}"></td>
+                    <td th:text="${entry.totalAmountCancelled}"></td>
+                    <td th:text="${entry.totalAreaCancelled}"></td>
+                    <td th:text="${entry.totalRevisedSanctionedFund}"></td>
+                    <td th:text="${entry.totalRevisedAreaSqKm}"></td>
+                    <td></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

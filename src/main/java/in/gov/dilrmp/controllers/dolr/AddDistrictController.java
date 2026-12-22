@@ -168,7 +168,7 @@ public class AddDistrictController {
 
     private String duplicateMessage(DataIntegrityViolationException ex) {
         String text = databaseDetail(ex);
-        if (text.contains("lgd")) {
+        if (isLgdConflict(text)) {
             return "LGD Code already exists. Enter a unique LGD Code.";
         }
         if (text.contains("user_name") || text.contains("username")) {
@@ -178,39 +178,57 @@ public class AddDistrictController {
     }
 
     /**
-     * PostgreSQL puts the column name in the server detail, not in the
-     * constraint name. The existing LGD index is named with a generated hash,
-     * so the column has to be read from the server error as well.
+     * Classify from PostgreSQL constraint and detail only. Hibernate also
+     * puts the INSERT SQL in the exception message, and that SQL always
+     * lists {@code lgd_code}, so a primary-key collision would otherwise be
+     * reported as a duplicate LGD Code.
      */
+    private boolean isLgdConflict(String text) {
+        return text.contains("lgd_code")
+                || text.contains("uk_district_lgd_code")
+                || text.contains("uk_7guvg5wvueug59cegi99tbt0u");
+    }
+
     private String databaseDetail(Throwable ex) {
         StringBuilder all = new StringBuilder();
         Throwable current = ex;
+        boolean foundServerDetail = false;
         while (current != null) {
-            if (current.getMessage() != null) {
-                all.append(current.getMessage()).append('\n');
-            }
-            appendServerDetail(current, all);
+            foundServerDetail |= appendServerDetail(current, all);
             current = current.getCause();
+        }
+        if (!foundServerDetail) {
+            Throwable specific = ex;
+            while (specific.getCause() != null) {
+                specific = specific.getCause();
+            }
+            if (specific.getMessage() != null) {
+                all.append(specific.getMessage());
+            }
         }
         return all.toString().toLowerCase();
     }
 
-    private void appendServerDetail(Throwable current, StringBuilder all) {
+    private boolean appendServerDetail(Throwable current, StringBuilder all) {
         try {
             java.lang.reflect.Method serverError = current.getClass().getMethod("getServerErrorMessage");
             Object server = serverError.invoke(current);
             if (server == null) {
-                return;
+                return false;
             }
+            boolean appended = false;
             for (String methodName : new String[] {"getDetail", "getConstraint", "getColumn", "getTable"}) {
                 java.lang.reflect.Method method = server.getClass().getMethod(methodName);
                 Object value = method.invoke(server);
                 if (value != null) {
                     all.append(value).append('\n');
+                    appended = true;
                 }
             }
+            return appended;
         } catch (ReflectiveOperationException ignored) {
             // Not a PostgreSQL exception.
+            return false;
         }
     }
 

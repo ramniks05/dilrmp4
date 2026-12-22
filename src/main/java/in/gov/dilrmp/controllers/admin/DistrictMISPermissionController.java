@@ -56,9 +56,14 @@ public class DistrictMISPermissionController {
     public String loadDistrictPermissions(@RequestParam("stateId") Long stateId, Model model) {
         List<DistrictMISPermissionRow> districtRows = permissionService.getPermissionRowsForState(stateId);
         boolean allAllowDecrease = !districtRows.isEmpty()
-                && districtRows.stream().allMatch(DistrictMISPermissionRow::isAllowDecrease);
+                && districtRows.stream().allMatch(DistrictMISPermissionRow::isAllFieldsAllowed);
         long allowedDistrictCount = districtRows.stream().filter(DistrictMISPermissionRow::isAllowDecrease).count();
         model.addAttribute("districtRows", districtRows);
+        model.addAttribute("districtMisComponents", in.gov.dilrmp.models.dataEntryModel.DistrictMisComponent.all());
+        model.addAttribute("districtMisFieldsByComponent",
+                in.gov.dilrmp.models.dataEntryModel.DistrictMisRestrictedField.visibleByComponent());
+        model.addAttribute("restrictedFieldCount",
+                in.gov.dilrmp.models.dataEntryModel.DistrictMisRestrictedField.visible().size());
         model.addAttribute("selectedStateId", stateId);
         model.addAttribute("allAllowDecrease", allAllowDecrease);
         model.addAttribute("allowedDistrictCount", allowedDistrictCount);
@@ -70,9 +75,9 @@ public class DistrictMISPermissionController {
     @PostMapping("/district-mis-permissions/save")
     public ResponseEntity<Map<String, String>> savePermissions(
             @RequestParam("stateId") Long stateId,
-            @RequestParam(value = "allowDecreaseDistrictIds", required = false) List<Long> allowDecreaseDistrictIds) {
+            @RequestParam(value = "fieldPermissions", required = false) List<String> fieldPermissions) {
         try {
-            permissionService.savePermissionsForState(stateId, allowDecreaseDistrictIds);
+            permissionService.savePermissionsForState(stateId, fieldPermissions);
             logger.info("District MIS permissions saved for state ID: {}", stateId);
             return ResponseEntity.ok(Map.of(
                     "status", "success",

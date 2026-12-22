@@ -137,12 +137,22 @@
                                             </table>
                                             <div class="form-row mt-3">
                                                 <div class="col-md-4 mb-2">
-                                                    <label>2.2 Unspent funds with State (₹ crore) <span class="tag tag-entry">Entry</span></label>
-                                                    <input type="text" class="form-control" name="unspentFunds" th:value="${input.unspentFunds}">
+                                                    <label>2.2 Unspent funds with State (₹ crore)
+                                                        <span class="tag tag-mis" th:if="${cnaUnspentLocked}">MIS</span>
+                                                        <span class="tag tag-entry" th:unless="${cnaUnspentLocked}">Entry</span>
+                                                    </label>
+                                                    <input type="hidden" th:if="${cnaUnspentLocked}" name="unspentFunds" th:value="${input.unspentFunds}">
+                                                    <input type="text" class="form-control" th:value="${input.unspentFunds}"
+                                                           placeholder="Type if CNA has no balance for this date"
+                                                           th:disabled="${cnaUnspentLocked}"
+                                                           th:attr="name=${cnaUnspentLocked} ? null : 'unspentFunds'">
                                                 </div>
                                                 <div class="col-md-4 mb-2">
                                                     <label>Unspent funds as per PFMS on</label>
-                                                    <input type="text" class="form-control" name="unspentAsPerPfmsDate" placeholder="dd.mm.yyyy" th:value="${input.unspentAsPerPfmsDate}">
+                                                    <input type="hidden" th:if="${cnaUnspentLocked}" name="unspentAsPerPfmsDate" th:value="${input.unspentAsPerPfmsDate}">
+                                                    <input type="text" class="form-control" placeholder="dd.mm.yyyy" th:value="${input.unspentAsPerPfmsDate}"
+                                                           th:disabled="${cnaUnspentLocked}"
+                                                           th:attr="name=${cnaUnspentLocked} ? null : 'unspentAsPerPfmsDate'">
                                                 </div>
                                                 <div class="col-md-4 mb-2">
                                                     <label>2.3 Pending UC (₹ crore) <span class="tag tag-entry">Entry</span></label>
@@ -375,9 +385,15 @@
                 changeYear: true,
                 showAnim: '',
                 yearRange: (minDate ? minDate.getFullYear() : 2024) + ':' + (maxDate ? maxDate.getFullYear() : new Date().getFullYear()),
+                beforeShow: function (input, inst) {
+                    setTimeout(function () {
+                        inst.dpDiv.css('z-index', 2000);
+                    }, 0);
+                },
                 onSelect: function (text) {
+                    display.value = text;
                     var parts = text.split('-');
-                    if (parts.length === 3) {
+                    if (hidden && parts.length === 3) {
                         hidden.value = parts[2] + '-' + parts[1] + '-' + parts[0];
                     }
                     display.blur();

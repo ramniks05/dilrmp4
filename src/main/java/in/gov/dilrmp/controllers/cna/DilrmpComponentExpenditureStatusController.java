@@ -12,6 +12,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +56,64 @@ public class DilrmpComponentExpenditureStatusController {
                                Model model) {
         populateFormModel(model, dilrmpPhase, stateId, financialYear);
         return "pages/cna/dilrmpComponentExpenditureStatus :: component-expenditure-table";
+    }
+
+    @GetMapping("/dilrmp-expenditure-status/form/installments")
+    @ResponseBody
+    public ResponseEntity<?> installments(@RequestParam("dilrmpPhase") String dilrmpPhase,
+                                          @RequestParam("stateId") Long stateId,
+                                          @RequestParam("financialYear") String financialYear,
+                                          @RequestParam("serialNo") Integer serialNo) {
+        try {
+            return ResponseEntity.ok(componentExpenditureService.installments(dilrmpPhase, stateId, financialYear, serialNo));
+        } catch (IllegalArgumentException ex) {
+            return errorBody(ex.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PostMapping("/dilrmp-expenditure-status/form/installments")
+    @ResponseBody
+    public ResponseEntity<?> saveInstallment(@RequestBody Map<String, Object> payload) {
+        try {
+            String dilrmpPhase = stringValue(payload.get("dilrmpPhase"));
+            String financialYear = stringValue(payload.get("financialYear"));
+            Long stateId = Long.valueOf(payload.get("stateId").toString());
+            Integer serialNo = Integer.valueOf(payload.get("serialNo").toString());
+            String installmentId = stringValue(payload.get("id"));
+            if (installmentId != null && !installmentId.isBlank()) {
+                return ResponseEntity.ok(componentExpenditureService.updateInstallment(
+                        dilrmpPhase, stateId, financialYear, serialNo, Long.valueOf(installmentId.trim()),
+                        parseReleaseDate(payload.get("releaseDate")),
+                        stringValue(payload.get("fundReleased")), stringValue(payload.get("componentFundReleased"))));
+            }
+            return ResponseEntity.ok(componentExpenditureService.saveInstallment(
+                    dilrmpPhase, stateId, financialYear, serialNo, parseReleaseDate(payload.get("releaseDate")),
+                    stringValue(payload.get("fundReleased")), stringValue(payload.get("componentFundReleased"))));
+        } catch (IllegalArgumentException ex) {
+            return errorBody(ex.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (Exception ex) {
+            logger.error("Failed to save DILRMP expenditure installment", ex);
+            return errorBody("Failed to save the installment. Please try again.", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @PostMapping("/dilrmp-expenditure-status/form/installments/delete")
+    @ResponseBody
+    public ResponseEntity<?> deleteInstallment(@RequestBody Map<String, Object> payload) {
+        try {
+            String dilrmpPhase = stringValue(payload.get("dilrmpPhase"));
+            String financialYear = stringValue(payload.get("financialYear"));
+            Long stateId = Long.valueOf(payload.get("stateId").toString());
+            Integer serialNo = Integer.valueOf(payload.get("serialNo").toString());
+            Long installmentId = Long.valueOf(stringValue(payload.get("id")).trim());
+            return ResponseEntity.ok(componentExpenditureService.deleteInstallment(
+                    dilrmpPhase, stateId, financialYear, serialNo, installmentId));
+        } catch (IllegalArgumentException ex) {
+            return errorBody(ex.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (Exception ex) {
+            logger.error("Failed to delete DILRMP expenditure installment", ex);
+            return errorBody("Failed to delete the installment. Please try again.", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @PostMapping("/dilrmp-expenditure-status/form/save")
@@ -111,6 +171,24 @@ public class DilrmpComponentExpenditureStatusController {
         }
         List<State> states = componentExpenditureService.getStates();
         return states.isEmpty() ? null : states.get(0).getId();
+    }
+
+    private LocalDate parseReleaseDate(Object raw) {
+        if (raw == null || raw.toString().trim().isEmpty()) {
+            throw new IllegalArgumentException("Release Date is mandatory.");
+        }
+        try {
+            return LocalDate.parse(raw.toString().trim());
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException("Release Date is not a valid date.");
+        }
+    }
+
+    private ResponseEntity<Map<String, String>> errorBody(String message, HttpStatus status) {
+        Map<String, String> response = new LinkedHashMap<>();
+        response.put("status", "error");
+        response.put("message", message);
+        return ResponseEntity.status(status).body(response);
     }
 
     private String stringValue(Object value) {

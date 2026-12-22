@@ -197,6 +197,9 @@ public class DistrictMISDataEntry {
     @Column(name = "area_survey_not_started", columnDefinition = "double precision default 0.0")
     private Double areaSurveySanctionNotStarted = 0.0;
 
+    @Column(name = "area_subdivision_survey_not_started", columnDefinition = "double precision default 0.0")
+    private Double areaSubDivisionSurveySanctionNotStarted = 0.0;
+
     // Component 6: Computerization of Revenue Court Management System (e-RCMS)
     @Column(name = "total_revenue_courts",columnDefinition = "int default 0")
     private Integer totalRevenueCourts = 0;

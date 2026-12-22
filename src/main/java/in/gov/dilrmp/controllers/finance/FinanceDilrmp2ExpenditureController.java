@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -96,6 +98,79 @@ public class FinanceDilrmp2ExpenditureController {
         }
     }
 
+    @GetMapping("/dilrmp-2-expenditure/installments")
+    public ResponseEntity<?> installments(@RequestParam("typeId") Long typeId,
+                                          @RequestParam("stateId") Long stateId,
+                                          @RequestParam("componentId") Long componentId) {
+        try {
+            return ResponseEntity.ok(service.installments(typeId, stateId, componentId));
+        } catch (IllegalArgumentException ex) {
+            return errorBody(ex.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PostMapping("/dilrmp-2-expenditure/installments")
+    public ResponseEntity<?> saveInstallment(@RequestBody Map<String, Object> payload) {
+        try {
+            String id = text(payload.get("id")).trim();
+            return ResponseEntity.ok(service.saveInstallment(
+                    Long.valueOf(payload.get("typeId").toString()),
+                    Long.valueOf(payload.get("stateId").toString()),
+                    Long.valueOf(payload.get("componentId").toString()),
+                    id.isEmpty() ? null : Long.valueOf(id),
+                    parseReleaseDate(payload.get("releaseDate")),
+                    text(payload.get("fundReleased")),
+                    text(payload.get("componentFundReleased"))));
+        } catch (IllegalArgumentException ex) {
+            return errorBody(ex.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (Exception ex) {
+            logger.error("Failed to save finance expenditure installment", ex);
+            return errorBody("Failed to save the installment. Please try again.", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @PostMapping("/dilrmp-2-expenditure/installments/delete")
+    public ResponseEntity<?> deleteInstallment(@RequestBody Map<String, Object> payload) {
+        try {
+            return ResponseEntity.ok(service.deleteInstallment(
+                    Long.valueOf(payload.get("typeId").toString()),
+                    Long.valueOf(payload.get("stateId").toString()),
+                    Long.valueOf(payload.get("componentId").toString()),
+                    Long.valueOf(text(payload.get("id")).trim())));
+        } catch (IllegalArgumentException ex) {
+            return errorBody(ex.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (Exception ex) {
+            logger.error("Failed to delete finance expenditure installment", ex);
+            return errorBody("Failed to delete the installment. Please try again.", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @PostMapping("/dilrmp-2-expenditure/component")
+    public ResponseEntity<Map<String, String>> saveComponent(@RequestBody Map<String, Object> payload) {
+        Map<String, String> response = new LinkedHashMap<>();
+        try {
+            service.saveComponent(
+                    Long.valueOf(payload.get("typeId").toString()),
+                    Long.valueOf(payload.get("stateId").toString()),
+                    Long.valueOf(payload.get("componentId").toString()),
+                    text(payload.get("fundSanctioned")),
+                    text(payload.get("amountCancelled")),
+                    text(payload.get("fundReleased")));
+            response.put("status", "success");
+            response.put("message", "Component saved.");
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException ex) {
+            response.put("status", "error");
+            response.put("message", ex.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        } catch (Exception ex) {
+            logger.error("Failed to save finance expenditure component", ex);
+            response.put("status", "error");
+            response.put("message", "Failed to save the component. Please try again.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
     @PostMapping("/dilrmp-2-expenditure/save")
     public ResponseEntity<Map<String, String>> save(@RequestBody Map<String, Object> payload) {
         Map<String, String> response = new LinkedHashMap<>();
@@ -106,7 +181,7 @@ public class FinanceDilrmp2ExpenditureController {
             List<Map<String, Object>> rows = (List<Map<String, Object>>) payload.get("rows");
             service.save(typeId, stateId, rows);
             response.put("status", "success");
-            response.put("message", "Finance expenditure saved for the selected State/UT.");
+            response.put("message", "Sanction and Release saved for the selected State/UT.");
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException ex) {
             response.put("status", "error");
@@ -115,9 +190,31 @@ public class FinanceDilrmp2ExpenditureController {
         } catch (Exception ex) {
             logger.error("Failed to save DILRMP 2.0 finance expenditure", ex);
             response.put("status", "error");
-            response.put("message", "Failed to save expenditure. Please try again.");
+            response.put("message", "Failed to save Sanction and Release. Please try again.");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
+    }
+
+    private LocalDate parseReleaseDate(Object raw) {
+        if (raw == null || raw.toString().trim().isEmpty()) {
+            throw new IllegalArgumentException("Release Date is mandatory.");
+        }
+        try {
+            return LocalDate.parse(raw.toString().trim());
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException("Release Date is not a valid date.");
+        }
+    }
+
+    private ResponseEntity<Map<String, String>> errorBody(String message, HttpStatus status) {
+        Map<String, String> response = new LinkedHashMap<>();
+        response.put("status", "error");
+        response.put("message", message);
+        return ResponseEntity.status(status).body(response);
+    }
+
+    private String text(Object value) {
+        return value == null ? "" : value.toString();
     }
 
     private Long longOrNull(String raw) {

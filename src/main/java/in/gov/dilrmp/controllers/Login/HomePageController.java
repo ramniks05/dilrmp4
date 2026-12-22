@@ -181,6 +181,9 @@ public class HomePageController {
             if (Role.USER_ROLE_FINANCE.equals(roleName)) {
                 return "finance";
             }
+            if (Role.USER_ROLE_SURVEY_FIN.equals(roleName)) {
+                return "surveyfin";
+            }
             if (Role.USER_ROLE_ADC.equals(roleName)) {
                 return "adc";
             }

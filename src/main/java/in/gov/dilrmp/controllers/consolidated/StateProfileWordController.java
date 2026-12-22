@@ -3,7 +3,9 @@ package in.gov.dilrmp.controllers.consolidated;
 import in.gov.dilrmp.models.administrativeBoundry.AdministrativeBoundry;
 import in.gov.dilrmp.models.profile.StateProfileWordEntry;
 import in.gov.dilrmp.models.reportDTO.profile.StateProfileWordInput;
+import in.gov.dilrmp.models.cna.CnaBankBalanceReport;
 import in.gov.dilrmp.services.administrativeBoundry.StateService;
+import in.gov.dilrmp.services.cna.CnaBankBalanceReportService;
 import in.gov.dilrmp.services.physicalProgressServices.StateProfileWordEntryService;
 import in.gov.dilrmp.services.physicalProgressServices.StateProfileWordService;
 import in.gov.dilrmp.services.physicalProgressServices.StateReportsAsOnDateService;
@@ -25,6 +27,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -47,6 +50,10 @@ public class StateProfileWordController {
     StateProfileWordEntryService stateProfileWordEntryService;
     @Autowired
     StateReportsAsOnDateService stateReportsAsOnDateService;
+    @Autowired
+    CnaBankBalanceReportService cnaBankBalanceReportService;
+
+    private static final DateTimeFormatter PFMS_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     @Autowired
     LoogedInUserUtility loogedInUserUtility;
 
@@ -142,7 +149,12 @@ public class StateProfileWordController {
                 model.addAttribute("prefilledFrom", source.getAsOnDate());
             }
         }
-        fillBody(model, stateProfileWordEntryService.toInput(source, stateId, date), saved.orElse(null));
+        StateProfileWordInput input = stateProfileWordEntryService.toInput(source, stateId, date);
+        if (!saved.isPresent()) {
+            input.setUnspentFunds(null);
+            input.setUnspentAsPerPfmsDate(null);
+        }
+        fillBody(model, input, saved.orElse(null));
     }
 
     /** State login may save only its own State/UT. DoLR keeps the state chosen on the form. */
@@ -176,6 +188,7 @@ public class StateProfileWordController {
         model.addAttribute("input", input);
         model.addAttribute("entry", entry);
         model.addAttribute("locked", false);
+        model.addAttribute("cnaUnspentLocked", applyCnaUnspent(input));
         StateProfileWordService.MisData mis = stateProfileWordService.misData(input.getStateId(), input.getAsOnDate());
         Map<String, String[]> entered = input.ulbDetailsByName();
         List<String[]> ulbRows = new ArrayList<>();
@@ -185,6 +198,23 @@ public class StateProfileWordController {
         }
         model.addAttribute("mis", mis);
         model.addAttribute("ulbRows", ulbRows);
+    }
+
+    private boolean applyCnaUnspent(StateProfileWordInput input) {
+        if (input == null || input.getStateId() == null) {
+            return false;
+        }
+        Optional<CnaBankBalanceReport> report = cnaBankBalanceReportService.findForStateAsOn(input.getStateId(), input.getAsOnDate());
+        if (!report.isPresent() || report.get().getBankBalance() == null || report.get().getAsOnDate() == null) {
+            return false;
+        }
+        input.setUnspentFunds(plainCrore(report.get().getBankBalance()));
+        input.setUnspentAsPerPfmsDate(report.get().getAsOnDate().format(PFMS_DATE));
+        return true;
+    }
+
+    private static String plainCrore(BigDecimal amount) {
+        return amount.stripTrailingZeros().toPlainString();
     }
 
     private LocalDate clampDate(LocalDate date) {

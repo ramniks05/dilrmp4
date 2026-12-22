@@ -28,6 +28,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -57,6 +58,48 @@ public class CnaBankBalanceReportService {
 
     @Autowired
     private StateRepositry stateRepositry;
+
+    /**
+     * Bank balance for this State/UT on the selected Report Date.
+     * When that date has no file, the latest Report Date on or before it is used.
+     */
+    public Optional<CnaBankBalanceReport> findForStateAsOn(Long stateId, LocalDate asOnDate) {
+        if (stateId == null || asOnDate == null) {
+            return Optional.empty();
+        }
+        State state = stateRepositry.findById(stateId).orElse(null);
+        if (state == null || state.getLgdCode() == null) {
+            return Optional.empty();
+        }
+        cnaLgdLinkService.seedLinks();
+        Integer lgdCode = state.getLgdCode();
+        Map<String, CnaLgdLink> links = cnaLgdLinkService.allByCode();
+        CnaBankBalanceReport match = null;
+        for (CnaBankBalanceReport report : repository.findAll()) {
+            if (report.getAsOnDate() == null || report.getAsOnDate().isAfter(asOnDate) || report.getBankBalance() == null) {
+                continue;
+            }
+            CnaLgdLink link = links.get(CnaLgdLinkService.normalize(report.getCnaCode()));
+            if (link == null || !lgdCode.equals(link.getLgdCode())) {
+                continue;
+            }
+            if (match == null || report.getAsOnDate().isAfter(match.getAsOnDate())) {
+                match = report;
+                continue;
+            }
+            if (report.getAsOnDate().equals(match.getAsOnDate()) && newerSharedOn(report, match)) {
+                match = report;
+            }
+        }
+        return Optional.ofNullable(match);
+    }
+
+    private static boolean newerSharedOn(CnaBankBalanceReport candidate, CnaBankBalanceReport current) {
+        if (candidate.getReportDate() == null) {
+            return false;
+        }
+        return current.getReportDate() == null || candidate.getReportDate().isAfter(current.getReportDate());
+    }
 
     public List<CnaBankBalanceReport> findAll() {
         return withStateNames(repository.findAllByOrderByCnaNameAsc());

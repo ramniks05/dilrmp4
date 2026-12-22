@@ -77,6 +77,12 @@ public class UserUtility {
     /** Fixed default when a Finance account is reset. */
     public static final String FINANCE_RESET_PASSWORD = "Dilrmp4@finance";
 
+    /** Fixed default for the Survey Finance login created at startup. */
+    public static final String SURVEYFIN_DEFAULT_PASSWORD = "Surveyfin@Dolr";
+
+    /** Fixed default when a Survey Finance account is reset. */
+    public static final String SURVEYFIN_RESET_PASSWORD = "Surveyfin@Dolr";
+
     /**
      * Default password used when an administrator resets a login.
      * ROLE_STATE: first three letters of the username (first uppercase) + LGD code + {@code @dolr}.
@@ -84,6 +90,7 @@ public class UserUtility {
      * ROLE_DISTRICT: username with the first character uppercase and the rest lowercase, then {@code @dolr}.
      * AZA123 becomes Aza123@dolr.
      * ROLE_DOLR: {@code Dilrmp4@dol}. ROLE_ADMIN: {@code Dilrmp4@admin}. ROLE_FINANCE: {@code Dilrmp4@finance}.
+     * ROLE_SUR_FIN: {@code Surveyfin@Dolr}.
      * ROLE_IGR: username in lowercase, then {@code @dolr}. TELIGR becomes teligr@dolr.
      */
     public static String generateResetPassword(String userName, String roleId, Integer lgdCode) {
@@ -114,6 +121,9 @@ public class UserUtility {
         }
         if (Role.USER_ROLE_FINANCE.equals(role)) {
             return FINANCE_RESET_PASSWORD;
+        }
+        if (Role.USER_ROLE_SURVEY_FIN.equals(role)) {
+            return SURVEYFIN_RESET_PASSWORD;
         }
         if (Role.USER_ROLE_IGR.equals(role)) {
             return name.toLowerCase(Locale.ENGLISH) + "@dolr";

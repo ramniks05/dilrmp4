@@ -185,13 +185,19 @@
                         </li>
                     </ul>
                 </li>
-
+                <li class="nav-header" sec:authorize="hasRole('ROLE_SUR_FIN')">Survey Finance</li>
+                <li class="nav-item" sec:authorize="hasRole('ROLE_SUR_FIN')">
+                    <a href="#" hx-get="/surveyfin/sanction-release" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
+                        <i class="nav-icon fas fa-file-invoice-dollar"></i>
+                        <p>Sanction and Release</p>
+                    </a>
+                </li>
                 <!-- ============ Finance ============ -->
                 <li class="nav-header" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_FINANCE')">Finance</li>
                 <li class="nav-item" sec:authorize="hasRole('ROLE_FINANCE')">
                     <a href="#" hx-get="/finance/dilrmp-2-expenditure" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                         <i class="nav-icon fas fa-file-invoice-dollar"></i>
-                        <p>Finance Expenditure</p>
+                        <p>Sanction and Release</p>
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ROLE_DOLR','ROLE_FINANCE')">
@@ -414,6 +420,7 @@
     <th:block sec:authorize="hasRole('ROLE_STATE')">State / UT</th:block>
     <th:block sec:authorize="hasRole('ROLE_DISTRICT')">District</th:block>
     <th:block sec:authorize="hasRole('ROLE_FINANCE')">Finance</th:block>
+    <th:block sec:authorize="hasRole('ROLE_SUR_FIN')">Survey Finance</th:block>
     <th:block sec:authorize="hasRole('ROLE_ADC')">ADC</th:block>
     <th:block sec:authorize="hasRole('ROLE_IGR')">IGR / Registration</th:block>
     <th:block sec:authorize="hasRole('ROLE_STATEULB')">State Naksha (ULB)</th:block>

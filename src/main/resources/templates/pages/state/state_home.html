@@ -182,6 +182,95 @@
     background-color: var(--ux4g-bg-primary-strong) !important;
 }
     </style>
+    <style>
+        .pp-board { margin-top: 8px; }
+        .pp-head {
+            margin: 0 0 14px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #0b3f86 0%, #1d6fd4 100%);
+            color: #fff;
+            text-align: center;
+        }
+        .content-wrapper .pp-head h2,
+        #content .pp-head h2 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: .2px;
+            color: #fff;
+        }
+        .pp-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .pp-card {
+            border-radius: 16px;
+            padding: 12px 12px 10px;
+            min-height: 168px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+            display: flex;
+            flex-direction: column;
+        }
+        .pp-card[data-tone="blue"] { background: #eef5ff; }
+        .pp-card[data-tone="green"] { background: #eefaf3; }
+        .pp-card[data-tone="sand"] { background: #f8f6ea; }
+        .pp-card[data-tone="lilac"] { background: #f3f0ff; }
+        .pp-card[data-tone="rose"] { background: #fdeff3; }
+        .pp-card[data-tone="mint"] { background: #e9f8f4; }
+        .pp-card[data-tone="peach"] { background: #fff3e8; }
+        .pp-card__top { display: flex; gap: 8px; align-items: flex-start; min-height: 46px; }
+        .pp-ico {
+            width: 34px; height: 34px; flex: 0 0 34px;
+            border-radius: 10px; background: #fff;
+            display: inline-flex; align-items: center; justify-content: center;
+            color: #0b3f86; font-size: 15px;
+        }
+        .pp-card h3 { margin: 0; font-size: 13px; line-height: 1.25; font-weight: 700; color: #1e293b; }
+        .pp-metrics { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; }
+        .pp-metric { flex: 1; min-width: 0; }
+        .pp-metric span, .pp-split span { display: block; font-size: 11px; color: #64748b; }
+        .pp-metric b, .pp-split b { display: block; font-size: 15px; color: #0f172a; line-height: 1.2; }
+        .pp-metric small { display: block; font-size: 11px; color: #64748b; }
+        .pp-ring { position: relative; width: 64px; height: 64px; flex: 0 0 64px; }
+        .pp-ring svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+        .pp-ring__track, .pp-ring__bar { fill: none; stroke-width: 3.4; }
+        .pp-ring__track { stroke: #dbe5f0; }
+        .pp-ring__bar { stroke: #2f6fed; stroke-linecap: round; stroke-dasharray: 97.39; stroke-dashoffset: 97.39; }
+        .pp-ring.is-done .pp-ring__bar { stroke: #16a34a; }
+        .pp-ring b {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; color: #0f172a;
+        }
+        .pp-split { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
+        .pp-split > div { flex: 1; border-radius: 10px; padding: 8px; background: #fff; }
+        .pp-split__m b { color: #1d4ed8; }
+        .pp-split__f { background: #fde8ee !important; }
+        .pp-split__f b { color: #be185d; }
+        .pp-foot {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: 1.3fr .9fr 1.4fr;
+            gap: 8px;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: linear-gradient(90deg, #0b3f86 0%, #1659b0 100%);
+            color: #fff;
+        }
+        .pp-foot__status { font-weight: 700; }
+        .pp-foot__status i { margin-right: 8px; }
+        .pp-foot__done b { font-size: 1.15rem; }
+        .pp-foot__done small, .pp-foot__mid small { display: block; opacity: .85; font-size: 12px; }
+        .pp-foot__mid { color: #fde68a; font-weight: 700; }
+        @media (max-width: 1399.98px) { .pp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 991.98px) {
+            .pp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .pp-foot { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 575.98px) { .pp-grid { grid-template-columns: 1fr; } }
+    </style>
     <script>
         $(document).ready(function() {
             var countElement = $('#count');
@@ -294,116 +383,305 @@
                                     </article>
                                 </div>
 
-                                <h3 class="mis-stats__title" id="stateStatsProgress">Physical progress</h3>
-                                <div class="mis-stats__grid" aria-labelledby="stateStatsProgress">
-                                    <article class="mis-stat" data-tone="green">
-                                        <span class="mis-stat__icon"><i class="fas fa-sitemap" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">CLR completed (villages)</span>
-                                            <b class="mis-stat__value" th:text="${d.villagesComputerizationCompleted != null ? #numbers.formatInteger(d.villagesComputerizationCompleted, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub" th:text="${d.villagesComputerizationCompletedPercent != null ? #numbers.formatDecimal(d.villagesComputerizationCompletedPercent, 1, 1) + '%' : 'N/A'}">0%</small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="saffron">
-                                        <span class="mis-stat__icon"><i class="fas fa-map" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">Digitized mapsheets / FMBs / tippans</span>
-                                            <b class="mis-stat__value" th:text="${d.totalDigitizedMapsFmbTippans != null ? #numbers.formatInteger(d.totalDigitizedMapsFmbTippans, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub" th:text="${d.digitizedMapsFmbTippansPercent != null ? #numbers.formatDecimal(d.digitizedMapsFmbTippansPercent, 1, 1) + '%' : 'N/A'}">0%</small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="teal">
-                                        <span class="mis-stat__icon"><i class="fas fa-archive" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">Modern Record Rooms completed</span>
-                                            <b class="mis-stat__value" th:text="${d.mrrCompleted != null ? #numbers.formatInteger(d.mrrCompleted, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub" th:text="${d.mrrCompletedOutOfTotalSanctionedPercentforDashboaerd != null ? #numbers.formatDecimal(d.mrrCompletedOutOfTotalSanctionedPercentforDashboaerd, 1, 1) + '%' : 'N/A'}">0%</small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="navy">
-                                        <span class="mis-stat__icon"><i class="fas fa-satellite" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">Survey / Re-survey Completed (Villages)</span>
-                                            <b class="mis-stat__value" th:text="${d.villagesFinalPromulgationDone != null ? #numbers.formatInteger(d.villagesFinalPromulgationDone, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub" th:text="${d.surveyCompletedVillagePercent != null ? #numbers.formatDecimal(d.surveyCompletedVillagePercent, 1, 1) + '%' : 'N/A'}">0%</small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="saffron">
-                                        <span class="mis-stat__icon"><i class="fas fa-balance-scale" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">e-RCMS computerized courts</span>
-                                            <b class="mis-stat__value" th:text="${d.revenueCourtsComputerized != null ? #numbers.formatInteger(d.revenueCourtsComputerized, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub" th:text="${d.totalRevenueCourtsPercent != null ? #numbers.formatDecimal(d.totalRevenueCourtsPercent, 1, 1) + '%' : 'N/A'}">0%</small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="teal">
-                                        <span class="mis-stat__icon"><i class="fas fa-link" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">Villages with Aadhaar linked to RoR</span>
-                                            <b class="mis-stat__value" th:text="${d.villagesWith100PercentRorLinkedAadhaar != null ? #numbers.formatInteger(d.villagesWith100PercentRorLinkedAadhaar, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub" th:text="${d.villagesWith100PercentRorLinkedAadhaarPercent != null ? #numbers.formatDecimal(d.villagesWith100PercentRorLinkedAadhaarPercent, 1, 1) + '%' : 'N/A'}">0%</small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="green">
-                                        <span class="mis-stat__icon"><i class="fas fa-building" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">SROs computerized</span>
-                                            <b class="mis-stat__value" th:text="${d.sroComputerized != null ? #numbers.formatInteger(d.sroComputerized, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub"><span th:text="${d.sroComputerizedPercent != null ? #numbers.formatDecimal(d.sroComputerizedPercent, 1, 1) + '%' : 'N/A'}">0%</span> of <span th:text="${d.totalSro != null ? #numbers.formatInteger(d.totalSro, 1, 'COMMA') : 'N/A'}">0</span> SROs</small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="navy">
-                                        <span class="mis-stat__icon"><i class="fas fa-fingerprint" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">Villages with ULPIN</span>
-                                            <b class="mis-stat__value" th:text="${d.villagesWithUlipn != null ? #numbers.formatInteger(d.villagesWithUlipn, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub" th:text="${d.villagesWithUlipnPercent != null ? #numbers.formatDecimal(d.villagesWithUlipnPercent, 1, 1) + '%' : 'N/A'}">0%</small>
-                                        </span>
-                                    </article>
+                                <div class="pp-board" id="statePhysicalBoard" aria-labelledby="stateStatsProgress">
+                                    <div class="pp-head">
+                                        <h2 id="stateStatsProgress" th:text="${d.name != null ? d.name + ' – Physical Progress' : 'Physical Progress'}">Physical Progress</h2>
+                                    </div>
+                                    <div class="pp-grid">
+                                        <article class="pp-card" data-tone="blue" data-pp-card data-pp-short="RoR"
+                                                 th:attr="data-pp-percent=${d.rorComputerizedPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-file-alt" aria-hidden="true"></i></span>
+                                                <h3>Computerization of Record of Right (RoRs)</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalRor}">0</b></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.rorComputerized}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="green" data-pp-card data-pp-short="Cadastral Maps"
+                                                 th:attr="data-pp-percent=${d.digitizedCadastralMapsPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-map" aria-hidden="true"></i></span>
+                                                <h3>Digitization of Cadastral Maps</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalCadastralMaps}">0</b></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.digitizedCadastralMaps}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="sand" data-pp-card data-pp-short="Integration"
+                                                 th:attr="data-pp-percent=${d.villagesLinkedWithRoRPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-link" aria-hidden="true"></i></span>
+                                                <h3>Integration of Cadastral Map with RoR</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalVillage}">0</b><small>villages</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.villagesLinkedWithRor}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="lilac" data-pp-card data-pp-short="Registration"
+                                                 th:attr="data-pp-percent=${d.sroComputerizedPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-desktop" aria-hidden="true"></i></span>
+                                                <h3>Computerization of Registration</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalSro}">0</b><small>SROs</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.sroComputerized}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="rose" data-pp-card data-pp-short="Modern Record Room"
+                                                 th:attr="data-pp-percent=${d.mrrCompletedOutOfTotalTehsilsPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-landmark" aria-hidden="true"></i></span>
+                                                <h3>Modern Record Room</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalTehsil}">0</b><small>Tehsils</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.mrrCompleted}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="mint" data-pp-card data-pp-short="ULPIN"
+                                                 th:attr="data-pp-percent=${d.landParcelsWithUlipnPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></span>
+                                                <h3>ULPIN</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalLandParcels}">0</b><small>land parcels</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.landParcelsWithUlipn}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="peach" data-pp-card data-pp-short="Aadhaar"
+                                                 th:attr="data-pp-percent=${d.rorLinkedWithAadhaarPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-id-card" aria-hidden="true"></i></span>
+                                                <h3>Consent based integration of Aadhaar with Land Records</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalRor}">0</b><small>RoRs</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.rorLinkedWithAadhaar}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="blue" data-pp-card data-pp-short="Mobile Seeding"
+                                                 th:attr="data-pp-percent=${d.rorLinkedWithMobileNumberPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-mobile-alt" aria-hidden="true"></i></span>
+                                                <h3>Mobile seeding in Land Records</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalRor}">0</b><small>RoRs</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.rorLinkedWithMobileNumber}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="rose" data-pp-card data-pp-kind="gender" data-pp-short="Gender ownership">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-venus-mars" aria-hidden="true"></i></span>
+                                                <h3>Availability of Gender based land ownership</h3>
+                                            </div>
+                                            <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalLandOwners}">0</b><small>land owners</small></div>
+                                            <div class="pp-split">
+                                                <div class="pp-split__m"><span>Male</span><b class="pp-num" th:attr="data-n=${d.totalMaleLandOwners}">0</b></div>
+                                                <div class="pp-split__f"><span>Female</span><b class="pp-num" th:attr="data-n=${d.totalFemaleLandOwners}">0</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="green" data-pp-card data-pp-short="Revenue Courts"
+                                                 th:attr="data-pp-percent=${d.totalRevenueCourtsPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-gavel" aria-hidden="true"></i></span>
+                                                <h3>Computerization of Revenue Courts</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalRevenueCourts}">0</b><small>courts</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.revenueCourtsComputerized}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="sand" data-pp-card data-pp-short="Survey"
+                                                 th:attr="data-pp-percent=${d.surveyCompletedVillagePercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-satellite" aria-hidden="true"></i></span>
+                                                <h3>Survey / Re-survey</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalVillage}">0</b><small>villages</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.villagesFinalPromulgationDone}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="lilac" data-pp-card data-pp-short="CLR villages"
+                                                 th:attr="data-pp-percent=${d.villagesComputerizationCompletedPercent}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-sitemap" aria-hidden="true"></i></span>
+                                                <h3>Computerization of Land Records (villages)</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${d.totalVillage}">0</b><small>villages</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${d.villagesComputerizationCompleted}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="green" data-pp-card data-pp-short="Legacy documents"
+                                                 th:attr="data-pp-percent=${legacyReport != null ? legacyReport.legacyTotalDigitisedPercent : ''}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-file-signature" aria-hidden="true"></i></span>
+                                                <h3>Legacy registered documents</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${legacyReport != null ? legacyReport.legacyTotalPages : ''}">0</b><small>pages</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${legacyReport != null ? legacyReport.legacyTotalDigitisedPages : ''}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="blue" data-pp-card data-pp-short="Legacy revenue"
+                                                 th:attr="data-pp-percent=${revenueReport != null ? revenueReport.totalDigitisedPercent : ''}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-scroll" aria-hidden="true"></i></span>
+                                                <h3>Legacy revenue records</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${revenueReport != null ? revenueReport.totalPages : ''}">0</b><small>pages</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${revenueReport != null ? revenueReport.totalDigitisedPages : ''}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                        <article class="pp-card" data-tone="peach" data-pp-card data-pp-short="SRO modernisation"
+                                                 th:attr="data-pp-percent=${sroModernReport != null ? sroModernReport.srosModernisedTotalPercent : ''}">
+                                            <div class="pp-card__top">
+                                                <span class="pp-ico"><i class="fas fa-building" aria-hidden="true"></i></span>
+                                                <h3>SROs modernised</h3>
+                                            </div>
+                                            <div class="pp-metrics">
+                                                <div class="pp-metric"><span>Total</span><b class="pp-num" th:attr="data-n=${sroModernReport != null ? sroModernReport.srosUsingOnlineRegistration : ''}">0</b><small>SROs</small></div>
+                                                <div class="pp-metric"><span>Completed</span><b class="pp-num" th:attr="data-n=${sroModernReport != null ? sroModernReport.srosModernisedTotal : ''}">0</b></div>
+                                                <div class="pp-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="pp-ring__track" cx="18" cy="18" r="15.5"/><circle class="pp-ring__bar" cx="18" cy="18" r="15.5"/></svg><b class="pp-pct">0%</b></div>
+                                            </div>
+                                        </article>
+                                    </div>
+                                    <div class="pp-foot">
+                                        <div class="pp-foot__status"><i class="fas fa-clipboard-list" aria-hidden="true"></i>Overall Status (Physical Progress)</div>
+                                        <div class="pp-foot__done" id="ppFootDone"><b>0 of 0 components</b><small>completed (100%)</small></div>
+                                        <div class="pp-foot__mid" id="ppFootMid"><b>0 components</b><small>in progress</small></div>
+                                    </div>
                                 </div>
-
-                                <h3 class="mis-stats__title" id="stateStatsNew">New components</h3>
-                                <div class="mis-stats__grid mis-stats__grid--3" aria-labelledby="stateStatsNew">
-                                    <article class="mis-stat" data-tone="green">
-                                        <span class="mis-stat__icon"><i class="fas fa-file-alt" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">Legacy registered documents: pages digitised<em class="mis-stat__new">New</em></span>
-                                            <b class="mis-stat__value" th:text="${legacyReport != null and legacyReport.legacyTotalDigitisedPages != null ? #numbers.formatInteger(legacyReport.legacyTotalDigitisedPages, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub">
-                                                <span th:text="${legacyReport != null and legacyReport.legacyTotalDigitisedPercent != null ? #numbers.formatDecimal(legacyReport.legacyTotalDigitisedPercent, 1, 1) + '%' : 'N/A'}">0%</span>
-                                                of
-                                                <span th:text="${legacyReport != null and legacyReport.legacyTotalPages != null ? #numbers.formatInteger(legacyReport.legacyTotalPages, 1, 'COMMA') : 'N/A'}">0</span>
-                                                pages
-                                            </small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="navy">
-                                        <span class="mis-stat__icon"><i class="fas fa-scroll" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">Legacy revenue records: pages digitised<em class="mis-stat__new">New</em></span>
-                                            <b class="mis-stat__value" th:text="${revenueReport != null and revenueReport.totalDigitisedPages != null ? #numbers.formatInteger(revenueReport.totalDigitisedPages, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub">
-                                                <span th:text="${revenueReport != null and revenueReport.totalDigitisedPercent != null ? #numbers.formatDecimal(revenueReport.totalDigitisedPercent, 1, 1) + '%' : 'N/A'}">0%</span>
-                                                of
-                                                <span th:text="${revenueReport != null and revenueReport.totalPages != null ? #numbers.formatInteger(revenueReport.totalPages, 1, 'COMMA') : 'N/A'}">0</span>
-                                                pages
-                                            </small>
-                                        </span>
-                                    </article>
-                                    <article class="mis-stat" data-tone="saffron">
-                                        <span class="mis-stat__icon"><i class="fas fa-building" aria-hidden="true"></i></span>
-                                        <span class="mis-stat__body">
-                                            <span class="mis-stat__label">SROs modernised<em class="mis-stat__new">New</em></span>
-                                            <b class="mis-stat__value" th:text="${sroModernReport != null and sroModernReport.srosModernisedTotal != null ? #numbers.formatInteger(sroModernReport.srosModernisedTotal, 1, 'COMMA') : 'N/A'}">0</b>
-                                            <small class="mis-stat__sub">
-                                                <span th:text="${sroModernReport != null and sroModernReport.srosModernisedTotalPercent != null ? #numbers.formatDecimal(sroModernReport.srosModernisedTotalPercent, 1, 1) + '%' : 'N/A'}">0%</span>
-                                                of
-                                                <span th:text="${sroModernReport != null and sroModernReport.srosUsingOnlineRegistration != null ? #numbers.formatInteger(sroModernReport.srosUsingOnlineRegistration, 1, 'COMMA') : 'N/A'}">0</span>
-                                                SROs using online registration
-                                            </small>
-                                        </span>
-                                    </article>
-                                </div>
+                                <script>
+                                    (function () {
+                                        function amount(value) {
+                                            if (value === null || value === undefined || String(value).trim() === '') {
+                                                return 'N/A';
+                                            }
+                                            var n = Number(value);
+                                            if (!isFinite(n)) {
+                                                return 'N/A';
+                                            }
+                                            var sign = n < 0 ? '-' : '';
+                                            n = Math.abs(Math.round(n));
+                                            if (n >= 10000000) {
+                                                var text = (n / 10000000).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+                                                return sign + text + ' crore';
+                                            }
+                                            var digits = String(n);
+                                            if (digits.length <= 3) {
+                                                return sign + digits;
+                                            }
+                                            var last = digits.slice(-3);
+                                            var head = digits.slice(0, -3);
+                                            var grouped = '';
+                                            while (head.length > 2) {
+                                                grouped = ',' + head.slice(-2) + grouped;
+                                                head = head.slice(0, -2);
+                                            }
+                                            return sign + head + grouped + ',' + last;
+                                        }
+                                        function percentText(value) {
+                                            var n = Number(value);
+                                            if (!isFinite(n)) {
+                                                return 'N/A';
+                                            }
+                                            if (n >= 99.95) {
+                                                return '100%';
+                                            }
+                                            return n.toFixed(2) + '%';
+                                        }
+                                        document.querySelectorAll('.pp-num').forEach(function (node) {
+                                            node.textContent = amount(node.getAttribute('data-n'));
+                                        });
+                                        var done = 0;
+                                        var total = 0;
+                                        var progress = [];
+                                        var circ = 2 * Math.PI * 15.5;
+                                        document.querySelectorAll('[data-pp-card]').forEach(function (card) {
+                                            total += 1;
+                                            var shortName = card.getAttribute('data-pp-short') || 'Component';
+                                            if (card.getAttribute('data-pp-kind') === 'gender') {
+                                                var hasOwners = false;
+                                                card.querySelectorAll('.pp-num').forEach(function (node) {
+                                                    var owners = Number(node.getAttribute('data-n'));
+                                                    if (isFinite(owners) && owners > 0) {
+                                                        hasOwners = true;
+                                                    }
+                                                });
+                                                if (hasOwners) {
+                                                    done += 1;
+                                                } else {
+                                                    progress.push(shortName + ' – N/A');
+                                                }
+                                                return;
+                                            }
+                                            var raw = card.getAttribute('data-pp-percent');
+                                            var ring = card.querySelector('.pp-ring');
+                                            var label = card.querySelector('.pp-pct');
+                                            if (raw === null || String(raw).trim() === '' || !isFinite(Number(raw))) {
+                                                if (label) {
+                                                    label.textContent = 'N/A';
+                                                }
+                                                progress.push(shortName + ' – N/A');
+                                                return;
+                                            }
+                                            var percent = Number(raw);
+                                            if (label) {
+                                                label.textContent = percentText(percent);
+                                            }
+                                            if (ring) {
+                                                var bar = ring.querySelector('.pp-ring__bar');
+                                                var clamped = Math.max(0, Math.min(100, percent));
+                                                if (bar) {
+                                                    bar.style.strokeDasharray = String(circ);
+                                                    bar.style.strokeDashoffset = String(circ * (1 - clamped / 100));
+                                                }
+                                                if (percent >= 99.5) {
+                                                    ring.classList.add('is-done');
+                                                }
+                                            }
+                                            if (percent >= 99.5) {
+                                                done += 1;
+                                            } else {
+                                                progress.push(shortName + ' – ' + percentText(percent));
+                                            }
+                                        });
+                                        var doneBox = document.getElementById('ppFootDone');
+                                        var midBox = document.getElementById('ppFootMid');
+                                        if (doneBox) {
+                                            doneBox.innerHTML = '<b>' + done + ' of ' + total + ' components</b><small>completed (100%)</small>';
+                                        }
+                                        if (midBox) {
+                                            var pending = total - done;
+                                            var word = pending === 1 ? 'component' : 'components';
+                                            var detail = progress.length ? ' (' + progress.join(', ') + ')' : '';
+                                            midBox.innerHTML = '<b>' + pending + ' ' + word + '</b><small>in progress' + detail + '</small>';
+                                        }
+                                    })();
+                                </script>
                             </section>
                         </div>
                     </div>

@@ -1,0 +1,1081 @@
+<div th:fragment="mis-status">
+    <section class="content mis-status">
+        <div class="container-fluid">
+            <div class="card mis-status__card" th:if="${accessDenied}">
+                <div class="card-body">
+                    <p class="mb-0">This page is available to DoLR users.</p>
+                </div>
+            </div>
+
+            <div th:if="${view == 'hub'}">
+                <div class="card card-info">
+                    <div class="card-header">
+                        <h3 class="card-title">MIS Data Entry Status</h3>
+                    </div>
+                    <div class="card-body">
+                        <section class="mis-stats" aria-labelledby="misStatusTitle">
+                            <h3 class="mis-stats__title" id="misStatusTitle">Data entry</h3>
+                            <div class="mis-stats__grid">
+                                <a href="#" class="mis-stat" data-tone="saffron"
+                                   hx-get="/dolr/mis-data-entry-status/decreases"
+                                   hx-target="#content" hx-swap="innerHTML" hx-push-url="false">
+                                    <span class="mis-stat__icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
+                                    <span class="mis-stat__body">
+                                        <span class="mis-stat__label">States/UTs with a decrease</span>
+                                        <b class="mis-stat__value" th:text="${decreaseCount}">0</b>
+                                        <small class="mis-stat__sub">Current number is lower than the previous number</small>
+                                    </span>
+                                </a>
+                                <a href="#" class="mis-stat" data-tone="navy"
+                                   hx-get="/dolr/mis-data-entry-status/state"
+                                   hx-target="#content" hx-swap="innerHTML" hx-push-url="false">
+                                    <span class="mis-stat__icon"><i class="fas fa-landmark" aria-hidden="true"></i></span>
+                                    <span class="mis-stat__body">
+                                        <span class="mis-stat__label">State MIS Data Entry</span>
+                                        <small class="mis-stat__sub">Website, land records and revenue court questions</small>
+                                    </span>
+                                </a>
+                                <a href="#" class="mis-stat" data-tone="teal"
+                                   hx-get="/dolr/mis-data-entry-status/igr"
+                                   hx-target="#content" hx-swap="innerHTML" hx-push-url="false">
+                                    <span class="mis-stat__icon"><i class="fas fa-file-signature" aria-hidden="true"></i></span>
+                                    <span class="mis-stat__body">
+                                        <span class="mis-stat__label">IGR MIS Data Entry</span>
+                                        <small class="mis-stat__sub">Registration questions saved by the State</small>
+                                    </span>
+                                </a>
+                                <a href="#" class="mis-stat" data-tone="green"
+                                   hx-get="/dolr/mis-data-entry-status/district"
+                                   hx-target="#content" hx-swap="innerHTML" hx-push-url="false">
+                                    <span class="mis-stat__icon"><i class="fas fa-city" aria-hidden="true"></i></span>
+                                    <span class="mis-stat__body">
+                                        <span class="mis-stat__label">District MIS Data Entry</span>
+                                        <small class="mis-stat__sub">District component tabs for the selected district</small>
+                                    </span>
+                                </a>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${view == 'state'}" class="mis-drop">
+                <div class="mis-drop__hero">
+                    <a href="#" class="btn btn-sm btn-outline-light"
+                       hx-get="/dolr/mis-data-entry-status"
+                       hx-target="#content" hx-swap="innerHTML" hx-push-url="false">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <div class="mis-drop__hero-text">
+                        <h3>State MIS Data Entry</h3>
+                        <p th:if="${report == null or report.stateName == null or #strings.isEmpty(report.stateName)}">Select a State/UT to view the saved answers.</p>
+                        <p class="mis-drop__place" th:if="${report != null and report.stateName != null and !#strings.isEmpty(report.stateName)}">
+                            State/UT: <strong th:text="${report.stateName}">Bihar</strong>
+                        </p>
+                    </div>
+                    <div class="mis-drop__hero-count" th:if="${report != null and report.hasData}">
+                        <strong th:text="${report.rows.size()}">0</strong>
+                        <span>Questions</span>
+                    </div>
+                </div>
+                <form class="mis-drop__filters"
+                      hx-get="/dolr/mis-data-entry-status/state"
+                      hx-target="#content" hx-swap="innerHTML" hx-push-url="false" hx-trigger="change">
+                    <div>
+                        <label for="stateId">State/UT</label>
+                        <select id="stateId" name="stateId" class="form-control">
+                            <option value="">Select State/UT</option>
+                            <option th:each="state : ${states}"
+                                    th:value="${state.id}"
+                                    th:text="${state.name}"
+                                    th:selected="${selectedStateId != null and selectedStateId == state.id}">State</option>
+                        </select>
+                    </div>
+                </form>
+                <p class="mis-drop__prompt" th:if="${selectedStateId == null}">Select a State/UT to view the saved answers.</p>
+                <p class="mis-drop__empty" th:if="${selectedStateId != null and report != null and !report.hasData}">
+                    No saved data was found for this State/UT.
+                </p>
+                <section class="mis-drop__panel mis-drop__panel--state" th:if="${report != null and report.hasData}">
+                    <header>
+                        <i class="fas fa-landmark"></i>
+                        <h4>State MIS Data Entry</h4>
+                        <span th:text="${report.rows.size()}">0</span>
+                    </header>
+                    <div class="mis-drop__scroll">
+                        <table class="mis-drop__table">
+                            <colgroup>
+                                <col class="mis-drop__s1"><col class="mis-drop__s2"><col class="mis-drop__s3"><col class="mis-drop__s4"><col class="mis-drop__s5">
+                            </colgroup>
+                            <thead>
+                            <tr>
+                                <th>S.No.</th>
+                                <th>Question</th>
+                                <th>Current Status</th>
+                                <th>Previous Status</th>
+                                <th>Last Updated</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="row : ${report.rows}">
+                                <td th:text="${row.serial}">1</td>
+                                <td th:text="${row.question}">Question</td>
+                                <td class="mis-drop__current" th:text="${row.currentStatus}">Yes</td>
+                                <td class="mis-drop__was" th:text="${row.previousStatus}">No</td>
+                                <td class="mis-drop__date" th:text="${row.lastUpdated}">12-04-2026</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div th:if="${view == 'igr'}" class="mis-drop mis-drop--igr">
+                <div class="mis-drop__hero">
+                    <a href="#" class="btn btn-sm btn-outline-light"
+                       hx-get="/dolr/mis-data-entry-status"
+                       hx-target="#content" hx-swap="innerHTML" hx-push-url="false">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <div class="mis-drop__hero-text">
+                        <h3>IGR MIS Data Entry</h3>
+                        <p th:if="${report == null or report.stateName == null or #strings.isEmpty(report.stateName)}">Select a State/UT to view the saved answers.</p>
+                        <p class="mis-drop__place" th:if="${report != null and report.stateName != null and !#strings.isEmpty(report.stateName)}">
+                            State/UT: <strong th:text="${report.stateName}">Bihar</strong>
+                        </p>
+                    </div>
+                    <div class="mis-drop__hero-count" th:if="${report != null and report.hasData}">
+                        <strong th:text="${report.rows.size()}">0</strong>
+                        <span>Questions</span>
+                    </div>
+                </div>
+                <form class="mis-drop__filters"
+                      hx-get="/dolr/mis-data-entry-status/igr"
+                      hx-target="#content" hx-swap="innerHTML" hx-push-url="false" hx-trigger="change">
+                    <div>
+                        <label for="igrStateId">State/UT</label>
+                        <select id="igrStateId" name="stateId" class="form-control">
+                            <option value="">Select State/UT</option>
+                            <option th:each="state : ${states}"
+                                    th:value="${state.id}"
+                                    th:text="${state.name}"
+                                    th:selected="${selectedStateId != null and selectedStateId == state.id}">State</option>
+                        </select>
+                    </div>
+                </form>
+                <p class="mis-drop__prompt" th:if="${selectedStateId == null}">Select a State/UT to view the saved answers.</p>
+                <p class="mis-drop__empty" th:if="${selectedStateId != null and report != null and !report.hasData}">
+                    No saved data was found for this State/UT.
+                </p>
+                <section class="mis-drop__panel" th:if="${report != null and report.hasData}">
+                    <header>
+                        <i class="fas fa-file-signature"></i>
+                        <h4>IGR MIS Data Entry</h4>
+                        <span th:text="${report.rows.size()}">0</span>
+                    </header>
+                    <div class="mis-drop__scroll">
+                        <table class="mis-drop__table">
+                            <colgroup>
+                                <col class="mis-drop__s1"><col class="mis-drop__s2"><col class="mis-drop__s3"><col class="mis-drop__s4"><col class="mis-drop__s5">
+                            </colgroup>
+                            <thead>
+                            <tr>
+                                <th>S.No.</th>
+                                <th>Question</th>
+                                <th>Current Status</th>
+                                <th>Previous Status</th>
+                                <th>Last Updated</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="row : ${report.rows}">
+                                <td th:text="${row.serial}">1</td>
+                                <td th:text="${row.question}">Question</td>
+                                <td class="mis-drop__current" th:text="${row.currentStatus}">Yes</td>
+                                <td class="mis-drop__was" th:text="${row.previousStatus}">No</td>
+                                <td class="mis-drop__date" th:text="${row.lastUpdated}">12-04-2026</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div th:if="${view == 'decreases'}" class="mis-drop">
+                <div class="mis-drop__hero">
+                    <a href="#" class="btn btn-sm btn-outline-light"
+                       hx-get="/dolr/mis-data-entry-status"
+                       hx-target="#content" hx-swap="innerHTML" hx-push-url="false">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <div class="mis-drop__hero-text">
+                        <h3>States/UTs with a decrease</h3>
+                        <p>Select a date first. Then choose a State/UT. Data is shown from that date through today.</p>
+                    </div>
+                    <div class="mis-drop__hero-count">
+                        <strong th:text="${decreaseCount}">0</strong>
+                        <span>States/UTs</span>
+                    </div>
+                </div>
+
+                <form id="decreaseFilterForm" class="mis-drop__filters mis-drop__filters--pair">
+                    <div>
+                        <label for="decreaseFrom">Select date</label>
+                        <input type="date" id="decreaseFrom" name="fromDate" class="form-control"
+                               th:value="${fromDate}" th:max="${toDate}"
+                               hx-get="/dolr/mis-data-entry-status/decreases"
+                               hx-target="#content" hx-swap="innerHTML" hx-push-url="false"
+                               hx-trigger="change" hx-sync="closest form:replace"
+                               hx-include="#decreaseStateId">
+                    </div>
+                    <div th:if="${dateSelected}">
+                        <label for="decreaseStateId">State/UT</label>
+                        <select id="decreaseStateId" name="stateId" class="form-control"
+                                th:if="${decreaseStates != null and !decreaseStates.isEmpty()}"
+                                hx-get="/dolr/mis-data-entry-status/decreases"
+                                hx-target="#content" hx-swap="innerHTML" hx-push-url="false"
+                                hx-trigger="change" hx-sync="closest form:replace"
+                                hx-include="#decreaseFrom">
+                            <option value="">Select State/UT</option>
+                            <option th:each="state : ${decreaseStates}"
+                                    th:value="${state.stateId}"
+                                    th:text="${state.stateName}"
+                                    th:selected="${selectedStateId != null and selectedStateId == state.stateId}">State</option>
+                        </select>
+                        <p class="mis-drop__none" th:if="${decreaseStates == null or decreaseStates.isEmpty()}">
+                            No State/UT decreased in this date range.
+                        </p>
+                    </div>
+                    <div th:if="${dateSelected and selectedDecrease != null}" class="mis-drop__pdf">
+                        <a class="btn btn-danger"
+                           th:href="@{/dolr/mis-data-entry-status/decreases/pdf(fromDate=${fromDate}, stateId=${selectedStateId})}">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </a>
+                    </div>
+                </form>
+
+                <p class="mis-drop__prompt" th:if="${!dateSelected}">
+                    Select a date. The State/UT list appears after the date.
+                </p>
+                <p class="mis-drop__prompt" th:if="${dateSelected and selectedDecrease == null and decreaseStates != null and !decreaseStates.isEmpty()}">
+                    Select a State/UT. Data is from <strong th:text="${fromDateDisplay}">10/20/2026</strong> to Today (<strong th:text="${toDateDisplay}">12/08/2026</strong>).
+                </p>
+                <p class="mis-drop__prompt" th:if="${dateSelected and selectedDecrease != null}">
+                    Data from <strong th:text="${fromDateDisplay}">10/20/2026</strong> to Today (<strong th:text="${toDateDisplay}">12/08/2026</strong>).
+                </p>
+
+                <div th:if="${dateSelected and selectedDecrease != null}">
+                    <div class="mis-drop__stats">
+                        <article class="mis-drop__stat mis-drop__stat--state" th:if="${!selectedDecrease.stateRows.isEmpty()}">
+                            <i class="fas fa-landmark"></i>
+                            <div>
+                                <strong th:text="${selectedDecrease.stateRows.size()}">0</strong>
+                                <span>State MIS questions</span>
+                            </div>
+                        </article>
+                        <article class="mis-drop__stat mis-drop__stat--igr" th:if="${!selectedDecrease.igrRows.isEmpty()}">
+                            <i class="fas fa-file-signature"></i>
+                            <div>
+                                <strong th:text="${selectedDecrease.igrRows.size()}">0</strong>
+                                <span>IGR MIS questions</span>
+                            </div>
+                        </article>
+                        <article class="mis-drop__stat mis-drop__stat--district" th:if="${dateDistricts != null and !dateDistricts.isEmpty()}">
+                            <i class="fas fa-city"></i>
+                            <div>
+                                <strong th:if="${dateSelected}" th:text="${dateDistricts.size()}">0</strong>
+                                <strong th:unless="${dateSelected}">-</strong>
+                                <span>Districts in this date range</span>
+                            </div>
+                        </article>
+                    </div>
+
+                    <section class="mis-drop__panel mis-drop__panel--state" th:if="${!selectedDecrease.stateRows.isEmpty()}">
+                        <header>
+                            <i class="fas fa-landmark"></i>
+                            <h4>State MIS Data Entry</h4>
+                            <span th:text="${selectedDecrease.stateRows.size()}">0</span>
+                        </header>
+                        <div class="mis-drop__scroll">
+                            <table class="mis-drop__table">
+                                <colgroup>
+                                    <col class="mis-drop__c1"><col class="mis-drop__c2"><col class="mis-drop__c3"><col class="mis-drop__c4"><col class="mis-drop__c5">
+                                </colgroup>
+                                <thead>
+                                <tr>
+                                    <th>Component Name</th>
+                                    <th>Question</th>
+                                    <th>Current Status</th>
+                                    <th>Previous Status</th>
+                                    <th>Last Updated</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="row : ${selectedDecrease.stateRows}">
+                                    <td th:text="${row.componentName}">State MIS Data Entry</td>
+                                    <td th:text="${row.question}">Question</td>
+                                    <td class="mis-drop__now" th:text="${row.currentStatus}">10</td>
+                                    <td class="mis-drop__was" th:text="${row.previousStatus}">20</td>
+                                    <td class="mis-drop__date" th:text="${row.lastUpdated}">12-04-2026</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="mis-drop__panel mis-drop__panel--igr" th:if="${!selectedDecrease.igrRows.isEmpty()}">
+                        <header>
+                            <i class="fas fa-file-signature"></i>
+                            <h4>IGR MIS Data Entry</h4>
+                            <span th:text="${selectedDecrease.igrRows.size()}">0</span>
+                        </header>
+                        <div class="mis-drop__scroll">
+                            <table class="mis-drop__table">
+                                <colgroup>
+                                    <col class="mis-drop__c1"><col class="mis-drop__c2"><col class="mis-drop__c3"><col class="mis-drop__c4"><col class="mis-drop__c5">
+                                </colgroup>
+                                <thead>
+                                <tr>
+                                    <th>Component Name</th>
+                                    <th>Question</th>
+                                    <th>Current Status</th>
+                                    <th>Previous Status</th>
+                                    <th>Last Updated</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="row : ${selectedDecrease.igrRows}">
+                                    <td th:text="${row.componentName}">IGR MIS Data Entry</td>
+                                    <td th:text="${row.question}">Question</td>
+                                    <td class="mis-drop__now" th:text="${row.currentStatus}">10</td>
+                                    <td class="mis-drop__was" th:text="${row.previousStatus}">20</td>
+                                    <td class="mis-drop__date" th:text="${row.lastUpdated}">12-04-2026</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="mis-drop__panel mis-drop__panel--district" th:if="${dateDistricts != null and !dateDistricts.isEmpty()}">
+                        <header>
+                            <i class="fas fa-city"></i>
+                            <h4>District MIS Data Entry</h4>
+                            <span th:text="${dateDistricts.size()}">0</span>
+                        </header>
+                        <div th:each="district : ${dateDistricts}">
+                            <p class="mis-drop__district">District: <strong th:text="${district.districtName}">Patna</strong></p>
+                            <div class="mis-drop__scroll">
+                                <table class="mis-drop__table">
+                                    <colgroup>
+                                        <col class="mis-drop__c1"><col class="mis-drop__c2"><col class="mis-drop__c3"><col class="mis-drop__c4"><col class="mis-drop__c5">
+                                    </colgroup>
+                                    <thead>
+                                    <tr>
+                                        <th>Component Name</th>
+                                        <th>Question</th>
+                                        <th>Current Status</th>
+                                        <th>Previous Status</th>
+                                        <th>Last Updated</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="row : ${district.rows}">
+                                        <td th:text="${row.componentName}">District MIS Data Entry</td>
+                                        <td th:text="${row.question}">Question</td>
+                                        <td class="mis-drop__now" th:text="${row.currentStatus}">10</td>
+                                        <td class="mis-drop__was" th:text="${row.previousStatus}">20</td>
+                                        <td class="mis-drop__date" th:text="${row.lastUpdated}">20-10-2026</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div th:if="${view == 'district'}" class="mis-drop mis-drop--district">
+                <div class="mis-drop__hero">
+                    <a href="#" class="btn btn-sm btn-outline-light"
+                       hx-get="/dolr/mis-data-entry-status"
+                       hx-target="#content" hx-swap="innerHTML" hx-push-url="false">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <div class="mis-drop__hero-text">
+                        <h3>District MIS Data Entry</h3>
+                        <p th:if="${report == null or report.stateName == null or #strings.isEmpty(report.stateName)}">Select a State/UT, then a district.</p>
+                        <p class="mis-drop__place" th:if="${report != null and report.stateName != null and !#strings.isEmpty(report.stateName)}">
+                            State/UT: <strong th:text="${report.stateName}">Bihar</strong>
+                            <span th:if="${report.districtName != null and !#strings.isEmpty(report.districtName)}">
+                                &nbsp;|&nbsp; District: <strong th:text="${report.districtName}">Patna</strong>
+                            </span>
+                        </p>
+                    </div>
+                    <div class="mis-drop__hero-count" th:if="${report != null and report.hasData}">
+                        <strong th:text="${report.components.size()}">0</strong>
+                        <span>Components</span>
+                    </div>
+                </div>
+
+                <form class="mis-drop__filters"
+                      hx-get="/dolr/mis-data-entry-status/district"
+                      hx-target="#content" hx-swap="innerHTML" hx-push-url="false" hx-trigger="change">
+                    <div>
+                        <label for="districtStateId">State/UT</label>
+                        <select id="districtStateId" name="stateId" class="form-control">
+                            <option value="">Select State/UT</option>
+                            <option th:each="state : ${states}"
+                                    th:value="${state.id}"
+                                    th:text="${state.name}"
+                                    th:selected="${selectedStateId != null and selectedStateId == state.id}">State</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="districtId">District</label>
+                        <select id="districtId" name="districtId" class="form-control" th:disabled="${selectedStateId == null}">
+                            <option value="">Select District</option>
+                            <option th:each="district : ${districts}"
+                                    th:value="${district.id}"
+                                    th:text="${district.name}"
+                                    th:selected="${selectedDistrictId != null and selectedDistrictId == district.id}">District</option>
+                        </select>
+                    </div>
+                </form>
+
+                <p class="mis-drop__prompt" th:if="${selectedStateId == null}">Select a State/UT, then a district.</p>
+                <p class="mis-drop__prompt" th:if="${selectedStateId != null and selectedDistrictId == null}">Select a district to view the saved answers.</p>
+                <p class="mis-drop__empty" th:if="${selectedDistrictId != null and report != null and !report.hasData}">
+                    No saved data was found for this district.
+                </p>
+
+                <section class="mis-drop__panel" th:if="${report != null and report.hasData}">
+                    <header>
+                        <i class="fas fa-city"></i>
+                        <h4>District MIS Data Entry</h4>
+                        <span th:text="${report.components.size()}">0</span>
+                    </header>
+                    <ul class="nav mis-drop__tabs" id="districtStatusTabs" role="tablist">
+                        <li class="nav-item" th:each="component, iter : ${report.components}">
+                            <a class="nav-link" th:classappend="${iter.first} ? 'active'"
+                               data-toggle="tab" role="tab"
+                               th:href="'#mis-tab-' + ${component.id}">
+                                <i class="fas"
+                                   th:classappend="${component.id == 'tehsils'} ? ' fa-map-marker-alt' : (${component.id == 'clr'} ? ' fa-database' : (${component.id == 'map'} ? ' fa-map' : (${component.id == 'mrr'} ? ' fa-archive' : (${component.id == 'survey'} ? ' fa-compass' : (${component.id == 'ercms'} ? ' fa-calculator' : (${component.id == 'aadhaar'} ? ' fa-id-card' : (${component.id == 'legacy'} ? ' fa-file-alt' : (${component.id == 'revenue'} ? ' fa-scroll' : ' fa-building'))))))))"></i>
+                                <span th:text="${component.name}">CLR</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade" th:each="component, iter : ${report.components}"
+                             th:classappend="${iter.first} ? 'show active'"
+                             th:id="'mis-tab-' + ${component.id}" role="tabpanel">
+                            <p class="mis-drop__district" th:text="${component.name}">CLR</p>
+                            <div class="mis-drop__scroll">
+                                <table class="mis-drop__table">
+                                    <colgroup>
+                                        <col class="mis-drop__s1"><col class="mis-drop__s2"><col class="mis-drop__s3"><col class="mis-drop__s4"><col class="mis-drop__s5">
+                                    </colgroup>
+                                    <thead>
+                                    <tr>
+                                        <th>S.No.</th>
+                                        <th>Question</th>
+                                        <th>Current Status</th>
+                                        <th>Previous Status</th>
+                                        <th>Last Updated</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="row : ${component.rows}">
+                                        <td th:text="${row.serial}">1</td>
+                                        <td th:text="${row.question}">Question</td>
+                                        <td class="mis-drop__current" th:text="${row.currentStatus}">0</td>
+                                        <td class="mis-drop__was" th:text="${row.previousStatus}">-</td>
+                                        <td class="mis-drop__date" th:text="${row.lastUpdated}">12-04-2026</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </section>
+    <style>
+        .mis-status { padding-top: 12px; }
+        a.mis-stat,
+        a.mis-stat:hover,
+        a.mis-stat:focus {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        a.mis-stat:hover {
+            border-color: var(--tone);
+            box-shadow: 0 4px 14px rgba(1, 25, 68, 0.08);
+        }
+        .mis-status .card-info > .card-header {
+            background: var(--ux4g-color-neutral-0, #fff);
+            color: var(--ux4g-text-neutral-primary, #012c6f);
+            border-bottom: 1px solid var(--ux4g-border-color-neutral-subtle, #e4ebf3);
+            border-top: 3px solid var(--ux4g-color-skyblue-600, #17a2b8);
+        }
+        #content .mis-status .card-info > .card-header .card-title {
+            color: var(--ux4g-text-neutral-primary, #012c6f);
+            font-weight: 700;
+        }
+        .mis-form-place {
+            display: inline-block;
+            margin: 0 0 14px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--ux4g-color-skyblue-50, #e8f6fb);
+            border-left: 4px solid var(--ux4g-color-skyblue-600, #17a2b8);
+            color: #012c6f;
+            font-weight: 600;
+        }
+        .mis-status__head h3,
+        .mis-status__toolbar h3 {
+            margin: 0 0 4px;
+            color: #012c6f;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+        .mis-status__head p { color: #5c6b7a; margin-bottom: 18px; }
+        .mis-status,
+        .mis-status .container-fluid {
+            width: 100%;
+            max-width: none;
+        }
+        .mis-status__decrease {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+            margin-bottom: 18px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 62%, #d64545 140%);
+            border: 0;
+            color: #fff;
+            text-decoration: none;
+        }
+        .mis-status__decrease:hover { text-decoration: none; color: #fff; }
+        .mis-status__decrease-count {
+            flex: 0 0 64px;
+            height: 64px;
+            border-radius: 14px;
+            background: #d64545;
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #content .mis-status__decrease strong,
+        .mis-status__decrease strong { display: block; font-size: 1.05rem; color: #fff; }
+        #content .mis-status__decrease small,
+        .mis-status__decrease small { display: block; color: #fff; margin-top: 4px; }
+        .mis-drop { width: 100%; max-width: none; min-width: 0; box-sizing: border-box; }
+        .mis-drop__hero {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+            margin-bottom: 16px;
+            padding: 18px 20px;
+            border-radius: 16px;
+            background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 62%, #d64545 140%);
+            color: #fff;
+        }
+        .mis-drop__hero-text { flex: 1 1 auto; min-width: 0; }
+        #content .mis-drop__hero h3,
+        .mis-drop__hero h3 {
+            margin: 0 0 4px;
+            color: #fff !important;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+        #content .mis-drop__hero p,
+        #content .mis-drop__hero p strong,
+        #content .mis-drop__hero span,
+        .mis-drop__hero p,
+        .mis-drop__hero p strong {
+            color: #fff !important;
+        }
+        #content .mis-drop__hero p.mis-drop__place,
+        .mis-drop__place {
+            display: inline-block;
+            margin: 8px 0 0;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: #fff;
+            color: #012c6f !important;
+        }
+        #content .mis-drop__hero p.mis-drop__place,
+        #content .mis-drop__hero p.mis-drop__place strong,
+        #content .mis-drop__hero p.mis-drop__place span {
+            color: #012c6f !important;
+        }
+        #content .mis-drop--igr .mis-drop__hero p.mis-drop__place,
+        #content .mis-drop--igr .mis-drop__hero p.mis-drop__place strong,
+        #content .mis-drop--igr .mis-drop__hero p.mis-drop__place span {
+            color: #012c6f !important;
+        }
+        #content .mis-drop--district .mis-drop__hero p.mis-drop__place,
+        #content .mis-drop--district .mis-drop__hero p.mis-drop__place strong,
+        #content .mis-drop--district .mis-drop__hero p.mis-drop__place span {
+            color: #012c6f !important;
+        }
+        #content .mis-drop__panel header,
+        #content .mis-drop__panel header h4,
+        #content .mis-drop__panel header i,
+        #content .mis-drop__panel header span,
+        .mis-drop__panel header,
+        .mis-drop__panel header h4 {
+            color: #fff !important;
+        }
+        .mis-drop__hero-count {
+            flex: 0 0 auto;
+            min-width: 88px;
+            padding: 8px 12px;
+            border-radius: 14px;
+            background: #012c6f;
+            border: 1px solid rgba(255,255,255,.35);
+            text-align: center;
+        }
+        .mis-drop__hero-count strong { display: block; font-size: 1.7rem; line-height: 1.1; }
+        .mis-drop__hero-count span { font-size: .75rem; letter-spacing: .02em; }
+        .mis-drop__filters {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+            margin-bottom: 16px;
+            padding: 16px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid #e4ebf3;
+            box-shadow: 0 8px 20px rgba(1, 44, 111, .05);
+        }
+        .mis-drop__filters .form-control { width: 100%; max-width: none; }
+        .mis-drop__filters label { display: block; margin-bottom: 6px; font-weight: 700; color: #012c6f; }
+        .mis-drop__hint { display: block; margin-top: 6px; color: #5c6b7a; font-size: .78rem; }
+        .mis-drop__filters--line {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(180px, 1.2fr);
+            align-items: end;
+        }
+        .mis-drop__filters--pair {
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            align-items: end;
+        }
+        .mis-drop__filters--pair > div:first-child { grid-column: span 4; }
+        .mis-drop__filters--pair > div:nth-child(2) { grid-column: span 3; }
+        .mis-drop__filters--pair > .mis-drop__pdf { grid-column: span 3; align-self: end; }
+        .mis-drop__pdf .btn { white-space: nowrap; }
+        .mis-range { position: relative; }
+        .mis-range__kicker {
+            display: block;
+            margin-bottom: 6px;
+            color: #2f6fed;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .mis-range__box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 38px;
+            padding: 8px 12px;
+            border: 1px solid #e6e8ec;
+            border-radius: 10px;
+            background: #fff;
+            color: #1d2939;
+            text-align: left;
+        }
+        .mis-range__box i:first-child { color: #667085; }
+        .mis-range__box span { flex: 1 1 auto; }
+        .mis-range__box .fa-chevron-down { color: #98a2b3; font-size: 12px; }
+        .mis-range__pop {
+            position: absolute;
+            z-index: 1050;
+            top: calc(100% + 8px);
+            right: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 16px 40px rgba(16, 24, 40, .16);
+        }
+        .mis-range__pop[hidden] { display: none !important; }
+        .mis-range__month { width: 252px; }
+        .mis-range__head, .mis-range__week, .mis-range__grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+        }
+        .mis-range__head { grid-template-columns: 32px 1fr 32px; align-items: center; margin-bottom: 8px; }
+        .mis-range__head strong { font-size: 15px; color: #1d2939; }
+        .mis-range__nav {
+            border: 0;
+            background: transparent;
+            color: #667085;
+            font-size: 22px;
+            line-height: 1;
+        }
+        .mis-range__week span { color: #98a2b3; font-size: 12px; padding-bottom: 6px; }
+        .mis-range__day {
+            height: 34px;
+            border: 0;
+            background: transparent;
+            color: #1d2939;
+            border-radius: 8px;
+        }
+        .mis-range__day.is-out { color: #c5ccd6; }
+        .mis-range__day.is-mid { background: #e7f2e4; border-radius: 0; }
+        .mis-range__day.is-end { background: #1f4d3a; color: #fff; }
+        .mis-range__day.is-today { box-shadow: inset 0 0 0 2px #1f4d3a; font-weight: 700; }
+        .mis-range__actions { display: flex; justify-content: flex-end; gap: 8px; width: 100%; }
+        .mis-range__today, .mis-range__clear {
+            border: 0;
+            background: transparent;
+            color: #2f6fed;
+            font-weight: 700;
+        }
+        .mis-drop__prompt, .mis-drop__empty, .mis-drop__none {
+            margin: 0 0 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #f7f9fc;
+            color: #5c6b7a;
+        }
+        .mis-drop__stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        .mis-drop__stat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid #e4ebf3;
+        }
+        .mis-drop__stat i {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        .mis-drop__stat strong { display: block; font-size: 1.45rem; line-height: 1.1; color: #1d2939; }
+        .mis-drop__stat span { color: #667085; font-size: .86rem; }
+        .mis-drop__stat--state i { background: #012c6f; }
+        .mis-drop__stat--igr i { background: #012c6f; }
+        .mis-drop__stat--district i { background: #012c6f; }
+        .mis-drop__panel {
+            width: 100%;
+            max-width: none;
+            margin-bottom: 16px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid #e4ebf3;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .mis-drop__panel header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            color: #fff;
+        }
+        .mis-drop__panel h4 { margin: 0; flex: 1 1 auto; font-size: 1rem; font-weight: 700; }
+        .mis-drop__panel header span {
+            min-width: 28px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.2);
+            text-align: center;
+            font-weight: 700;
+        }
+        .mis-drop__panel--state header { background: #012c6f; }
+        .mis-drop__panel--igr header { background: #012c6f; }
+        .mis-drop__panel--district header { background: #012c6f; }
+        .mis-drop__panel .mis-drop__none { margin: 14px; }
+        .mis-drop__district { margin: 14px 16px 0; color: #012c6f; }
+        .mis-drop__scroll { width: 100%; max-width: 100%; overflow-x: auto; }
+        .mis-drop__table { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; }
+        .mis-drop__c1 { width: 18%; }
+        .mis-drop__c2 { width: 36%; }
+        .mis-drop__c3, .mis-drop__c4 { width: 14%; }
+        .mis-drop__c5 { width: 18%; }
+        .mis-drop__table th, .mis-drop__table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e8eef5;
+            text-align: left;
+            vertical-align: top;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .mis-drop__table thead th {
+            background: #f4f7fb;
+            color: #012c6f;
+            font-size: .78rem;
+            letter-spacing: .03em;
+            text-transform: uppercase;
+        }
+        .mis-drop__table tbody tr:nth-child(even) { background: #fbfcfe; }
+        .mis-drop__now { color: #b42318; font-weight: 700; }
+        .mis-drop__was { color: #667085; }
+        .mis-drop__date { color: #012c6f; font-weight: 700; text-align: center; white-space: nowrap; }
+        .mis-drop__current { color: #1d2939; font-weight: 700; }
+        .mis-drop__s1 { width: 8%; }
+        .mis-drop__s2 { width: 42%; }
+        .mis-drop__s3, .mis-drop__s4 { width: 17%; }
+        .mis-drop__s5 { width: 16%; }
+        .mis-drop--igr .mis-drop__hero { background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 62%, #d64545 140%); }
+        .mis-drop--igr .mis-drop__hero-count { background: #012c6f; }
+        .mis-drop--igr .mis-drop__panel header { background: #012c6f; }
+        .mis-drop--district .mis-drop__hero { background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 62%, #d64545 140%); }
+        .mis-drop--district .mis-drop__hero-count { background: #012c6f; }
+        .mis-drop--district .mis-drop__panel header { background: #012c6f; }
+        .mis-drop__tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 6px;
+            overflow-x: auto;
+            margin: 0;
+            padding: 12px 12px 0;
+            border-bottom: 1px solid #e4ebf3;
+            list-style: none;
+        }
+        .mis-drop__tabs .nav-link {
+            border: 0;
+            border-radius: 10px 10px 0 0;
+            color: #012c6f;
+            background: #e7f2ff;
+            white-space: nowrap;
+        }
+        .mis-drop__tabs .nav-link.active { background: #012c6f; color: #fff; }
+        .mis-status__state-list { display: grid; gap: 10px; }
+        .mis-status__state {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #fff;
+            border: 1px solid #e4ebf3;
+            color: #012c6f;
+            text-decoration: none;
+        }
+        .mis-status__state:hover { text-decoration: none; border-color: #d64545; }
+        .mis-status__state span { color: #d64545; font-weight: 600; white-space: nowrap; }
+        .mis-status__choices {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .mis-status__choice {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+            min-width: 0;
+            min-height: 168px;
+            padding: 22px 18px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid #e4ebf3;
+            box-shadow: 0 8px 24px rgba(1, 44, 111, 0.06);
+            color: #16324f;
+            text-decoration: none;
+        }
+        .mis-status__choice > span:last-child { min-width: 0; }
+        .mis-status__choice:hover {
+            text-decoration: none;
+            color: #012c6f;
+            border-color: #fa8c16;
+            transform: translateY(-1px);
+        }
+        .mis-status__choice strong {
+            display: block;
+            font-size: 1.05rem;
+            line-height: 1.3;
+        }
+        .mis-status__choice small {
+            display: block;
+            color: #5c6b7a;
+            margin-top: 6px;
+            line-height: 1.4;
+            white-space: normal;
+        }
+        .mis-status__choice-icon {
+            flex: 0 0 52px;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #012c6f;
+            color: #fff;
+            font-size: 1.2rem;
+        }
+        .mis-status__choice-icon--igr { background: rgba(255,255,255,.2); }
+        .mis-status__choice-icon--district { background: rgba(255,255,255,.2); }
+        .mis-status__choice--decrease {
+            background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 62%, #d64545 140%);
+            border: 0;
+            color: #fff;
+        }
+        .mis-status__choice--state {
+            background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 70%);
+            border: 0;
+            color: #fff;
+        }
+        .mis-status__choice--igr {
+            background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 70%);
+            border: 0;
+            color: #fff;
+        }
+        .mis-status__choice--district {
+            background: linear-gradient(115deg, #012c6f 0%, #0b4f9c 70%);
+            border: 0;
+            color: #fff;
+        }
+        #content .mis-status__choice--decrease strong,
+        #content .mis-status__choice--decrease small,
+        #content .mis-status__choice--state strong,
+        #content .mis-status__choice--state small,
+        #content .mis-status__choice--igr strong,
+        #content .mis-status__choice--igr small,
+        #content .mis-status__choice--district strong,
+        #content .mis-status__choice--district small,
+        .mis-status__choice--decrease strong,
+        .mis-status__choice--decrease small,
+        .mis-status__choice--state strong,
+        .mis-status__choice--state small,
+        .mis-status__choice--igr strong,
+        .mis-status__choice--igr small,
+        .mis-status__choice--district strong,
+        .mis-status__choice--district small {
+            color: #fff !important;
+        }
+        .mis-status__choice--decrease:hover,
+        .mis-status__choice--state:hover,
+        .mis-status__choice--igr:hover,
+        .mis-status__choice--district:hover {
+            color: #fff;
+        }
+        .mis-status__choice--decrease .mis-status__choice-icon,
+        .mis-status__choice--state .mis-status__choice-icon { background: rgba(255,255,255,.2); }
+        .mis-status__filters {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 320px));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .mis-status__filters label { font-weight: 600; color: #012c6f; }
+        .mis-status__tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #d7e0ea;
+        }
+        .mis-status__tabs .nav-link { white-space: nowrap; color: #012c6f; }
+        .mis-status__tabs .nav-link.active {
+            color: #012c6f;
+            font-weight: 700;
+            border-color: #d7e0ea #d7e0ea #fff;
+        }
+        .mis-status__toolbar {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .mis-status__back { white-space: nowrap; }
+        .mis-status__filter { max-width: 420px; margin-bottom: 16px; }
+        .mis-status__filter label { font-weight: 600; color: #012c6f; }
+        .mis-status__hint { color: #5c6b7a; }
+        .mis-status__table-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e4ebf3;
+        }
+        .mis-status__table {
+            width: 100%;
+            min-width: 720px;
+            margin-bottom: 0;
+            table-layout: fixed;
+        }
+        .mis-status__col-sno { width: 64px; }
+        .mis-status__col-question { width: 34%; }
+        .mis-status__col-status { width: 24%; }
+        .mis-status__col-date { width: 120px; }
+        .mis-status__table thead th {
+            background: #012c6f;
+            color: #fff;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+        .mis-status__table td {
+            vertical-align: top;
+        }
+        .mis-status__table td:nth-child(2),
+        .mis-status__table td:nth-child(3),
+        .mis-status__table td:nth-child(4) {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .mis-status__date {
+            white-space: nowrap;
+            text-align: center;
+            font-weight: 600;
+            color: #012c6f;
+        }
+        @media (max-width: 992px) {
+            .mis-status__choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 768px) {
+            .mis-status__choices { grid-template-columns: 1fr; }
+            .mis-status__toolbar { flex-direction: column; }
+            .mis-status__filter { max-width: none; }
+            .mis-status__filters { grid-template-columns: 1fr; }
+            .mis-drop__hero { flex-wrap: wrap; }
+            .mis-drop__filters, .mis-drop__stats { grid-template-columns: 1fr; }
+            .mis-drop__filters--line, .mis-drop__filters--pair { grid-template-columns: 1fr; }
+            .mis-drop__filters--pair > div:first-child,
+            .mis-drop__filters--pair > div:nth-child(2),
+            .mis-drop__filters--pair > .mis-drop__pdf { grid-column: auto; }
+        }
+    </style>
+</div>

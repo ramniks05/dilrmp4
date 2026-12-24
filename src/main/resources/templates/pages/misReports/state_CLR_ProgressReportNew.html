@@ -514,103 +514,103 @@
                                     </tr>
                                     </thead>
                                     <thead>
-                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="CLR" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalDistrict != null ? grandTotal.formattingTotalDistrict : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalTehsils != null ? grandTotal.formattingTotalTehsils : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalVillages != null ? grandTotal.formattingTotalVillages : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalRor != null ? grandTotal.formattingTotalRor : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingRorComputerized != null ? grandTotal.formattingRorComputerized : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorComputerizedPercent != null ? (grandTotal.rorComputerizedPercent != 0 ? grandTotal.rorComputerizedPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingRorWithCadastralMap != null ? grandTotal.formattingRorWithCadastralMap : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorWithCadastralMapPercent != null ? grandTotal.rorWithCadastralMapPercent : 0.0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingvillagesClrCompleted != null ? grandTotal.formattingvillagesClrCompleted : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.clrCompletionPercent != null ? (grandTotal.clrCompletionPercent != 0 ? grandTotal.clrCompletionPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalLandOwners != null ? grandTotal.formattingTotalLandOwners : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.districtsWithGenderBasedOwnership != null ? grandTotal.districtsWithGenderBasedOwnership : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalMaleLandOwners != null ? grandTotal.formattingTotalMaleLandOwners : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalFemaleLandOwners != null ? grandTotal.formattingTotalFemaleLandOwners : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalOwners != null ? grandTotal.formattingTotalOwners : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorAvailableOnline != null ? grandTotal.rorAvailableOnline : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.digitallySignedRorAvailable != null ? grandTotal.digitallySignedRorAvailable : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.digitallySignedRorLegallyValid != null ? grandTotal.digitallySignedRorLegallyValid : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.onlineMutationFacility != null ? grandTotal.onlineMutationFacility : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.autoTriggerMutation != null ? grandTotal.autoTriggerMutation : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.autoMutationFacility != null ? grandTotal.autoMutationFacility : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.bankRedFlagMortgageInLandRecords != null ? grandTotal.bankRedFlagMortgageInLandRecords : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingDistrictsWithBankRedFlagMortgage != null ? grandTotal.formattingDistrictsWithBankRedFlagMortgage : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingBankBranchesWithRedFlagMortgage != null ? grandTotal.formattingBankBranchesWithRedFlagMortgage : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landRecordsOnlineFromRegistrationSystem != null ? grandTotal.landRecordsOnlineFromRegistrationSystem : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtProceedingsPaperless != null ? grandTotal.revenueCourtProceedingsPaperless : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts != null ? grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalDistrict" th:text="${grandTotal.formattingTotalDistrict != null ? grandTotal.formattingTotalDistrict : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalTehsils" th:text="${grandTotal.formattingTotalTehsils != null ? grandTotal.formattingTotalTehsils : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalVillages" th:text="${grandTotal.formattingTotalVillages != null ? grandTotal.formattingTotalVillages : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalRor" th:text="${grandTotal.formattingTotalRor != null ? grandTotal.formattingTotalRor : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingRorComputerized" th:text="${grandTotal.formattingRorComputerized != null ? grandTotal.formattingRorComputerized : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="rorComputerizedPercent" th:text="${grandTotal.rorComputerizedPercent != null ? (grandTotal.rorComputerizedPercent != 0 ? grandTotal.rorComputerizedPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingRorWithCadastralMap" th:text="${grandTotal.formattingRorWithCadastralMap != null ? grandTotal.formattingRorWithCadastralMap : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="rorWithCadastralMapPercent" th:text="${grandTotal.rorWithCadastralMapPercent != null ? grandTotal.rorWithCadastralMapPercent : 0.0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingvillagesClrCompleted" th:text="${grandTotal.formattingvillagesClrCompleted != null ? grandTotal.formattingvillagesClrCompleted : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="clrCompletionPercent" th:text="${grandTotal.clrCompletionPercent != null ? (grandTotal.clrCompletionPercent != 0 ? grandTotal.clrCompletionPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalLandOwners" th:text="${grandTotal.formattingTotalLandOwners != null ? grandTotal.formattingTotalLandOwners : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="districtsWithGenderBasedOwnership" th:text="${grandTotal.districtsWithGenderBasedOwnership != null ? grandTotal.districtsWithGenderBasedOwnership : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalMaleLandOwners" th:text="${grandTotal.formattingTotalMaleLandOwners != null ? grandTotal.formattingTotalMaleLandOwners : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalFemaleLandOwners" th:text="${grandTotal.formattingTotalFemaleLandOwners != null ? grandTotal.formattingTotalFemaleLandOwners : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalOwners" th:text="${grandTotal.formattingTotalOwners != null ? grandTotal.formattingTotalOwners : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="rorAvailableOnline" th:text="${grandTotal.rorAvailableOnline != null ? grandTotal.rorAvailableOnline : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="digitallySignedRorAvailable" th:text="${grandTotal.digitallySignedRorAvailable != null ? grandTotal.digitallySignedRorAvailable : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="digitallySignedRorLegallyValid" th:text="${grandTotal.digitallySignedRorLegallyValid != null ? grandTotal.digitallySignedRorLegallyValid : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="onlineMutationFacility" th:text="${grandTotal.onlineMutationFacility != null ? grandTotal.onlineMutationFacility : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="autoTriggerMutation" th:text="${grandTotal.autoTriggerMutation != null ? grandTotal.autoTriggerMutation : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="autoMutationFacility" th:text="${grandTotal.autoMutationFacility != null ? grandTotal.autoMutationFacility : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="bankRedFlagMortgageInLandRecords" th:text="${grandTotal.bankRedFlagMortgageInLandRecords != null ? grandTotal.bankRedFlagMortgageInLandRecords : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingDistrictsWithBankRedFlagMortgage" th:text="${grandTotal.formattingDistrictsWithBankRedFlagMortgage != null ? grandTotal.formattingDistrictsWithBankRedFlagMortgage : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingBankBranchesWithRedFlagMortgage" th:text="${grandTotal.formattingBankBranchesWithRedFlagMortgage != null ? grandTotal.formattingBankBranchesWithRedFlagMortgage : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="landRecordsOnlineFromRegistrationSystem" th:text="${grandTotal.landRecordsOnlineFromRegistrationSystem != null ? grandTotal.landRecordsOnlineFromRegistrationSystem : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="revenueCourtProceedingsPaperless" th:text="${grandTotal.revenueCourtProceedingsPaperless != null ? grandTotal.revenueCourtProceedingsPaperless : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="caseFilingRedFlaggedInLandRecordsFromCivilCourts" th:text="${grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts != null ? grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts : 0}" style="font-weight: bold;"></td>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     <tr th:each="report, status : ${stateClrList}"
-                                        th:if="${report != null && report.stateId != 999}">
+                                        th:if="${report != null && report.stateId != 999}" data-hc="CLR" th:attr="data-hl='S',data-hid=${report.stateId}">
                                         <td th:text="${status.count}"></td>
                                         <td><a th:href="@{/physicalProgressReports/clr/district-level/{stateId}(stateId=${report.stateId})}" th:text="${report.stateName}"></a></td>
-                                        <td th:text="${report.formattingTotalDistrict != null ? report.formattingTotalDistrict : 0}"></td>
-                                        <td th:text="${report.formattingTotalTehsils != null ? report.formattingTotalTehsils : 0}"></td>
-                                        <td th:text="${report.formattingTotalVillages != null ? report.formattingTotalVillages : 0}"></td>
-                                        <td th:text="${report.formattingTotalRor != null ? report.formattingTotalRor : 0}"></td>
-                                        <td th:text="${report.formattingRorComputerized != null ? report.formattingRorComputerized : 0}"></td>
-                                        <td th:text="${report.rorComputerizedPercent != null ? (report.rorComputerizedPercent != 0 ? report.rorComputerizedPercent : 0.0) : 0.0}"></td>
-                                        <td th:text="${report.formattingRorWithCadastralMap != null ? report.formattingRorWithCadastralMap : 0}"></td>
-                                        <td th:text="${report.rorWithCadastralMapPercent != null ? report.rorWithCadastralMapPercent : 0.0}"></td>
-                                        <td th:text="${report.formattingvillagesClrCompleted != null ? report.formattingvillagesClrCompleted : 0}"></td>
-                                        <td th:text="${report.clrCompletionPercent != null ? (report.clrCompletionPercent != 0 ? report.clrCompletionPercent : 0.0) : 0.0}"></td>
-                                        <td th:text="${report.formattingTotalLandOwners != null ? report.formattingTotalLandOwners : 0}"></td>
-                                        <td th:text="${report.districtsWithGenderBasedOwnership != null ? report.districtsWithGenderBasedOwnership : 0}"></td>
-                                        <td th:text="${report.formattingTotalMaleLandOwners != null ? report.formattingTotalMaleLandOwners : 0}"></td>
-                                        <td th:text="${report.formattingTotalFemaleLandOwners != null ? report.formattingTotalFemaleLandOwners : 0}"></td>
-                                        <td th:text="${report.formattingTotalOwners != null ? report.formattingTotalOwners : 0}"></td>
-                                        <td th:text="${report.rorAvailableOnline != null && report.rorAvailableOnline ? 'Yes' : 'No'}"></td>
-                                        <td th:text="${report.digitallySignedRorAvailable != null && report.digitallySignedRorAvailable ? 'Yes' : 'No'}"></td>
-                                        <td th:text="${report.digitallySignedRorLegallyValid != null && report.digitallySignedRorLegallyValid ? 'Yes' : 'No'}"></td>
-                                        <td th:text="${report.onlineMutationFacility != null && report.onlineMutationFacility ? 'Yes' : 'No'}"></td>
-                                        <td th:text="${report.autoTriggerMutation != null && report.autoTriggerMutation ? 'Yes' : 'No'}"></td>
-                                        <td th:text="${report.autoMutationFacility != null ? report.autoMutationFacility : 'No'}"></td>
-                                        <td th:text="${report.bankRedFlagMortgageInLandRecords != null && report.bankRedFlagMortgageInLandRecords ? 'Yes' : 'No'}"></td>
-                                        <td th:text="${report.formattingDistrictsWithBankRedFlagMortgage != null ? report.formattingDistrictsWithBankRedFlagMortgage : 0}"></td>
-                                        <td th:text="${report.formattingBankBranchesWithRedFlagMortgage != null ? report.formattingBankBranchesWithRedFlagMortgage : 0}"></td>
-                                        <td th:text="${report.landRecordsOnlineFromRegistrationSystem != null && report.landRecordsOnlineFromRegistrationSystem ? 'Yes' : 'No'}"></td>
-                                        <td th:text="${report.revenueCourtProceedingsPaperless != null && report.revenueCourtProceedingsPaperless ? 'Yes' : 'No'}"></td>
-                                        <td th:text="${report.caseFilingRedFlaggedInLandRecordsFromCivilCourts != null && report.caseFilingRedFlaggedInLandRecordsFromCivilCourts ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="formattingTotalDistrict" th:text="${report.formattingTotalDistrict != null ? report.formattingTotalDistrict : 0}"></td>
+                                        <td data-hf="formattingTotalTehsils" th:text="${report.formattingTotalTehsils != null ? report.formattingTotalTehsils : 0}"></td>
+                                        <td data-hf="formattingTotalVillages" th:text="${report.formattingTotalVillages != null ? report.formattingTotalVillages : 0}"></td>
+                                        <td data-hf="formattingTotalRor" th:text="${report.formattingTotalRor != null ? report.formattingTotalRor : 0}"></td>
+                                        <td data-hf="formattingRorComputerized" th:text="${report.formattingRorComputerized != null ? report.formattingRorComputerized : 0}"></td>
+                                        <td data-hf="rorComputerizedPercent" th:text="${report.rorComputerizedPercent != null ? (report.rorComputerizedPercent != 0 ? report.rorComputerizedPercent : 0.0) : 0.0}"></td>
+                                        <td data-hf="formattingRorWithCadastralMap" th:text="${report.formattingRorWithCadastralMap != null ? report.formattingRorWithCadastralMap : 0}"></td>
+                                        <td data-hf="rorWithCadastralMapPercent" th:text="${report.rorWithCadastralMapPercent != null ? report.rorWithCadastralMapPercent : 0.0}"></td>
+                                        <td data-hf="formattingvillagesClrCompleted" th:text="${report.formattingvillagesClrCompleted != null ? report.formattingvillagesClrCompleted : 0}"></td>
+                                        <td data-hf="clrCompletionPercent" th:text="${report.clrCompletionPercent != null ? (report.clrCompletionPercent != 0 ? report.clrCompletionPercent : 0.0) : 0.0}"></td>
+                                        <td data-hf="formattingTotalLandOwners" th:text="${report.formattingTotalLandOwners != null ? report.formattingTotalLandOwners : 0}"></td>
+                                        <td data-hf="districtsWithGenderBasedOwnership" th:text="${report.districtsWithGenderBasedOwnership != null ? report.districtsWithGenderBasedOwnership : 0}"></td>
+                                        <td data-hf="formattingTotalMaleLandOwners" th:text="${report.formattingTotalMaleLandOwners != null ? report.formattingTotalMaleLandOwners : 0}"></td>
+                                        <td data-hf="formattingTotalFemaleLandOwners" th:text="${report.formattingTotalFemaleLandOwners != null ? report.formattingTotalFemaleLandOwners : 0}"></td>
+                                        <td data-hf="formattingTotalOwners" th:text="${report.formattingTotalOwners != null ? report.formattingTotalOwners : 0}"></td>
+                                        <td data-hf="rorAvailableOnline" th:text="${report.rorAvailableOnline != null && report.rorAvailableOnline ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="digitallySignedRorAvailable" th:text="${report.digitallySignedRorAvailable != null && report.digitallySignedRorAvailable ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="digitallySignedRorLegallyValid" th:text="${report.digitallySignedRorLegallyValid != null && report.digitallySignedRorLegallyValid ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="onlineMutationFacility" th:text="${report.onlineMutationFacility != null && report.onlineMutationFacility ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="autoTriggerMutation" th:text="${report.autoTriggerMutation != null && report.autoTriggerMutation ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="autoMutationFacility" th:text="${report.autoMutationFacility != null ? report.autoMutationFacility : 'No'}"></td>
+                                        <td data-hf="bankRedFlagMortgageInLandRecords" th:text="${report.bankRedFlagMortgageInLandRecords != null && report.bankRedFlagMortgageInLandRecords ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="formattingDistrictsWithBankRedFlagMortgage" th:text="${report.formattingDistrictsWithBankRedFlagMortgage != null ? report.formattingDistrictsWithBankRedFlagMortgage : 0}"></td>
+                                        <td data-hf="formattingBankBranchesWithRedFlagMortgage" th:text="${report.formattingBankBranchesWithRedFlagMortgage != null ? report.formattingBankBranchesWithRedFlagMortgage : 0}"></td>
+                                        <td data-hf="landRecordsOnlineFromRegistrationSystem" th:text="${report.landRecordsOnlineFromRegistrationSystem != null && report.landRecordsOnlineFromRegistrationSystem ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="revenueCourtProceedingsPaperless" th:text="${report.revenueCourtProceedingsPaperless != null && report.revenueCourtProceedingsPaperless ? 'Yes' : 'No'}"></td>
+                                        <td data-hf="caseFilingRedFlaggedInLandRecordsFromCivilCourts" th:text="${report.caseFilingRedFlaggedInLandRecordsFromCivilCourts != null && report.caseFilingRedFlaggedInLandRecordsFromCivilCourts ? 'Yes' : 'No'}"></td>
                                     </tr>
                                     </tbody>
                                     <tfoot>
-                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="CLR" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalDistrict != null ? grandTotal.formattingTotalDistrict : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalTehsils != null ? grandTotal.formattingTotalTehsils : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalVillages != null ? grandTotal.formattingTotalVillages : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalRor != null ? grandTotal.formattingTotalRor : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingRorComputerized != null ? grandTotal.formattingRorComputerized : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorComputerizedPercent != null ? (grandTotal.rorComputerizedPercent != 0 ? grandTotal.rorComputerizedPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingRorWithCadastralMap != null ? grandTotal.formattingRorWithCadastralMap : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorWithCadastralMapPercent != null ? grandTotal.rorWithCadastralMapPercent : 0.0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingvillagesClrCompleted != null ? grandTotal.formattingvillagesClrCompleted : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.clrCompletionPercent != null ? (grandTotal.clrCompletionPercent != 0 ? grandTotal.clrCompletionPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalLandOwners != null ? grandTotal.formattingTotalLandOwners : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.districtsWithGenderBasedOwnership != null ? grandTotal.districtsWithGenderBasedOwnership : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalMaleLandOwners != null ? grandTotal.formattingTotalMaleLandOwners : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalFemaleLandOwners != null ? grandTotal.formattingTotalFemaleLandOwners : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalOwners != null ? grandTotal.formattingTotalOwners : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorAvailableOnline != null ? grandTotal.rorAvailableOnline : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.digitallySignedRorAvailable != null ? grandTotal.digitallySignedRorAvailable : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.digitallySignedRorLegallyValid != null ? grandTotal.digitallySignedRorLegallyValid : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.onlineMutationFacility != null ? grandTotal.onlineMutationFacility : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.autoTriggerMutation != null ? grandTotal.autoTriggerMutation : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.autoMutationFacility != null ? grandTotal.autoMutationFacility : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.bankRedFlagMortgageInLandRecords != null ? grandTotal.bankRedFlagMortgageInLandRecords : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingDistrictsWithBankRedFlagMortgage != null ? grandTotal.formattingDistrictsWithBankRedFlagMortgage : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingBankBranchesWithRedFlagMortgage != null ? grandTotal.formattingBankBranchesWithRedFlagMortgage : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landRecordsOnlineFromRegistrationSystem != null ? grandTotal.landRecordsOnlineFromRegistrationSystem : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtProceedingsPaperless != null ? grandTotal.revenueCourtProceedingsPaperless : 0}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts != null ? grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalDistrict" th:text="${grandTotal.formattingTotalDistrict != null ? grandTotal.formattingTotalDistrict : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalTehsils" th:text="${grandTotal.formattingTotalTehsils != null ? grandTotal.formattingTotalTehsils : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalVillages" th:text="${grandTotal.formattingTotalVillages != null ? grandTotal.formattingTotalVillages : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalRor" th:text="${grandTotal.formattingTotalRor != null ? grandTotal.formattingTotalRor : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingRorComputerized" th:text="${grandTotal.formattingRorComputerized != null ? grandTotal.formattingRorComputerized : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="rorComputerizedPercent" th:text="${grandTotal.rorComputerizedPercent != null ? (grandTotal.rorComputerizedPercent != 0 ? grandTotal.rorComputerizedPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingRorWithCadastralMap" th:text="${grandTotal.formattingRorWithCadastralMap != null ? grandTotal.formattingRorWithCadastralMap : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="rorWithCadastralMapPercent" th:text="${grandTotal.rorWithCadastralMapPercent != null ? grandTotal.rorWithCadastralMapPercent : 0.0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingvillagesClrCompleted" th:text="${grandTotal.formattingvillagesClrCompleted != null ? grandTotal.formattingvillagesClrCompleted : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="clrCompletionPercent" th:text="${grandTotal.clrCompletionPercent != null ? (grandTotal.clrCompletionPercent != 0 ? grandTotal.clrCompletionPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalLandOwners" th:text="${grandTotal.formattingTotalLandOwners != null ? grandTotal.formattingTotalLandOwners : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="districtsWithGenderBasedOwnership" th:text="${grandTotal.districtsWithGenderBasedOwnership != null ? grandTotal.districtsWithGenderBasedOwnership : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalMaleLandOwners" th:text="${grandTotal.formattingTotalMaleLandOwners != null ? grandTotal.formattingTotalMaleLandOwners : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalFemaleLandOwners" th:text="${grandTotal.formattingTotalFemaleLandOwners != null ? grandTotal.formattingTotalFemaleLandOwners : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingTotalOwners" th:text="${grandTotal.formattingTotalOwners != null ? grandTotal.formattingTotalOwners : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="rorAvailableOnline" th:text="${grandTotal.rorAvailableOnline != null ? grandTotal.rorAvailableOnline : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="digitallySignedRorAvailable" th:text="${grandTotal.digitallySignedRorAvailable != null ? grandTotal.digitallySignedRorAvailable : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="digitallySignedRorLegallyValid" th:text="${grandTotal.digitallySignedRorLegallyValid != null ? grandTotal.digitallySignedRorLegallyValid : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="onlineMutationFacility" th:text="${grandTotal.onlineMutationFacility != null ? grandTotal.onlineMutationFacility : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="autoTriggerMutation" th:text="${grandTotal.autoTriggerMutation != null ? grandTotal.autoTriggerMutation : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="autoMutationFacility" th:text="${grandTotal.autoMutationFacility != null ? grandTotal.autoMutationFacility : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="bankRedFlagMortgageInLandRecords" th:text="${grandTotal.bankRedFlagMortgageInLandRecords != null ? grandTotal.bankRedFlagMortgageInLandRecords : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingDistrictsWithBankRedFlagMortgage" th:text="${grandTotal.formattingDistrictsWithBankRedFlagMortgage != null ? grandTotal.formattingDistrictsWithBankRedFlagMortgage : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingBankBranchesWithRedFlagMortgage" th:text="${grandTotal.formattingBankBranchesWithRedFlagMortgage != null ? grandTotal.formattingBankBranchesWithRedFlagMortgage : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="landRecordsOnlineFromRegistrationSystem" th:text="${grandTotal.landRecordsOnlineFromRegistrationSystem != null ? grandTotal.landRecordsOnlineFromRegistrationSystem : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="revenueCourtProceedingsPaperless" th:text="${grandTotal.revenueCourtProceedingsPaperless != null ? grandTotal.revenueCourtProceedingsPaperless : 0}" style="font-weight: bold;"></td>
+                                        <td data-hf="caseFilingRedFlaggedInLandRecordsFromCivilCourts" th:text="${grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts != null ? grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts : 0}" style="font-weight: bold;"></td>
                                     </tr>
                                     </tfoot>
                                 </table>

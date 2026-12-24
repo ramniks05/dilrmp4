@@ -83,7 +83,8 @@ public class UserSecurityConfiguration {
                     )
                     .authorizeHttpRequests(requests -> requests
                                                 .requestMatchers("/physicalProgressReports/as-on-date/**",
-                                                                "/physicalProgressReports/clr/state-level-as-on-date")
+                                                                "/physicalProgressReports/clr/state-level-as-on-date",
+                                                                "/physicalProgressReports/cell-history")
                                                 .authenticated()
                                                 .requestMatchers("/userProfile/contact-us").permitAll()
                                                 .requestMatchers("/userProfile/about-us").permitAll()

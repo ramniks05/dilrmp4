@@ -31,7 +31,7 @@
                             <p class="small text-muted mt-2 mb-0">
                                 [1], [2], [3], [4] from District MIS; sanctioned count from DoLR. State total = sum of districts.
                             </p>
-                            <div class="table-responsive text-nowrap mt-3">
+                            <div class="table-responsive text-nowrap mt-3" th:fragment="reportTable">
                                 <table id="example2" class="table table-bordered table-striped-columns table-success table-striped">
                                     <thead class="card-info wrap-text" style="background-color: var(--dilrmp-th-bg); color: var(--dilrmp-th-text)">
                                     <tr>
@@ -69,33 +69,33 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <tr th:each="data, iterator : ${districtSroModernizationData}">
+                                    <tr th:each="data, iterator : ${districtSroModernizationData}" data-hc="SRO_MODERNIZATION" th:attr="data-hl='D',data-hid=${data.districtId}">
                                         <td th:text="${iterator.count}">1</td>
                                         <td th:text="${data.districtName != null ? data.districtName.toUpperCase() : ''}">DISTRICT</td>
-                                        <td th:text="${data.totalTehsils != null ? data.totalTehsils : 0}">0</td>
-                                        <td th:text="${data.totalSros != null ? data.totalSros : 0}">0</td>
-                                        <td th:text="${data.srosUsingOnlineRegistration != null ? data.srosUsingOnlineRegistration : 0}">0</td>
-                                        <td th:text="${data.srosModernisedStateFunds != null ? data.srosModernisedStateFunds : 0}">0</td>
-                                        <td th:text="${data.srosModernisedStateFundsPercent != null ? data.srosModernisedStateFundsPercent : 0}">0</td>
-                                        <td th:text="${data.srosDilrmpSanctioned != null ? data.srosDilrmpSanctioned : 0}">0</td>
-                                        <td th:text="${data.srosModernisedDilrmpFunds != null ? data.srosModernisedDilrmpFunds : 0}">0</td>
-                                        <td th:text="${data.srosModernisedDilrmpFundsPercent != null ? data.srosModernisedDilrmpFundsPercent : 0}">0</td>
-                                        <td th:text="${data.srosModernisedTotal != null ? data.srosModernisedTotal : 0}">0</td>
-                                        <td th:text="${data.srosModernisedTotalPercent != null ? data.srosModernisedTotalPercent : 0}">0</td>
+                                        <td data-hf="totalTehsils" th:text="${data.totalTehsils != null ? data.totalTehsils : 0}">0</td>
+                                        <td data-hf="totalSros" th:text="${data.totalSros != null ? data.totalSros : 0}">0</td>
+                                        <td data-hf="srosUsingOnlineRegistration" th:text="${data.srosUsingOnlineRegistration != null ? data.srosUsingOnlineRegistration : 0}">0</td>
+                                        <td data-hf="srosModernisedStateFunds" th:text="${data.srosModernisedStateFunds != null ? data.srosModernisedStateFunds : 0}">0</td>
+                                        <td data-hf="srosModernisedStateFundsPercent" th:text="${data.srosModernisedStateFundsPercent != null ? data.srosModernisedStateFundsPercent : 0}">0</td>
+                                        <td data-hf="srosDilrmpSanctioned" th:text="${data.srosDilrmpSanctioned != null ? data.srosDilrmpSanctioned : 0}">0</td>
+                                        <td data-hf="srosModernisedDilrmpFunds" th:text="${data.srosModernisedDilrmpFunds != null ? data.srosModernisedDilrmpFunds : 0}">0</td>
+                                        <td data-hf="srosModernisedDilrmpFundsPercent" th:text="${data.srosModernisedDilrmpFundsPercent != null ? data.srosModernisedDilrmpFundsPercent : 0}">0</td>
+                                        <td data-hf="srosModernisedTotal" th:text="${data.srosModernisedTotal != null ? data.srosModernisedTotal : 0}">0</td>
+                                        <td data-hf="srosModernisedTotalPercent" th:text="${data.srosModernisedTotalPercent != null ? data.srosModernisedTotalPercent : 0}">0</td>
                                     </tr>
-                                    <tr th:each="data : ${stateSroModernizationData}">
+                                    <tr th:each="data : ${stateSroModernizationData}" data-hc="SRO_MODERNIZATION" th:attr="data-hl='S',data-hid=${data.stateId}">
                                         <td></td>
                                         <td style="font-weight: bold;">Grand Total</td>
                                         <td style="font-weight: bold;">—</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalSros}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingSrosUsingOnlineRegistration}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingSrosModernisedStateFunds}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.srosModernisedStateFundsPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingSrosDilrmpSanctioned}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingSrosModernisedDilrmpFunds}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.srosModernisedDilrmpFundsPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingSrosModernisedTotal}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.srosModernisedTotalPercent}">0</td>
+                                        <td data-hf="formattingTotalSros" style="font-weight: bold;" th:text="${data.formattingTotalSros}">0</td>
+                                        <td data-hf="formattingSrosUsingOnlineRegistration" style="font-weight: bold;" th:text="${data.formattingSrosUsingOnlineRegistration}">0</td>
+                                        <td data-hf="formattingSrosModernisedStateFunds" style="font-weight: bold;" th:text="${data.formattingSrosModernisedStateFunds}">0</td>
+                                        <td data-hf="srosModernisedStateFundsPercent" style="font-weight: bold;" th:text="${data.srosModernisedStateFundsPercent}">0</td>
+                                        <td data-hf="formattingSrosDilrmpSanctioned" style="font-weight: bold;" th:text="${data.formattingSrosDilrmpSanctioned}">0</td>
+                                        <td data-hf="formattingSrosModernisedDilrmpFunds" style="font-weight: bold;" th:text="${data.formattingSrosModernisedDilrmpFunds}">0</td>
+                                        <td data-hf="srosModernisedDilrmpFundsPercent" style="font-weight: bold;" th:text="${data.srosModernisedDilrmpFundsPercent}">0</td>
+                                        <td data-hf="formattingSrosModernisedTotal" style="font-weight: bold;" th:text="${data.formattingSrosModernisedTotal}">0</td>
+                                        <td data-hf="srosModernisedTotalPercent" style="font-weight: bold;" th:text="${data.srosModernisedTotalPercent}">0</td>
                                     </tr>
                                     </tbody>
                                 </table>

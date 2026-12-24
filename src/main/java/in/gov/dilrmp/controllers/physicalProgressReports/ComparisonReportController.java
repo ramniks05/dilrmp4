@@ -73,6 +73,7 @@ public class ComparisonReportController {
     public String physicalProgressAsOnDate(@RequestParam(name = "asOnDate", required = false)
                                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate asOnDate,
                                            @RequestParam(name = "component", required = false) Component component,
+                                           @RequestParam(name = "stateId", required = false) Long stateId,
                                            Model model) {
         if (component == null) {
             component = Component.CLR;
@@ -84,7 +85,7 @@ public class ComparisonReportController {
         } else if (minDate != null && asOnDate.isBefore(minDate)) {
             asOnDate = minDate;
         }
-        asOnDateReportController.fillReport(model, asOnDate, component);
+        asOnDateReportController.fillReport(model, asOnDate, component, stateId);
         model.addAttribute("components", Component.values());
         model.addAttribute("selectedComponent", component);
         model.addAttribute("asOnDate", asOnDate);

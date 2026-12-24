@@ -500,148 +500,148 @@
                                 </thead>
 
                                 <thead>
-                                <tr class="grand-total-row" th:each="data : ${grandTotal}">
+                                <tr class="grand-total-row" th:each="data : ${grandTotal}" data-hc="MAP" data-hl="N" data-hid="999">
                                     <td></td>
                                     <td style="font-weight: bold;">Grand Total</td>
-                                    <td th:text="${data.formattingTotalDistrict}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingTotalTehsils}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${data.formattingTotalDistrict}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${data.formattingTotalTehsils}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalCadastralMaps}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingTotalDamagedMissingMaps}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingMapsInGoodCondition}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingdigitizedCadastralMaps}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedCadastralMapsPercent}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedCadastralMapsPercentGoodCondition}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalCadastralMaps" th:text="${data.formattingtotalCadastralMaps}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalDamagedMissingMaps" th:text="${data.formattingTotalDamagedMissingMaps}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingMapsInGoodCondition" th:text="${data.formattingMapsInGoodCondition}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingdigitizedCadastralMaps" th:text="${data.formattingdigitizedCadastralMaps}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedCadastralMapsPercent" th:text="${data.digitizedCadastralMapsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedCadastralMapsPercentGoodCondition" th:text="${data.digitizedCadastralMapsPercentGoodCondition}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalFmbs}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingdigitizedFmbs}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedFmbsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalFmbs" th:text="${data.formattingtotalFmbs}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingdigitizedFmbs" th:text="${data.formattingdigitizedFmbs}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedFmbsPercent" th:text="${data.digitizedFmbsPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalTippans}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingdigitizedTippans}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedTippansPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalTippans" th:text="${data.formattingtotalTippans}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingdigitizedTippans" th:text="${data.formattingdigitizedTippans}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedTippansPercent" th:text="${data.digitizedTippansPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalMapsFmbTippans}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingtotalDigitizedMapsFmbTippans}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedMapsFmbTippansPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalMapsFmbTippans" th:text="${data.formattingtotalMapsFmbTippans}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalDigitizedMapsFmbTippans" th:text="${data.formattingtotalDigitizedMapsFmbTippans}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedMapsFmbTippansPercent" th:text="${data.digitizedMapsFmbTippansPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattinggeoreferencedMaps}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.georeferencedMapsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattinggeoreferencedMaps" th:text="${data.formattinggeoreferencedMaps}" style="font-weight: bold;"></td>
+                                    <td data-hf="georeferencedMapsPercent" th:text="${data.georeferencedMapsPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingTotalVillages}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingvillagesLinkedWithRor}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.villagesLinkedWithRorPercent != null ? (data.villagesLinkedWithRorPercent != 0 ? data.villagesLinkedWithRorPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingvillagesGeoreferenced}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalVillages" th:text="${data.formattingTotalVillages}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesLinkedWithRor" th:text="${data.formattingvillagesLinkedWithRor}" style="font-weight: bold;"></td>
+                                    <td data-hf="villagesLinkedWithRorPercent" th:text="${data.villagesLinkedWithRorPercent != null ? (data.villagesLinkedWithRorPercent != 0 ? data.villagesLinkedWithRorPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesGeoreferenced" th:text="${data.formattingvillagesGeoreferenced}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.VillagesGeoreferencedPercent != null ? (data.VillagesGeoreferencedPercent != 0 ? data.VillagesGeoreferencedPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingvillagesWithUlipn}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.villagesWithUlipnPercent != null ? (data.villagesWithUlipnPercent != 0 ? data.villagesWithUlipnPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                    <td data-hf="VillagesGeoreferencedPercent" th:text="${data.VillagesGeoreferencedPercent != null ? (data.VillagesGeoreferencedPercent != 0 ? data.VillagesGeoreferencedPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesWithUlipn" th:text="${data.formattingvillagesWithUlipn}" style="font-weight: bold;"></td>
+                                    <td data-hf="villagesWithUlipnPercent" th:text="${data.villagesWithUlipnPercent != null ? (data.villagesWithUlipnPercent != 0 ? data.villagesWithUlipnPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalLandParcels}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattinggeoreferencedLandParcels}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.georeferencedLandParcelsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalLandParcels" th:text="${data.formattingtotalLandParcels}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattinggeoreferencedLandParcels" th:text="${data.formattinggeoreferencedLandParcels}" style="font-weight: bold;"></td>
+                                    <td data-hf="georeferencedLandParcelsPercent" th:text="${data.georeferencedLandParcelsPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattinglandParcelsWithUlipn}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.landParcelsWithUlipnPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattinglandParcelsWithUlipn" th:text="${data.formattinglandParcelsWithUlipn}" style="font-weight: bold;"></td>
+                                    <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.mapsUpdatedBasedOnMutation ?: 0}" style="font-weight: bold;"></td>
+                                    <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation ?: 0}" style="font-weight: bold;"></td>
                                 </tr>
                                 </thead>
 
                                 <tbody>
-                                <tr th:each="data, iterator : ${reportData}">
+                                <tr th:each="data, iterator : ${reportData}" data-hc="MAP" th:attr="data-hl='S',data-hid=${data.lgdCode}">
                                     <td th:text="${iterator.count}"></td>
-                                    <td><a th:unless="${hideStateLinks}" th:href="@{/physicalProgressReports/map/district-level/{lgdCode}(lgdCode=${data.lgdCode})}" th:text="${data.stateName}"></a><span th:if="${hideStateLinks}" th:text="${data.stateName}"></span></td>
+                                    <td><a th:unless="${hideStateLinks}" th:href="@{/physicalProgressReports/map/district-level/{lgdCode}(lgdCode=${data.lgdCode})}" th:text="${data.stateName}"></a><span th:if="${hideStateLinks}" th:text="${data.stateName}" th:attr="data-state-id=${data.lgdCode}"></span></td>
 
-                                    <td th:text="${data.formattingTotalDistrict}"></td>
-                                    <td th:text="${data.formattingTotalTehsils}"></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${data.formattingTotalDistrict}"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${data.formattingTotalTehsils}"></td>
 
-                                    <td th:text="${data.formattingtotalCadastralMaps}"></td>
-                                    <td th:text="${data.formattingTotalDamagedMissingMaps}"></td>
-                                    <td th:text="${data.formattingMapsInGoodCondition}"></td>
-                                    <td th:text="${data.formattingdigitizedCadastralMaps}"></td>
-                                    <td th:text="${data.digitizedCadastralMapsPercent}"></td>
-                                    <td th:text="${data.digitizedCadastralMapsPercentGoodCondition}"></td>
+                                    <td data-hf="formattingtotalCadastralMaps" th:text="${data.formattingtotalCadastralMaps}"></td>
+                                    <td data-hf="formattingTotalDamagedMissingMaps" th:text="${data.formattingTotalDamagedMissingMaps}"></td>
+                                    <td data-hf="formattingMapsInGoodCondition" th:text="${data.formattingMapsInGoodCondition}"></td>
+                                    <td data-hf="formattingdigitizedCadastralMaps" th:text="${data.formattingdigitizedCadastralMaps}"></td>
+                                    <td data-hf="digitizedCadastralMapsPercent" th:text="${data.digitizedCadastralMapsPercent}"></td>
+                                    <td data-hf="digitizedCadastralMapsPercentGoodCondition" th:text="${data.digitizedCadastralMapsPercentGoodCondition}"></td>
 
-                                    <td th:text="${data.formattingtotalFmbs}"></td>
-                                    <td th:text="${data.formattingdigitizedFmbs}"></td>
-                                    <td th:text="${data.digitizedFmbsPercent}"></td>
+                                    <td data-hf="formattingtotalFmbs" th:text="${data.formattingtotalFmbs}"></td>
+                                    <td data-hf="formattingdigitizedFmbs" th:text="${data.formattingdigitizedFmbs}"></td>
+                                    <td data-hf="digitizedFmbsPercent" th:text="${data.digitizedFmbsPercent}"></td>
 
-                                    <td th:text="${data.formattingtotalTippans}"></td>
-                                    <td th:text="${data.formattingdigitizedTippans}"></td>
-                                    <td th:text="${data.digitizedTippansPercent}"></td>
+                                    <td data-hf="formattingtotalTippans" th:text="${data.formattingtotalTippans}"></td>
+                                    <td data-hf="formattingdigitizedTippans" th:text="${data.formattingdigitizedTippans}"></td>
+                                    <td data-hf="digitizedTippansPercent" th:text="${data.digitizedTippansPercent}"></td>
 
-                                    <td th:text="${data.formattingtotalMapsFmbTippans}"></td>
-                                    <td th:text="${data.formattingtotalDigitizedMapsFmbTippans}"></td>
-                                    <td th:text="${data.digitizedMapsFmbTippansPercent}"></td>
+                                    <td data-hf="formattingtotalMapsFmbTippans" th:text="${data.formattingtotalMapsFmbTippans}"></td>
+                                    <td data-hf="formattingtotalDigitizedMapsFmbTippans" th:text="${data.formattingtotalDigitizedMapsFmbTippans}"></td>
+                                    <td data-hf="digitizedMapsFmbTippansPercent" th:text="${data.digitizedMapsFmbTippansPercent}"></td>
 
-                                    <td th:text="${data.formattinggeoreferencedMaps}"></td>
-                                    <td th:text="${data.georeferencedMapsPercent}"></td>
+                                    <td data-hf="formattinggeoreferencedMaps" th:text="${data.formattinggeoreferencedMaps}"></td>
+                                    <td data-hf="georeferencedMapsPercent" th:text="${data.georeferencedMapsPercent}"></td>
 
-                                    <td th:text="${data.formattingTotalVillages}"></td>
-                                    <td th:text="${data.formattingvillagesLinkedWithRor}"></td>
-                                    <td th:text="${data.villagesLinkedWithRorPercent != null ? (data.villagesLinkedWithRorPercent != 0 ? data.villagesLinkedWithRorPercent : 0.0) : 0.0}"></td>
-                                    <td th:text="${data.formattingvillagesGeoreferenced}"></td>
-                                    <td th:text="${data.VillagesGeoreferencedPercent != null ? (data.VillagesGeoreferencedPercent != 0 ? data.VillagesGeoreferencedPercent : 0.0) : 0.0}"></td>
-                                    <td th:text="${data.formattingvillagesWithUlipn}"></td>
-                                    <td th:text="${data.villagesWithUlipnPercent != null ? (data.villagesWithUlipnPercent != 0 ? data.villagesWithUlipnPercent : 0.0) : 0.0}"></td>
+                                    <td data-hf="formattingTotalVillages" th:text="${data.formattingTotalVillages}"></td>
+                                    <td data-hf="formattingvillagesLinkedWithRor" th:text="${data.formattingvillagesLinkedWithRor}"></td>
+                                    <td data-hf="villagesLinkedWithRorPercent" th:text="${data.villagesLinkedWithRorPercent != null ? (data.villagesLinkedWithRorPercent != 0 ? data.villagesLinkedWithRorPercent : 0.0) : 0.0}"></td>
+                                    <td data-hf="formattingvillagesGeoreferenced" th:text="${data.formattingvillagesGeoreferenced}"></td>
+                                    <td data-hf="VillagesGeoreferencedPercent" th:text="${data.VillagesGeoreferencedPercent != null ? (data.VillagesGeoreferencedPercent != 0 ? data.VillagesGeoreferencedPercent : 0.0) : 0.0}"></td>
+                                    <td data-hf="formattingvillagesWithUlipn" th:text="${data.formattingvillagesWithUlipn}"></td>
+                                    <td data-hf="villagesWithUlipnPercent" th:text="${data.villagesWithUlipnPercent != null ? (data.villagesWithUlipnPercent != 0 ? data.villagesWithUlipnPercent : 0.0) : 0.0}"></td>
 
-                                    <td th:text="${data.formattingtotalLandParcels}"></td>
-                                    <td th:text="${data.formattinggeoreferencedLandParcels}"></td>
-                                    <td th:text="${data.georeferencedLandParcelsPercent}"></td>
+                                    <td data-hf="formattingtotalLandParcels" th:text="${data.formattingtotalLandParcels}"></td>
+                                    <td data-hf="formattinggeoreferencedLandParcels" th:text="${data.formattinggeoreferencedLandParcels}"></td>
+                                    <td data-hf="georeferencedLandParcelsPercent" th:text="${data.georeferencedLandParcelsPercent}"></td>
 
-                                    <td th:text="${data.formattinglandParcelsWithUlipn}"></td>
-                                    <td th:text="${data.landParcelsWithUlipnPercent}"></td>
-                                    <td th:text="${data.mapsUpdatedBasedOnMutation}">
+                                    <td data-hf="formattinglandParcelsWithUlipn" th:text="${data.formattinglandParcelsWithUlipn}"></td>
+                                    <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}"></td>
+                                    <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation}">
                                 </tr>
                                 </tbody>
 
                                 <tfoot>
-                                <tr class="grand-total-row" th:each="data : ${grandTotal}">
+                                <tr class="grand-total-row" th:each="data : ${grandTotal}" data-hc="MAP" data-hl="N" data-hid="999">
                                     <td></td>
                                     <td style="font-weight: bold;">Grand Total</td>
-                                    <td th:text="${data.formattingTotalDistrict}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingTotalTehsils}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${data.formattingTotalDistrict}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${data.formattingTotalTehsils}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalCadastralMaps}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingTotalDamagedMissingMaps}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingMapsInGoodCondition}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingdigitizedCadastralMaps}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedCadastralMapsPercent}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedCadastralMapsPercentGoodCondition}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalCadastralMaps" th:text="${data.formattingtotalCadastralMaps}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalDamagedMissingMaps" th:text="${data.formattingTotalDamagedMissingMaps}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingMapsInGoodCondition" th:text="${data.formattingMapsInGoodCondition}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingdigitizedCadastralMaps" th:text="${data.formattingdigitizedCadastralMaps}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedCadastralMapsPercent" th:text="${data.digitizedCadastralMapsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedCadastralMapsPercentGoodCondition" th:text="${data.digitizedCadastralMapsPercentGoodCondition}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalFmbs}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingdigitizedFmbs}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedFmbsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalFmbs" th:text="${data.formattingtotalFmbs}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingdigitizedFmbs" th:text="${data.formattingdigitizedFmbs}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedFmbsPercent" th:text="${data.digitizedFmbsPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalTippans}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingdigitizedTippans}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedTippansPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalTippans" th:text="${data.formattingtotalTippans}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingdigitizedTippans" th:text="${data.formattingdigitizedTippans}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedTippansPercent" th:text="${data.digitizedTippansPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalMapsFmbTippans}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingtotalDigitizedMapsFmbTippans}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.digitizedMapsFmbTippansPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalMapsFmbTippans" th:text="${data.formattingtotalMapsFmbTippans}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalDigitizedMapsFmbTippans" th:text="${data.formattingtotalDigitizedMapsFmbTippans}" style="font-weight: bold;"></td>
+                                    <td data-hf="digitizedMapsFmbTippansPercent" th:text="${data.digitizedMapsFmbTippansPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattinggeoreferencedMaps}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.georeferencedMapsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattinggeoreferencedMaps" th:text="${data.formattinggeoreferencedMaps}" style="font-weight: bold;"></td>
+                                    <td data-hf="georeferencedMapsPercent" th:text="${data.georeferencedMapsPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingTotalVillages}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingvillagesLinkedWithRor}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.villagesLinkedWithRorPercent != null ? (data.villagesLinkedWithRorPercent != 0 ? data.villagesLinkedWithRorPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingvillagesGeoreferenced}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalVillages" th:text="${data.formattingTotalVillages}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesLinkedWithRor" th:text="${data.formattingvillagesLinkedWithRor}" style="font-weight: bold;"></td>
+                                    <td data-hf="villagesLinkedWithRorPercent" th:text="${data.villagesLinkedWithRorPercent != null ? (data.villagesLinkedWithRorPercent != 0 ? data.villagesLinkedWithRorPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesGeoreferenced" th:text="${data.formattingvillagesGeoreferenced}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.VillagesGeoreferencedPercent != null ? (data.VillagesGeoreferencedPercent != 0 ? data.VillagesGeoreferencedPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattingvillagesWithUlipn}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.villagesWithUlipnPercent != null ? (data.villagesWithUlipnPercent != 0 ? data.villagesWithUlipnPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                    <td data-hf="VillagesGeoreferencedPercent" th:text="${data.VillagesGeoreferencedPercent != null ? (data.VillagesGeoreferencedPercent != 0 ? data.VillagesGeoreferencedPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesWithUlipn" th:text="${data.formattingvillagesWithUlipn}" style="font-weight: bold;"></td>
+                                    <td data-hf="villagesWithUlipnPercent" th:text="${data.villagesWithUlipnPercent != null ? (data.villagesWithUlipnPercent != 0 ? data.villagesWithUlipnPercent : 0.0) : 0.0}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattingtotalLandParcels}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.formattinggeoreferencedLandParcels}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.georeferencedLandParcelsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingtotalLandParcels" th:text="${data.formattingtotalLandParcels}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattinggeoreferencedLandParcels" th:text="${data.formattinggeoreferencedLandParcels}" style="font-weight: bold;"></td>
+                                    <td data-hf="georeferencedLandParcelsPercent" th:text="${data.georeferencedLandParcelsPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.formattinglandParcelsWithUlipn}" style="font-weight: bold;"></td>
-                                    <td th:text="${data.landParcelsWithUlipnPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattinglandParcelsWithUlipn" th:text="${data.formattinglandParcelsWithUlipn}" style="font-weight: bold;"></td>
+                                    <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}" style="font-weight: bold;"></td>
 
-                                    <td th:text="${data.mapsUpdatedBasedOnMutation ?: 0}" style="font-weight: bold;"></td>
+                                    <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation ?: 0}" style="font-weight: bold;"></td>
                                 </tr>
                                 </tfoot>
                             </table>

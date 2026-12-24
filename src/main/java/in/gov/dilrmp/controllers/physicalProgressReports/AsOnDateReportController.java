@@ -1,6 +1,10 @@
 package in.gov.dilrmp.controllers.physicalProgressReports;
 
 import in.gov.dilrmp.controllers.pdfExcelPhysicalProgressReports.PhyscialProgressReportControllerPdf;
+import in.gov.dilrmp.controllers.pdfExcelPhysicalProgressReports.PhysicalProgressReportDistrictLevelControllerPDF;
+import in.gov.dilrmp.models.reportDTO.clr.StateClrReportView;
+import in.gov.dilrmp.repositories.administrativeBoundry.StateRepositry;
+import in.gov.dilrmp.services.physicalProgressServices.DistrictReportsAsOnDateService;
 import in.gov.dilrmp.services.physicalProgressServices.StateReportsAsOnDateService;
 import in.gov.dilrmp.services.physicalProgressServices.StateReportsAsOnDateService.Component;
 import in.gov.dilrmp.utils.PdfExporter;
@@ -43,11 +47,18 @@ public class AsOnDateReportController {
     StateReportsAsOnDateService stateReportsAsOnDateService;
     @Autowired
     PhyscialProgressReportControllerPdf physcialProgressReportControllerPdf;
+    @Autowired
+    DistrictReportsAsOnDateService districtReportsAsOnDateService;
+    @Autowired
+    PhysicalProgressReportDistrictLevelControllerPDF districtLevelControllerPdf;
+    @Autowired
+    StateRepositry stateRepositry;
 
     @GetMapping
     public String downloadScreen(@RequestParam(name = "asOnDate", required = false)
                                  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate asOnDate,
                                  @RequestParam(name = "component", required = false) Component component,
+                                 @RequestParam(name = "stateId", required = false) Long stateId,
                                  @RequestParam(name = "error", required = false) String error,
                                  Model model) {
         if (component == null) {
@@ -60,7 +71,7 @@ public class AsOnDateReportController {
         } else if (minDate != null && asOnDate.isBefore(minDate)) {
             asOnDate = minDate;
         }
-        fillReport(model, asOnDate, component);
+        fillReport(model, asOnDate, component, stateId);
         model.addAttribute("components", Component.values());
         model.addAttribute("selectedComponent", component);
         model.addAttribute("asOnDate", asOnDate);
@@ -71,8 +82,77 @@ public class AsOnDateReportController {
         return "pages/misReports/asOnDateReportDownload";
     }
 
-    /** Shared by the DoLR menu fragment and the full page. */
-    public void fillReport(Model model, LocalDate asOnDate, Component component) {
+    /** Shared by the DoLR menu fragment and the full page; a stateId gives that State's district-wise report. */
+    public void fillReport(Model model, LocalDate asOnDate, Component component, Long stateId) {
+        model.addAttribute("states", stateRepositry.statelist());
+        model.addAttribute("districtWiseSupported", DistrictReportsAsOnDateService.supportsDistricts(component));
+        if (stateId != null && DistrictReportsAsOnDateService.supportsDistricts(component)) {
+            fillDistrictReport(model, asOnDate, component, stateId);
+            return;
+        }
+        model.addAttribute("selectedStateId", null);
+        fillReport(model, asOnDate, component);
+    }
+
+    private void fillDistrictReport(Model model, LocalDate asOnDate, Component component, Long stateId) {
+        DistrictReportsAsOnDateService.DistrictSnapshot snapshot =
+                districtReportsAsOnDateService.getReportAsOn(component, stateId, asOnDate);
+        String[] keys = districtKeys(component);
+        model.addAttribute("labels", stateReportsAsOnDateService.labelsFor(component));
+        model.addAttribute(keys[0], snapshot.getDistrictList());
+        model.addAttribute(keys[1], snapshot.getStateTotal());
+        model.addAttribute("stateName", snapshot.getStateName());
+        model.addAttribute("Wonership", ownership(component, snapshot));
+        model.addAttribute("grandTotal", Collections.emptyList());
+        model.addAttribute("liveData", snapshot.isLive());
+        model.addAttribute("snapshotDate", snapshot.getSnapshotDate());
+        model.addAttribute("approximateStates", Collections.emptyList());
+        model.addAttribute("reportReady", snapshot.getSnapshotDate() != null);
+        model.addAttribute("reportFragment", districtReportFragment(component));
+        model.addAttribute("hideStateLinks", true);
+        model.addAttribute("selectedStateId", stateId);
+        model.addAttribute("selectedStateName", snapshot.getStateName());
+    }
+
+    /** {district list key, State total key} read by the district templates and district PDF exports. */
+    private static String[] districtKeys(Component component) {
+        switch (component) {
+            case CLR: return new String[]{"districtClrData", "stateClrData"};
+            case AADHAAR: return new String[]{"districtAadhaarData", "stateAadhaarData"};
+            case MAP: return new String[]{"reportData", "stateMapData"};
+            case MRR: return new String[]{"districtMrrData", "stateMrrData"};
+            case SURVEY: return new String[]{"districtSurveyData", "stateSurveyData"};
+            case RCMS: return new String[]{"districtRcmsData", "stateRcmsData"};
+            case LEGACY: return new String[]{"districtLegacyData", "stateLegacyData"};
+            case SRO_MODERNIZATION: return new String[]{"districtSroModernizationData", "stateSroModernizationData"};
+            case LEGACY_REVENUE: return new String[]{"districtLegacyRevenueData", "stateLegacyRevenueData"};
+            default: throw new IllegalArgumentException(component + " has no district-wise report");
+        }
+    }
+
+    private static String districtReportFragment(Component component) {
+        switch (component) {
+            case CLR: return "pages/physicalprogress/district_CLR_ProgressReport";
+            case AADHAAR: return "pages/physicalprogress/district_AadharLinkageReport";
+            case MAP: return "pages/physicalprogress/district_MapDigitizationReport";
+            case MRR: return "pages/physicalprogress/district_MRR_ProgressReport";
+            case SURVEY: return "pages/physicalprogress/district_Survey_ProgresReport";
+            case RCMS: return "pages/physicalprogress/district_RCMS_Report";
+            case LEGACY: return "pages/physicalprogress/district_LegacyDigitizationReport";
+            case SRO_MODERNIZATION: return "pages/physicalprogress/district_SroModernizationReport";
+            case LEGACY_REVENUE: return "pages/physicalprogress/district_LegacyRevenueReport";
+            default: throw new IllegalArgumentException(component + " has no district-wise report");
+        }
+    }
+
+    private static String ownership(Component component, DistrictReportsAsOnDateService.DistrictSnapshot snapshot) {
+        if (component != Component.CLR || snapshot.getStateTotal().isEmpty()) {
+            return null;
+        }
+        return String.valueOf(((StateClrReportView) snapshot.getStateTotal().get(0)).getDistrictsWithGenderBasedOwnership());
+    }
+
+    private void fillReport(Model model, LocalDate asOnDate, Component component) {
         StateReportsAsOnDateService.Snapshot<?> snapshot = stateReportsAsOnDateService.getReportAsOn(component, asOnDate);
         model.addAttribute("labels", stateReportsAsOnDateService.labelsFor(component));
         model.addAttribute(component.getListSessionKey(), snapshot.getStateList());
@@ -105,6 +185,7 @@ public class AsOnDateReportController {
     @GetMapping("/pdf")
     public void downloadPdf(@RequestParam("asOnDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate asOnDate,
                             @RequestParam("component") Component component,
+                            @RequestParam(name = "stateId", required = false) Long stateId,
                             HttpServletRequest request, HttpServletResponse response, HttpSession session) throws IOException {
         LocalDate today = LocalDate.now();
         LocalDate minDate = stateReportsAsOnDateService.getFirstAvailableDate(component);
@@ -112,6 +193,10 @@ public class AsOnDateReportController {
             asOnDate = today;
         } else if (minDate != null && asOnDate.isBefore(minDate)) {
             asOnDate = minDate;
+        }
+        if (stateId != null && DistrictReportsAsOnDateService.supportsDistricts(component)) {
+            downloadDistrictPdf(asOnDate, component, stateId, request, response, session);
+            return;
         }
         StateReportsAsOnDateService.Snapshot<?> snapshot = stateReportsAsOnDateService.getReportAsOn(component, asOnDate);
         if (snapshot.getSnapshotDate() == null) {
@@ -146,6 +231,55 @@ public class AsOnDateReportController {
         } finally {
             restore(session, component.getListSessionKey(), previousList);
             restore(session, component.getGrandTotalSessionKey(), previousTotal);
+        }
+    }
+
+    private void downloadDistrictPdf(LocalDate asOnDate, Component component, Long stateId,
+                                     HttpServletRequest request, HttpServletResponse response, HttpSession session) throws IOException {
+        DistrictReportsAsOnDateService.DistrictSnapshot snapshot =
+                districtReportsAsOnDateService.getReportAsOn(component, stateId, asOnDate);
+        if (snapshot.getSnapshotDate() == null) {
+            String error = "No district data available for " + asOnDate.format(DISPLAY) + ".";
+            response.sendRedirect(request.getContextPath() + "/physicalProgressReports/as-on-date?asOnDate=" + asOnDate
+                    + "&component=" + component.name() + "&stateId=" + stateId
+                    + "&error=" + URLEncoder.encode(error, StandardCharsets.UTF_8));
+            return;
+        }
+
+        request.setAttribute(PdfExporter.EXTRA_HEADING_ATTRIBUTE, new String[]{"As on " + asOnDate.format(DISPLAY)});
+        request.setAttribute(PdfExporter.FILE_NAME_SUFFIX_ATTRIBUTE,
+                "_" + snapshot.getStateName().replaceAll("[^A-Za-z0-9]+", "_") + "_As_on_" + asOnDate.format(DISPLAY));
+
+        // The district PDF exports read their rows and State name from the session; swap them for this call only.
+        String[] keys = districtKeys(component);
+        String[] sessionKeys = {keys[0], keys[1], "stateName", "Wonership", "legacyRevenueStateId", "legacyRevenueStateName"};
+        Object[] previous = new Object[sessionKeys.length];
+        for (int i = 0; i < sessionKeys.length; i++) {
+            previous[i] = session.getAttribute(sessionKeys[i]);
+        }
+        session.setAttribute(keys[0], snapshot.getDistrictList());
+        session.setAttribute(keys[1], snapshot.getStateTotal());
+        session.setAttribute("stateName", snapshot.getStateName());
+        restore(session, "Wonership", ownership(component, snapshot));
+        session.removeAttribute("legacyRevenueStateId");
+        session.setAttribute("legacyRevenueStateName", snapshot.getStateName());
+        try {
+            switch (component) {
+                case CLR: districtLevelControllerPdf.getDistrictClrPDF(response, session); break;
+                case AADHAAR: districtLevelControllerPdf.getAadharpdf(response, session); break;
+                case MAP: districtLevelControllerPdf.getMAPNewPdf(response, session); break;
+                case MRR: districtLevelControllerPdf.getMRRPdf(response, session); break;
+                case SURVEY: districtLevelControllerPdf.getSurveyNewpdf(response, session); break;
+                case RCMS: districtLevelControllerPdf.getRCMSpdf(response, session); break;
+                case LEGACY: districtLevelControllerPdf.getDistrictLegacyDigitizationPdf(response, session); break;
+                case SRO_MODERNIZATION: districtLevelControllerPdf.getDistrictSroModernizationPdf(response, session); break;
+                case LEGACY_REVENUE: districtLevelControllerPdf.getDistrictLegacyRevenuePdf(response, session); break;
+                default: throw new IllegalArgumentException(component + " has no district-wise report");
+            }
+        } finally {
+            for (int i = 0; i < sessionKeys.length; i++) {
+                restore(session, sessionKeys[i], previous[i]);
+            }
         }
     }
 

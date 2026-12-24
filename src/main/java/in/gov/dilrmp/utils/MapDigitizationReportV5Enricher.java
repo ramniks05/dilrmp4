@@ -35,12 +35,20 @@ public class MapDigitizationReportV5Enricher {
     }
 
     public void enrichDistrictReports(List<DistrictMapDigitizationReport> reports, Integer stateLgdCode) {
-        Map<Long, Integer> damagedByDistrictId = toLongMap(
-                districtMISDataEntryRepository.sumDamagedMissingMapsByDistrictForStateLgd(stateLgdCode));
+        enrichDistrictReports(reports, toLongMap(
+                districtMISDataEntryRepository.sumDamagedMissingMapsByDistrictForStateLgd(stateLgdCode)));
+    }
+
+    /** Same as {@link #enrichDistrictReports(List, Integer)} with damaged/missing maps already resolved as on a date. */
+    public void enrichDistrictReports(List<DistrictMapDigitizationReport> reports, Map<Long, Integer> damagedByDistrictId) {
         reports.forEach(report -> {
             int damaged = damagedByDistrictId.getOrDefault(report.getDistrictId(), 0);
             applyV5CadastralMetrics(report, damaged);
         });
+    }
+
+    public void applyDamagedMissingMaps(MapDigitizationReport report, int damagedMissing) {
+        applyV5CadastralMetrics(report, damagedMissing);
     }
 
     private void enrichStateReport(MapDigitizationReport report, Map<Integer, Integer> damagedByStateLgd) {

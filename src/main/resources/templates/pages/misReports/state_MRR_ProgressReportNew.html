@@ -377,46 +377,46 @@
                                 </tr>
                                 </thead>
                                 <thead>
-                                <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="MRR" data-hl="N" data-hid="999">
                                     <td></td>
                                     <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalDistrict}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalTehsils}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingMrrSanctioned}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.mrrSanctionedPercent}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingMrrCompleted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.mrrCompletedOutOfTotalTehsilsPercent}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.mrrCompleted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.mrrCompletedOutOfSanctionedPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${grandTotal.formattingTotalDistrict}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${grandTotal.formattingTotalTehsils}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingMrrSanctioned" th:text="${grandTotal.formattingMrrSanctioned}" style="font-weight: bold;"></td>
+                                    <td data-hf="mrrSanctionedPercent" th:text="${grandTotal.mrrSanctionedPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingMrrCompleted" th:text="${grandTotal.formattingMrrCompleted}" style="font-weight: bold;"></td>
+                                    <td data-hf="mrrCompletedOutOfTotalTehsilsPercent" th:text="${grandTotal.mrrCompletedOutOfTotalTehsilsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="mrrCompleted" th:text="${grandTotal.mrrCompleted}" style="font-weight: bold;"></td>
+                                    <td data-hf="mrrCompletedOutOfSanctionedPercent" th:text="${grandTotal.mrrCompletedOutOfSanctionedPercent}" style="font-weight: bold;"></td>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:each="report, status : ${mrrViewReportList}" th:if="${report != null && report.stateId != 999}">
+                                <tr th:each="report, status : ${mrrViewReportList}" th:if="${report != null && report.stateId != 999}" data-hc="MRR" th:attr="data-hl='S',data-hid=${report.stateId}">
                                     <td th:text="${status.count}"></td>
-                                    <td><a th:unless="${hideStateLinks}" th:href="@{/physicalProgressReports/mrr/district-level/{stateId}(stateId=${report.stateId})}" th:text="${report.stateName}"></a><span th:if="${hideStateLinks}" th:text="${report.stateName}"></span></td>
-                                    <td th:text="${report.formattingTotalDistrict}"></td>
-                                    <td th:text="${report.formattingTotalTehsils}"></td>
-                                    <td th:text="${report.formattingMrrSanctioned}"></td>
-                                    <td th:text="${report.mrrSanctionedPercent}"></td>
-                                    <td th:text="${report.formattingMrrCompleted}"></td>
-                                    <td th:text="${report.mrrCompletedOutOfTotalTehsilsPercent}"></td>
-                                    <td th:text="${report.formattingMrrCompleted}"></td>
-                                    <td th:text="${report.mrrCompletedOutOfSanctionedPercent}"></td>
+                                    <td><a th:unless="${hideStateLinks}" th:href="@{/physicalProgressReports/mrr/district-level/{stateId}(stateId=${report.stateId})}" th:text="${report.stateName}"></a><span th:if="${hideStateLinks}" th:text="${report.stateName}" th:attr="data-state-id=${report.stateId}"></span></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${report.formattingTotalDistrict}"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${report.formattingTotalTehsils}"></td>
+                                    <td data-hf="formattingMrrSanctioned" th:text="${report.formattingMrrSanctioned}"></td>
+                                    <td data-hf="mrrSanctionedPercent" th:text="${report.mrrSanctionedPercent}"></td>
+                                    <td data-hf="formattingMrrCompleted" th:text="${report.formattingMrrCompleted}"></td>
+                                    <td data-hf="mrrCompletedOutOfTotalTehsilsPercent" th:text="${report.mrrCompletedOutOfTotalTehsilsPercent}"></td>
+                                    <td data-hf="formattingMrrCompleted" th:text="${report.formattingMrrCompleted}"></td>
+                                    <td data-hf="mrrCompletedOutOfSanctionedPercent" th:text="${report.mrrCompletedOutOfSanctionedPercent}"></td>
                                 </tr>
                                 </tbody>
 
                                 <tfoot>
-                                <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="MRR" data-hl="N" data-hid="999">
                                     <td></td>
                                     <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalDistrict}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalTehsils}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingMrrSanctioned}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.mrrSanctionedPercent}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingMrrCompleted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.mrrCompletedOutOfTotalTehsilsPercent}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.mrrCompleted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.mrrCompletedOutOfSanctionedPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${grandTotal.formattingTotalDistrict}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${grandTotal.formattingTotalTehsils}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingMrrSanctioned" th:text="${grandTotal.formattingMrrSanctioned}" style="font-weight: bold;"></td>
+                                    <td data-hf="mrrSanctionedPercent" th:text="${grandTotal.mrrSanctionedPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingMrrCompleted" th:text="${grandTotal.formattingMrrCompleted}" style="font-weight: bold;"></td>
+                                    <td data-hf="mrrCompletedOutOfTotalTehsilsPercent" th:text="${grandTotal.mrrCompletedOutOfTotalTehsilsPercent}" style="font-weight: bold;"></td>
+                                    <td data-hf="mrrCompleted" th:text="${grandTotal.mrrCompleted}" style="font-weight: bold;"></td>
+                                    <td data-hf="mrrCompletedOutOfSanctionedPercent" th:text="${grandTotal.mrrCompletedOutOfSanctionedPercent}" style="font-weight: bold;"></td>
                                 </tr>
 
                                 </tfoot>

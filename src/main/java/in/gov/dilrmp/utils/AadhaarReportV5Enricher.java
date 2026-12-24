@@ -34,10 +34,17 @@ public class AadhaarReportV5Enricher {
     }
 
     public void enrichDistrictReports(List<DistrictLinkedAadhaarViewReport> reports, Long stateId) {
-        Map<Long, Integer> addressByDistrict = toLongMap(
-                districtMISDataEntryRepository.sumRorLinkedWithAddressByDistrictForStateId(stateId));
-        Map<Long, int[]> landByDistrict = toLandOwnerMap(
-                districtMISDataEntryRepository.sumLandOwnerLinkageByDistrictForStateId(stateId));
+        enrichDistrictReports(reports,
+                toLongMap(districtMISDataEntryRepository.sumRorLinkedWithAddressByDistrictForStateId(stateId)),
+                toLandOwnerMap(districtMISDataEntryRepository.sumLandOwnerLinkageByDistrictForStateId(stateId)));
+    }
+
+    /**
+     * Same as {@link #enrichDistrictReports(List, Long)} with values already resolved as on a date.
+     * landByDistrict values: [totalLandOwners, aadhaar, mobile, address].
+     */
+    public void enrichDistrictReports(List<DistrictLinkedAadhaarViewReport> reports,
+                                      Map<Long, Integer> addressByDistrict, Map<Long, int[]> landByDistrict) {
         reports.forEach(report -> {
             applyAddressMetrics(report, addressByDistrict.getOrDefault(report.getDistrictId(), 0));
             applyLandOwnerMetrics(report, landByDistrict.getOrDefault(report.getDistrictId(), zeros()));
@@ -51,6 +58,12 @@ public class AadhaarReportV5Enricher {
             applyAddressMetrics(report, addressByState.getOrDefault(stateId, 0));
             applyLandOwnerMetrics(report, landByState.getOrDefault(stateId, zeros()));
         });
+    }
+
+    /** land: [totalLandOwners, aadhaar, mobile, address]. */
+    public void applyStateTotals(LinkedAadharViewReport report, int linkedWithAddress, int[] land) {
+        applyAddressMetrics(report, linkedWithAddress);
+        applyLandOwnerMetrics(report, land);
     }
 
     private void enrichStateAddress(LinkedAadharViewReport report, Map<Long, Integer> byStateId) {

@@ -60,7 +60,7 @@
                                 </h3>
                             </div>
 
-                            <div class="table-responsive text-nowrap">
+                            <div class="table-responsive text-nowrap" th:fragment="reportTable">
                                 <table id="example2" class="table table-bordered  table-striped-columns table-success table-striped  table-responsive">
                                     <thead class="card-info wrap-text" style="background-color: var(--dilrmp-th-bg); color: var(--dilrmp-th-text)">
                                     <tr>
@@ -145,36 +145,36 @@
                                     </tr>
                                     </thead>
                                     <thead>
-                                    <tr th:each="grandTotal : ${stateClrData}">
+                                    <tr th:each="grandTotal : ${stateClrData}" data-hc="CLR" th:attr="data-hl='S',data-hid=${grandTotal.stateId}">
                                         <td></td>
                                         <td style="font-weight: bold;">Grand Total</td>
-                                        <td th:text="${grandTotal.totalTehsils != null ? grandTotal.totalTehsils : 0}"
+                                        <td data-hf="totalTehsils" th:text="${grandTotal.totalTehsils != null ? grandTotal.totalTehsils : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalVillages != null ? grandTotal.totalVillages : 0}"
+                                        <td data-hf="totalVillages" th:text="${grandTotal.totalVillages != null ? grandTotal.totalVillages : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalRor != null ? grandTotal.totalRor : 0}"
+                                        <td data-hf="totalRor" th:text="${grandTotal.totalRor != null ? grandTotal.totalRor : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorComputerized != null ? grandTotal.rorComputerized : 0}"
+                                        <td data-hf="rorComputerized" th:text="${grandTotal.rorComputerized != null ? grandTotal.rorComputerized : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorComputerizedPercent != null ? grandTotal.rorComputerizedPercent : 0.0}"
+                                        <td data-hf="rorComputerizedPercent" th:text="${grandTotal.rorComputerizedPercent != null ? grandTotal.rorComputerizedPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorWithCadastralMap != null ? grandTotal.rorWithCadastralMap : 0}"
+                                        <td data-hf="rorWithCadastralMap" th:text="${grandTotal.rorWithCadastralMap != null ? grandTotal.rorWithCadastralMap : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorWithCadastralMapPercent != null ? grandTotal.rorWithCadastralMapPercent : 0.0}"
+                                        <td data-hf="rorWithCadastralMapPercent" th:text="${grandTotal.rorWithCadastralMapPercent != null ? grandTotal.rorWithCadastralMapPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.villagesClrCompleted != null ? grandTotal.villagesClrCompleted : 0}"
+                                        <td data-hf="villagesClrCompleted" th:text="${grandTotal.villagesClrCompleted != null ? grandTotal.villagesClrCompleted : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.clrCompletionPercent != null ? grandTotal.clrCompletionPercent : 0.0}"
+                                        <td data-hf="clrCompletionPercent" th:text="${grandTotal.clrCompletionPercent != null ? grandTotal.clrCompletionPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalLandOwners != null ? grandTotal.totalLandOwners : 0}"
+                                        <td data-hf="totalLandOwners" th:text="${grandTotal.totalLandOwners != null ? grandTotal.totalLandOwners : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.districtsWithGenderBasedOwnership != null ? grandTotal.districtsWithGenderBasedOwnership : 0}"
+                                        <td data-hf="districtsWithGenderBasedOwnership" th:text="${grandTotal.districtsWithGenderBasedOwnership != null ? grandTotal.districtsWithGenderBasedOwnership : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalMaleLandOwners != null ? grandTotal.totalMaleLandOwners : 0}"
+                                        <td data-hf="totalMaleLandOwners" th:text="${grandTotal.totalMaleLandOwners != null ? grandTotal.totalMaleLandOwners : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalFemaleLandOwners != null ? grandTotal.totalFemaleLandOwners : 0}"
+                                        <td data-hf="totalFemaleLandOwners" th:text="${grandTotal.totalFemaleLandOwners != null ? grandTotal.totalFemaleLandOwners : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalOwners != null ? grandTotal.totalOwners : 0}"
+                                        <td data-hf="totalOwners" th:text="${grandTotal.totalOwners != null ? grandTotal.totalOwners : 0}"
                                             style="font-weight: bold;"></td>
                                         <td></td>
                                         <td></td>
@@ -189,65 +189,65 @@
                                     </thead>
 
                                     <tbody>
-                                    <tr th:each="report,status : ${districtClrData}">
+                                    <tr th:each="report,status : ${districtClrData}" data-hc="CLR" th:attr="data-hl='D',data-hid=${report.districtId}">
                                         <td th:text="${status.count}"></td>
                                         <td th:text="${report.districtName.toUpperCase()}"></td>
-                                        <td th:text="${report.totalTehsils}"></td>
-                                        <td th:text="${report.totalVillages}"></td>
-                                        <td th:text="${report.totalRor}"></td>
-                                        <td th:text="${report.rorComputerized}"></td>
-                                        <td th:text="${report.rorComputerizedPercent != null ? (report.rorComputerizedPercent != 0 ? report.rorComputerizedPercent : 0.0) : 0.0}"></td>
-                                        <td th:text="${report.rorWithCadastralMap != null ? report.rorWithCadastralMap : 0}"></td>
-                                        <td th:text="${report.rorWithCadastralMapPercent != null ? report.rorWithCadastralMapPercent : 0.0}"></td>
-                                        <td th:text="${report.villagesClrCompleted}"></td>
-                                        <td th:text="${report.clrCompletionPercent != null ? (report.clrCompletionPercent != 0 ? report.clrCompletionPercent : 0.0) : 0.0}"></td>
-                                        <td th:text="${report.totalLandOwners}"></td>
-                                        <td th:text="${report.districtsWithGenderBasedOwnership}"></td>
-                                        <td th:text="${report.totalMaleLandOwners}"></td>
-                                        <td th:text="${report.totalFemaleLandOwners}"></td>
-                                        <td th:text="${report.totalOwners}"></td>
-                                        <td th:text="${report.rorAvailableOnline != null ? report.rorAvailableOnline : 'No'}"></td>
-                                        <td th:text="${report.digitallySignedRorAvailable != null ? report.digitallySignedRorAvailable : 'No'}"></td>
-                                        <td th:text="${report.digitallySignedRorLegallyValid != null ? report.digitallySignedRorLegallyValid : 'No'}"></td>
-                                        <td th:text="${report.onlineMutationFacility != null ? report.onlineMutationFacility : 'No'}"></td>
-                                        <td th:text="${report.autoTriggerMutation != null ? report.autoTriggerMutation : 'No'}"></td>
-                                        <td th:text="${report.autoMutationFacility != null ? report.autoMutationFacility : 'No'}"></td>
-                                        <td th:text="${report.landRecordsOnlineFromRegistrationSystem != null ? report.landRecordsOnlineFromRegistrationSystem : 'No'}"></td>
-                                        <td th:text="${report.revenueCourtProceedingsPaperless != null ? report.revenueCourtProceedingsPaperless : 'No'}"></td>
-                                        <td th:text="${report.caseFilingRedFlaggedInLandRecordsFromCivilCourts != null ? report.caseFilingRedFlaggedInLandRecordsFromCivilCourts : 'No'}"></td>
+                                        <td data-hf="totalTehsils" th:text="${report.totalTehsils}"></td>
+                                        <td data-hf="totalVillages" th:text="${report.totalVillages}"></td>
+                                        <td data-hf="totalRor" th:text="${report.totalRor}"></td>
+                                        <td data-hf="rorComputerized" th:text="${report.rorComputerized}"></td>
+                                        <td data-hf="rorComputerizedPercent" th:text="${report.rorComputerizedPercent != null ? (report.rorComputerizedPercent != 0 ? report.rorComputerizedPercent : 0.0) : 0.0}"></td>
+                                        <td data-hf="rorWithCadastralMap" th:text="${report.rorWithCadastralMap != null ? report.rorWithCadastralMap : 0}"></td>
+                                        <td data-hf="rorWithCadastralMapPercent" th:text="${report.rorWithCadastralMapPercent != null ? report.rorWithCadastralMapPercent : 0.0}"></td>
+                                        <td data-hf="villagesClrCompleted" th:text="${report.villagesClrCompleted}"></td>
+                                        <td data-hf="clrCompletionPercent" th:text="${report.clrCompletionPercent != null ? (report.clrCompletionPercent != 0 ? report.clrCompletionPercent : 0.0) : 0.0}"></td>
+                                        <td data-hf="totalLandOwners" th:text="${report.totalLandOwners}"></td>
+                                        <td data-hf="districtsWithGenderBasedOwnership" th:text="${report.districtsWithGenderBasedOwnership}"></td>
+                                        <td data-hf="totalMaleLandOwners" th:text="${report.totalMaleLandOwners}"></td>
+                                        <td data-hf="totalFemaleLandOwners" th:text="${report.totalFemaleLandOwners}"></td>
+                                        <td data-hf="totalOwners" th:text="${report.totalOwners}"></td>
+                                        <td data-hf="rorAvailableOnline" th:text="${report.rorAvailableOnline != null ? report.rorAvailableOnline : 'No'}"></td>
+                                        <td data-hf="digitallySignedRorAvailable" th:text="${report.digitallySignedRorAvailable != null ? report.digitallySignedRorAvailable : 'No'}"></td>
+                                        <td data-hf="digitallySignedRorLegallyValid" th:text="${report.digitallySignedRorLegallyValid != null ? report.digitallySignedRorLegallyValid : 'No'}"></td>
+                                        <td data-hf="onlineMutationFacility" th:text="${report.onlineMutationFacility != null ? report.onlineMutationFacility : 'No'}"></td>
+                                        <td data-hf="autoTriggerMutation" th:text="${report.autoTriggerMutation != null ? report.autoTriggerMutation : 'No'}"></td>
+                                        <td data-hf="autoMutationFacility" th:text="${report.autoMutationFacility != null ? report.autoMutationFacility : 'No'}"></td>
+                                        <td data-hf="landRecordsOnlineFromRegistrationSystem" th:text="${report.landRecordsOnlineFromRegistrationSystem != null ? report.landRecordsOnlineFromRegistrationSystem : 'No'}"></td>
+                                        <td data-hf="revenueCourtProceedingsPaperless" th:text="${report.revenueCourtProceedingsPaperless != null ? report.revenueCourtProceedingsPaperless : 'No'}"></td>
+                                        <td data-hf="caseFilingRedFlaggedInLandRecordsFromCivilCourts" th:text="${report.caseFilingRedFlaggedInLandRecordsFromCivilCourts != null ? report.caseFilingRedFlaggedInLandRecordsFromCivilCourts : 'No'}"></td>
                                     </tr>
                                     </tbody>
                                     <tfoot>
-                                    <tr th:each="grandTotal : ${stateClrData}">
+                                    <tr th:each="grandTotal : ${stateClrData}" data-hc="CLR" th:attr="data-hl='S',data-hid=${grandTotal.stateId}">
                                         <td></td>
                                         <td style="font-weight: bold;">Grand Total</td>
-                                        <td th:text="${grandTotal.totalTehsils != null ? grandTotal.totalTehsils : 0}"
+                                        <td data-hf="totalTehsils" th:text="${grandTotal.totalTehsils != null ? grandTotal.totalTehsils : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalVillages != null ? grandTotal.totalVillages : 0}"
+                                        <td data-hf="totalVillages" th:text="${grandTotal.totalVillages != null ? grandTotal.totalVillages : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalRor != null ? grandTotal.totalRor : 0}"
+                                        <td data-hf="totalRor" th:text="${grandTotal.totalRor != null ? grandTotal.totalRor : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorComputerized != null ? grandTotal.rorComputerized : 0}"
+                                        <td data-hf="rorComputerized" th:text="${grandTotal.rorComputerized != null ? grandTotal.rorComputerized : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorComputerizedPercent != null ? grandTotal.rorComputerizedPercent : 0.0}"
+                                        <td data-hf="rorComputerizedPercent" th:text="${grandTotal.rorComputerizedPercent != null ? grandTotal.rorComputerizedPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorWithCadastralMap != null ? grandTotal.rorWithCadastralMap : 0}"
+                                        <td data-hf="rorWithCadastralMap" th:text="${grandTotal.rorWithCadastralMap != null ? grandTotal.rorWithCadastralMap : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorWithCadastralMapPercent != null ? grandTotal.rorWithCadastralMapPercent : 0.0}"
+                                        <td data-hf="rorWithCadastralMapPercent" th:text="${grandTotal.rorWithCadastralMapPercent != null ? grandTotal.rorWithCadastralMapPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.villagesClrCompleted != null ? grandTotal.villagesClrCompleted : 0}"
+                                        <td data-hf="villagesClrCompleted" th:text="${grandTotal.villagesClrCompleted != null ? grandTotal.villagesClrCompleted : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.clrCompletionPercent != null ? grandTotal.clrCompletionPercent : 0.0}"
+                                        <td data-hf="clrCompletionPercent" th:text="${grandTotal.clrCompletionPercent != null ? grandTotal.clrCompletionPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalLandOwners != null ? grandTotal.totalLandOwners : 0}"
+                                        <td data-hf="totalLandOwners" th:text="${grandTotal.totalLandOwners != null ? grandTotal.totalLandOwners : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.districtsWithGenderBasedOwnership != null ? grandTotal.districtsWithGenderBasedOwnership : 0}"
+                                        <td data-hf="districtsWithGenderBasedOwnership" th:text="${grandTotal.districtsWithGenderBasedOwnership != null ? grandTotal.districtsWithGenderBasedOwnership : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalMaleLandOwners != null ? grandTotal.totalMaleLandOwners : 0}"
+                                        <td data-hf="totalMaleLandOwners" th:text="${grandTotal.totalMaleLandOwners != null ? grandTotal.totalMaleLandOwners : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalFemaleLandOwners != null ? grandTotal.totalFemaleLandOwners : 0}"
+                                        <td data-hf="totalFemaleLandOwners" th:text="${grandTotal.totalFemaleLandOwners != null ? grandTotal.totalFemaleLandOwners : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalOwners != null ? grandTotal.totalOwners : 0}"
+                                        <td data-hf="totalOwners" th:text="${grandTotal.totalOwners != null ? grandTotal.totalOwners : 0}"
                                             style="font-weight: bold;"></td>
                                         <td></td>
                                         <td></td>

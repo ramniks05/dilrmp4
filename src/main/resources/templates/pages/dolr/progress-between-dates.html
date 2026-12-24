@@ -1,0 +1,195 @@
+<div th:fragment="progress-between-dates">
+    <style>
+        .pbd-table th, .pbd-table td { vertical-align: middle; white-space: nowrap; }
+        .pbd-table thead th { background: #fff4d6; }
+        .pbd-table tr.pbd-total td { background: #ebebeb; font-weight: 600; }
+        .pbd-table td.pbd-name { text-align: left; white-space: normal; min-width: 160px; }
+        .pbd-up { color: #007832; font-weight: 600; }
+        .pbd-down { color: #be1e1e; font-weight: 600; }
+        .pbd-section { font-size: 1rem; font-weight: 600; color: #173e78; margin: 18px 0 6px; }
+        .pbd-link { cursor: pointer; color: #0b5ed7; text-decoration: underline; }
+    </style>
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title" style="font-size: 1.125rem">Physical Progress between Dates</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="pbdForm" class="form-row align-items-end mb-2"
+                                  hx-get="/dolr/progress-between-dates"
+                                  hx-target="#content"
+                                  hx-swap="innerHTML"
+                                  hx-push-url="false">
+                                <div class="col-md-2 mb-2">
+                                    <label for="pbdFrom">From Date</label>
+                                    <input type="date" id="pbdFrom" name="fromDate" class="form-control"
+                                           th:value="${report.fromDate}"
+                                           th:attr="min=${report.minDate}, max=${report.maxDate}" required>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label for="pbdTo">To Date</label>
+                                    <input type="date" id="pbdTo" name="toDate" class="form-control"
+                                           th:value="${report.toDate}"
+                                           th:attr="min=${report.minDate}, max=${report.maxDate}" required>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label for="pbdComponent">Component</label>
+                                    <select id="pbdComponent" name="component" class="form-control">
+                                        <option value="ALL" th:selected="${report.component == 'ALL'}">All Components</option>
+                                        <option th:each="c : ${components}" th:value="${c.key}" th:text="${c.title}"
+                                                th:selected="${report.component == c.key}">Component</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label for="pbdState">State / UT</label>
+                                    <select id="pbdState" name="stateId" class="form-control"
+                                            onchange="document.getElementById('pbdDistrict').value=''; htmx.trigger('#pbdForm', 'submit');">
+                                        <option value="">All States / UTs</option>
+                                        <option th:each="s : ${states}" th:value="${s.id}" th:text="${s.name}"
+                                                th:selected="${report.stateId == s.id}">State</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label for="pbdDistrict">District</label>
+                                    <select id="pbdDistrict" name="districtId" class="form-control"
+                                            th:disabled="${report.stateId == null}"
+                                            onchange="htmx.trigger('#pbdForm', 'submit');">
+                                        <option value="" th:text="${report.stateId == null} ? 'Select a State first' : 'All Districts'">All Districts</option>
+                                        <option th:each="d : ${districts}" th:value="${d.id}" th:text="${d.name}"
+                                                th:selected="${report.districtId == d.id}">District</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <button type="submit" class="btn btn-primary">Show</button>
+                                    <a class="btn btn-outline-danger ml-1"
+                                       th:href="@{/dolr/progress-between-dates/pdf(fromDate=${report.fromDate},toDate=${report.toDate},component=${report.component},stateId=${report.stateId},districtId=${report.districtId})}"
+                                       target="_blank" title="Download PDF">
+                                        <img th:src="@{/images/pdf.png}" alt="PDF" width="24" height="24"> PDF
+                                    </a>
+                                </div>
+                            </form>
+
+                            <nav aria-label="breadcrumb">
+                                <ol class="breadcrumb py-1 px-2 mb-2" style="font-size: 13px;">
+                                    <li class="breadcrumb-item">
+                                        <span th:if="${report.stateId == null}">All States / UTs</span>
+                                        <a th:unless="${report.stateId == null}" class="pbd-link" hx-target="#content" hx-swap="innerHTML"
+                                           th:hx-get="@{/dolr/progress-between-dates(fromDate=${report.fromDate},toDate=${report.toDate},component=${report.component})}">All States / UTs</a>
+                                    </li>
+                                    <li class="breadcrumb-item" th:if="${report.stateId != null}">
+                                        <span th:if="${report.districtId == null}" th:text="${report.stateName}">State</span>
+                                        <a th:unless="${report.districtId == null}" class="pbd-link" hx-target="#content" hx-swap="innerHTML"
+                                           th:hx-get="@{/dolr/progress-between-dates(fromDate=${report.fromDate},toDate=${report.toDate},component=${report.component},stateId=${report.stateId})}"
+                                           th:text="${report.stateName}">State</a>
+                                    </li>
+                                    <li class="breadcrumb-item active" th:if="${report.districtId != null}" th:text="${report.districtName}">District</li>
+                                </ol>
+                            </nav>
+
+                            <h5 class="text-center mb-0" th:text="${report.title}">Title</h5>
+                            <p class="text-center text-muted mb-1" th:text="${report.scope}">Scope</p>
+                            <p class="text-center small text-muted mb-2" th:if="${report.level.name() == 'STATES'}">
+                                Click a State / UT name to see its district-wise progress.
+                            </p>
+                            <p class="text-center small text-muted mb-2" th:if="${report.level.name() == 'DISTRICTS'}">
+                                Click a District name (or pick it in the District filter) for a single-district report.
+                            </p>
+
+                            <!-- State-wise or district-wise: one table per component -->
+                            <th:block th:if="${report.level.name() != 'DISTRICT'}">
+                                <div th:each="t : ${report.tables}">
+                                    <div class="pbd-section" th:text="${t.title}">Component</div>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-sm text-center pbd-table" style="font-size: 12.5px;">
+                                            <thead>
+                                            <tr>
+                                                <th rowspan="2">S. No</th>
+                                                <th rowspan="2" th:text="${report.level.name() == 'STATES'} ? 'State / UT' : 'District'">Name</th>
+                                                <th th:each="ind : ${t.indicators}" colspan="3" th:text="${ind.label}" style="white-space: normal;">Indicator</th>
+                                            </tr>
+                                            <tr>
+                                                <th:block th:each="ind : ${t.indicators}">
+                                                    <th th:text="'As on ' + ${report.fromLabel}">From</th>
+                                                    <th th:text="'As on ' + ${report.toLabel}">To</th>
+                                                    <th>Progress</th>
+                                                </th:block>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <tr th:each="row : ${t.rows}">
+                                                <td th:text="${row.sno}">1</td>
+                                                <td class="pbd-name">
+                                                    <a th:if="${report.level.name() == 'STATES'}" class="pbd-link"
+                                                       hx-target="#content" hx-swap="innerHTML"
+                                                       th:hx-get="@{/dolr/progress-between-dates(fromDate=${report.fromDate},toDate=${report.toDate},component=${report.component},stateId=${row.id})}"
+                                                       th:text="${row.displayName}">State</a>
+                                                    <a th:if="${report.level.name() == 'DISTRICTS'}" class="pbd-link"
+                                                       hx-target="#content" hx-swap="innerHTML"
+                                                       th:hx-get="@{/dolr/progress-between-dates(fromDate=${report.fromDate},toDate=${report.toDate},component=${report.component},stateId=${report.stateId},districtId=${row.id})}"
+                                                       th:text="${row.displayName}">District</a>
+                                                </td>
+                                                <th:block th:each="c : ${row.cells}">
+                                                    <td class="text-right" th:text="${c.from}">0</td>
+                                                    <td class="text-right" th:text="${c.to}">0</td>
+                                                    <td class="text-right"
+                                                        th:classappend="${c.sign > 0} ? 'pbd-up' : (${c.sign < 0} ? 'pbd-down' : '')"
+                                                        th:text="${c.progress}">0</td>
+                                                </th:block>
+                                            </tr>
+                                            <tr class="pbd-total">
+                                                <td></td>
+                                                <td class="pbd-name" th:text="${t.total.displayName}">Total</td>
+                                                <th:block th:each="c : ${t.total.cells}">
+                                                    <td class="text-right" th:text="${c.from}">0</td>
+                                                    <td class="text-right" th:text="${c.to}">0</td>
+                                                    <td class="text-right"
+                                                        th:classappend="${c.sign > 0} ? 'pbd-up' : (${c.sign < 0} ? 'pbd-down' : '')"
+                                                        th:text="${c.progress}">0</td>
+                                                </th:block>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </th:block>
+
+                            <!-- Single district: one row per indicator -->
+                            <div class="table-responsive" th:if="${report.level.name() == 'DISTRICT'}">
+                                <table class="table table-bordered table-sm text-center pbd-table" style="font-size: 13px;">
+                                    <thead>
+                                    <tr>
+                                        <th>Component</th>
+                                        <th>Indicator</th>
+                                        <th th:text="'As on ' + ${report.fromLabel}">From</th>
+                                        <th th:text="'As on ' + ${report.toLabel}">To</th>
+                                        <th>Progress</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <th:block th:each="t : ${report.tables}">
+                                        <tr th:each="ind, st : ${t.indicators}" th:with="c=${t.rows[0].cells[st.index]}">
+                                            <td th:if="${st.first}" th:rowspan="${st.size}" class="pbd-name font-weight-bold" th:text="${t.title}">Component</td>
+                                            <td class="pbd-name" th:text="${ind.label}">Indicator</td>
+                                            <td class="text-right" th:text="${c.from}">0</td>
+                                            <td class="text-right" th:text="${c.to}">0</td>
+                                            <td class="text-right"
+                                                th:classappend="${c.sign > 0} ? 'pbd-up' : (${c.sign < 0} ? 'pbd-down' : '')"
+                                                th:text="${c.progress}">0</td>
+                                        </tr>
+                                    </th:block>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <p class="small text-muted mt-2 mb-0" th:text="${report.note}">Note</p>
+                            <p class="small text-danger mb-0" th:if="${report.missingNote != null}" th:text="${report.missingNote}">Missing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

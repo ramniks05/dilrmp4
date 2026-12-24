@@ -39,8 +39,12 @@ public class ClrReportV5Enricher {
     }
 
     public void enrichDistrictReports(List<DistrictClrReportView> reports, Long stateId) {
-        Map<Long, Integer> byDistrictId = toLongMap(
-                districtMISDataEntryRepository.sumRorWithCadastralMapByDistrictForStateId(stateId));
+        enrichDistrictReports(reports, stateId, toLongMap(
+                districtMISDataEntryRepository.sumRorWithCadastralMapByDistrictForStateId(stateId)));
+    }
+
+    /** Same as {@link #enrichDistrictReports(List, Long)} with RoR-with-map values already resolved as on a date. */
+    public void enrichDistrictReports(List<DistrictClrReportView> reports, Long stateId, Map<Long, Integer> byDistrictId) {
         var stateMis = stateMISDataEntryRepository.findByState_Id(stateId);
         String autoMutation = yesNoFromBoolean(stateMis != null ? stateMis.getAutoMutationFacility() : null);
         reports.forEach(report -> {
@@ -58,6 +62,10 @@ public class ClrReportV5Enricher {
             applyV5RorMetrics(report, withMap);
             report.setAutoMutationFacility(autoMutationByState.getOrDefault(stateId, "NO"));
         });
+    }
+
+    public void applyRorWithCadastralMap(StateClrReportView report, int withCadastralMap) {
+        applyV5RorMetrics(report, withCadastralMap);
     }
 
     private void enrichStateReport(StateClrReportView report, Map<Long, Integer> byStateId) {

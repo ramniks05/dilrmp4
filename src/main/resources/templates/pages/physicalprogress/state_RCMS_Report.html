@@ -433,101 +433,101 @@ state_Survey_ProgresReportNew<!DOCTYPE html>
                                     </thead>
                                     <tbody>
                                     <tr th:each="report, status : ${rcmsReportList}"
-                                        th:if="${report != null && report.stateId != 999}">
+                                        th:if="${report != null && report.stateId != 999}" data-hc="RCMS" th:attr="data-hl='S',data-hid=${report.stateId}">
                                         <td th:text="${status.count}"></td>
                                         <td>
                                             <a th:unless="${hideStateLinks}"
                                                th:href="@{/physicalProgressReports/rcms/district-level/{stateId}(stateId=${report.stateId})}"
                                                th:text="${report.stateName}"></a>
-                                            <span th:if="${hideStateLinks}" th:text="${report.stateName}"></span></td>
-                                        <td th:text="${report.totalDistrict}"></td>
-                                        <td th:text="${report.totalTehsils}"></td>
-                                        <td th:text="${report.totalRevenueCourts}"></td>
-                                        <td th:text="${report.revenueCourtsComputerized}"></td>
-                                        <td th:text="${report.revenueCourtsComputerizedPercent}"></td>
-                                        <td th:text="${report.eRcmsAvailable}"></td>
-                                        <td th:text="${report.affidavitFilingOnline}"></td>
-                                        <td th:text="${report.causeListGenerationOnline}"></td>
-                                        <td th:text="${report.noticeToDefendantsOnline}"></td>
-                                        <td th:text="${report.counterAffidavitFilingOnline}"></td>
-                                        <td th:text="${report.proceedingsTypingDirectlyOnline}"></td>
-                                        <td th:text="${report.uploadingRevenueCourtOrdersOnline}"></td>
-                                        <td th:text="${report.landRecordsOnlineFromRevenueCourtSystem}"></td>
-                                        <td th:text="${report.revenueCourtProceedingsPaperless}"></td>
-                                        <td th:text="${report.landRecordsOnlineForCivilCourts}"></td>
-                                        <td th:text="${report.caseFilingRedFlaggedInLandRecordsFromCivilCourts}"></td>
-                                        <td th:text="${report.caseFilingRedFlaggedInLandRecords}"></td>
+                                            <span th:if="${hideStateLinks}" th:text="${report.stateName}" th:attr="data-state-id=${report.stateId}"></span></td>
+                                        <td data-hf="totalDistrict" th:text="${report.totalDistrict}"></td>
+                                        <td data-hf="totalTehsils" th:text="${report.totalTehsils}"></td>
+                                        <td data-hf="totalRevenueCourts" th:text="${report.totalRevenueCourts}"></td>
+                                        <td data-hf="revenueCourtsComputerized" th:text="${report.revenueCourtsComputerized}"></td>
+                                        <td data-hf="revenueCourtsComputerizedPercent" th:text="${report.revenueCourtsComputerizedPercent}"></td>
+                                        <td data-hf="eRcmsAvailable" th:text="${report.eRcmsAvailable}"></td>
+                                        <td data-hf="affidavitFilingOnline" th:text="${report.affidavitFilingOnline}"></td>
+                                        <td data-hf="causeListGenerationOnline" th:text="${report.causeListGenerationOnline}"></td>
+                                        <td data-hf="noticeToDefendantsOnline" th:text="${report.noticeToDefendantsOnline}"></td>
+                                        <td data-hf="counterAffidavitFilingOnline" th:text="${report.counterAffidavitFilingOnline}"></td>
+                                        <td data-hf="proceedingsTypingDirectlyOnline" th:text="${report.proceedingsTypingDirectlyOnline}"></td>
+                                        <td data-hf="uploadingRevenueCourtOrdersOnline" th:text="${report.uploadingRevenueCourtOrdersOnline}"></td>
+                                        <td data-hf="landRecordsOnlineFromRevenueCourtSystem" th:text="${report.landRecordsOnlineFromRevenueCourtSystem}"></td>
+                                        <td data-hf="revenueCourtProceedingsPaperless" th:text="${report.revenueCourtProceedingsPaperless}"></td>
+                                        <td data-hf="landRecordsOnlineForCivilCourts" th:text="${report.landRecordsOnlineForCivilCourts}"></td>
+                                        <td data-hf="caseFilingRedFlaggedInLandRecordsFromCivilCourts" th:text="${report.caseFilingRedFlaggedInLandRecordsFromCivilCourts}"></td>
+                                        <td data-hf="caseFilingRedFlaggedInLandRecords" th:text="${report.caseFilingRedFlaggedInLandRecords}"></td>
                                     </tr>
 
-                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="RCMS" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalDistrict}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalTehsils}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalRevenueCourts}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtsComputerized}"
+                                        <td data-hf="totalDistrict" th:text="${grandTotal.totalDistrict}" style="font-weight: bold;"></td>
+                                        <td data-hf="totalTehsils" th:text="${grandTotal.totalTehsils}" style="font-weight: bold;"></td>
+                                        <td data-hf="totalRevenueCourts" th:text="${grandTotal.totalRevenueCourts}" style="font-weight: bold;"></td>
+                                        <td data-hf="revenueCourtsComputerized" th:text="${grandTotal.revenueCourtsComputerized}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtsComputerizedPercent}"
+                                        <td data-hf="revenueCourtsComputerizedPercent" th:text="${grandTotal.revenueCourtsComputerizedPercent}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.eRcmsAvailable}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.affidavitFilingOnline}"
+                                        <td data-hf="eRcmsAvailable" th:text="${grandTotal.eRcmsAvailable}" style="font-weight: bold;"></td>
+                                        <td data-hf="affidavitFilingOnline" th:text="${grandTotal.affidavitFilingOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.causeListGenerationOnline}"
+                                        <td data-hf="causeListGenerationOnline" th:text="${grandTotal.causeListGenerationOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.noticeToDefendantsOnline}"
+                                        <td data-hf="noticeToDefendantsOnline" th:text="${grandTotal.noticeToDefendantsOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.counterAffidavitFilingOnline}"
+                                        <td data-hf="counterAffidavitFilingOnline" th:text="${grandTotal.counterAffidavitFilingOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.proceedingsTypingDirectlyOnline}"
+                                        <td data-hf="proceedingsTypingDirectlyOnline" th:text="${grandTotal.proceedingsTypingDirectlyOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.uploadingRevenueCourtOrdersOnline}"
+                                        <td data-hf="uploadingRevenueCourtOrdersOnline" th:text="${grandTotal.uploadingRevenueCourtOrdersOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landRecordsOnlineFromRevenueCourtSystem}"
+                                        <td data-hf="landRecordsOnlineFromRevenueCourtSystem" th:text="${grandTotal.landRecordsOnlineFromRevenueCourtSystem}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtProceedingsPaperless}"
+                                        <td data-hf="revenueCourtProceedingsPaperless" th:text="${grandTotal.revenueCourtProceedingsPaperless}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landRecordsOnlineForCivilCourts}"
+                                        <td data-hf="landRecordsOnlineForCivilCourts" th:text="${grandTotal.landRecordsOnlineForCivilCourts}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts}"
+                                        <td data-hf="caseFilingRedFlaggedInLandRecordsFromCivilCourts" th:text="${grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.caseFilingRedFlaggedInLandRecords}"
+                                        <td data-hf="caseFilingRedFlaggedInLandRecords" th:text="${grandTotal.caseFilingRedFlaggedInLandRecords}"
                                             style="font-weight: bold;"></td>
                                     </tr>
                                     </tbody>
 
                                     <tfoot>
-                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="RCMS" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalDistrict}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalTehsils}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalRevenueCourts}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtsComputerized}"
+                                        <td data-hf="totalDistrict" th:text="${grandTotal.totalDistrict}" style="font-weight: bold;"></td>
+                                        <td data-hf="totalTehsils" th:text="${grandTotal.totalTehsils}" style="font-weight: bold;"></td>
+                                        <td data-hf="totalRevenueCourts" th:text="${grandTotal.totalRevenueCourts}" style="font-weight: bold;"></td>
+                                        <td data-hf="revenueCourtsComputerized" th:text="${grandTotal.revenueCourtsComputerized}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtsComputerizedPercent}"
+                                        <td data-hf="revenueCourtsComputerizedPercent" th:text="${grandTotal.revenueCourtsComputerizedPercent}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.eRcmsAvailable}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.affidavitFilingOnline}"
+                                        <td data-hf="eRcmsAvailable" th:text="${grandTotal.eRcmsAvailable}" style="font-weight: bold;"></td>
+                                        <td data-hf="affidavitFilingOnline" th:text="${grandTotal.affidavitFilingOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.causeListGenerationOnline}"
+                                        <td data-hf="causeListGenerationOnline" th:text="${grandTotal.causeListGenerationOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.noticeToDefendantsOnline}"
+                                        <td data-hf="noticeToDefendantsOnline" th:text="${grandTotal.noticeToDefendantsOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.counterAffidavitFilingOnline}"
+                                        <td data-hf="counterAffidavitFilingOnline" th:text="${grandTotal.counterAffidavitFilingOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.proceedingsTypingDirectlyOnline}"
+                                        <td data-hf="proceedingsTypingDirectlyOnline" th:text="${grandTotal.proceedingsTypingDirectlyOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.uploadingRevenueCourtOrdersOnline}"
+                                        <td data-hf="uploadingRevenueCourtOrdersOnline" th:text="${grandTotal.uploadingRevenueCourtOrdersOnline}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landRecordsOnlineFromRevenueCourtSystem}"
+                                        <td data-hf="landRecordsOnlineFromRevenueCourtSystem" th:text="${grandTotal.landRecordsOnlineFromRevenueCourtSystem}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtProceedingsPaperless}"
+                                        <td data-hf="revenueCourtProceedingsPaperless" th:text="${grandTotal.revenueCourtProceedingsPaperless}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landRecordsOnlineForCivilCourts}"
+                                        <td data-hf="landRecordsOnlineForCivilCourts" th:text="${grandTotal.landRecordsOnlineForCivilCourts}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts}"
+                                        <td data-hf="caseFilingRedFlaggedInLandRecordsFromCivilCourts" th:text="${grandTotal.caseFilingRedFlaggedInLandRecordsFromCivilCourts}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.caseFilingRedFlaggedInLandRecords}"
+                                        <td data-hf="caseFilingRedFlaggedInLandRecords" th:text="${grandTotal.caseFilingRedFlaggedInLandRecords}"
                                             style="font-weight: bold;"></td>
                                     </tr>
                                     </tfoot>

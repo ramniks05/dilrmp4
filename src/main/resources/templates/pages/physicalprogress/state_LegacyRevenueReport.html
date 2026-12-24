@@ -77,59 +77,59 @@
                                     </tr>
                                     </thead>
                                     <thead>
-                                    <tr class="grand-total-row" th:each="data : ${grandTotal}">
+                                    <tr class="grand-total-row" th:each="data : ${grandTotal}" data-hc="LEGACY_REVENUE" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td style="font-weight: bold;" th:text="${data.stateName}">Grand Total</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalDistrict}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalTehsils}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingDigitisedStateFundsPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.digitisedStateFundsPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingDilrmpSanctionedPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingDigitisedDilrmpFundsPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.digitisedDilrmpFundsPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalDigitisedPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.totalDigitisedPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.digitisedUptoYear != null and data.digitisedUptoYear != 0 ? data.digitisedUptoYear : ''}"></td>
+                                        <td data-hf="formattingTotalDistrict" style="font-weight: bold;" th:text="${data.formattingTotalDistrict}">0</td>
+                                        <td data-hf="formattingTotalTehsils" style="font-weight: bold;" th:text="${data.formattingTotalTehsils}">0</td>
+                                        <td data-hf="formattingTotalPages" style="font-weight: bold;" th:text="${data.formattingTotalPages}">0</td>
+                                        <td data-hf="formattingDigitisedStateFundsPages" style="font-weight: bold;" th:text="${data.formattingDigitisedStateFundsPages}">0</td>
+                                        <td data-hf="digitisedStateFundsPercent" style="font-weight: bold;" th:text="${data.digitisedStateFundsPercent}">0</td>
+                                        <td data-hf="formattingDilrmpSanctionedPages" style="font-weight: bold;" th:text="${data.formattingDilrmpSanctionedPages}">0</td>
+                                        <td data-hf="formattingDigitisedDilrmpFundsPages" style="font-weight: bold;" th:text="${data.formattingDigitisedDilrmpFundsPages}">0</td>
+                                        <td data-hf="digitisedDilrmpFundsPercent" style="font-weight: bold;" th:text="${data.digitisedDilrmpFundsPercent}">0</td>
+                                        <td data-hf="formattingTotalDigitisedPages" style="font-weight: bold;" th:text="${data.formattingTotalDigitisedPages}">0</td>
+                                        <td data-hf="totalDigitisedPercent" style="font-weight: bold;" th:text="${data.totalDigitisedPercent}">0</td>
+                                        <td data-hf="digitisedUptoYear" style="font-weight: bold;" th:text="${data.digitisedUptoYear != null and data.digitisedUptoYear != 0 ? data.digitisedUptoYear : ''}"></td>
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <tr th:each="data, iterator : ${legacyRevenueList}">
+                                    <tr th:each="data, iterator : ${legacyRevenueList}" data-hc="LEGACY_REVENUE" th:attr="data-hl='S',data-hid=${data.stateId}">
                                         <td th:text="${iterator.count}">1</td>
                                         <td>
                                             <a th:unless="${hideStateLinks}"
                                                th:href="@{/physicalProgressReports/legacy-revenue/district-level/{stateId}(stateId=${data.stateId})}"
                                                th:text="${data.stateName}">State</a>
-                                            <span th:if="${hideStateLinks}" th:text="${data.stateName}"></span>
+                                            <span th:if="${hideStateLinks}" th:text="${data.stateName}" th:attr="data-state-id=${data.stateId}"></span>
                                         </td>
-                                        <td th:text="${data.formattingTotalDistrict}">0</td>
-                                        <td th:text="${data.formattingTotalTehsils}">0</td>
-                                        <td th:text="${data.formattingTotalPages}">0</td>
-                                        <td th:text="${data.formattingDigitisedStateFundsPages}">0</td>
-                                        <td th:text="${data.digitisedStateFundsPercent}">0</td>
-                                        <td th:text="${data.formattingDilrmpSanctionedPages}">0</td>
-                                        <td th:text="${data.formattingDigitisedDilrmpFundsPages}">0</td>
-                                        <td th:text="${data.digitisedDilrmpFundsPercent}">0</td>
-                                        <td th:text="${data.formattingTotalDigitisedPages}">0</td>
-                                        <td th:text="${data.totalDigitisedPercent}">0</td>
-                                        <td th:text="${data.digitisedUptoYear != null and data.digitisedUptoYear != 0 ? data.digitisedUptoYear : ''}"></td>
+                                        <td data-hf="formattingTotalDistrict" th:text="${data.formattingTotalDistrict}">0</td>
+                                        <td data-hf="formattingTotalTehsils" th:text="${data.formattingTotalTehsils}">0</td>
+                                        <td data-hf="formattingTotalPages" th:text="${data.formattingTotalPages}">0</td>
+                                        <td data-hf="formattingDigitisedStateFundsPages" th:text="${data.formattingDigitisedStateFundsPages}">0</td>
+                                        <td data-hf="digitisedStateFundsPercent" th:text="${data.digitisedStateFundsPercent}">0</td>
+                                        <td data-hf="formattingDilrmpSanctionedPages" th:text="${data.formattingDilrmpSanctionedPages}">0</td>
+                                        <td data-hf="formattingDigitisedDilrmpFundsPages" th:text="${data.formattingDigitisedDilrmpFundsPages}">0</td>
+                                        <td data-hf="digitisedDilrmpFundsPercent" th:text="${data.digitisedDilrmpFundsPercent}">0</td>
+                                        <td data-hf="formattingTotalDigitisedPages" th:text="${data.formattingTotalDigitisedPages}">0</td>
+                                        <td data-hf="totalDigitisedPercent" th:text="${data.totalDigitisedPercent}">0</td>
+                                        <td data-hf="digitisedUptoYear" th:text="${data.digitisedUptoYear != null and data.digitisedUptoYear != 0 ? data.digitisedUptoYear : ''}"></td>
                                     </tr>
                                     </tbody>
                                     <tfoot>
-                                    <tr class="grand-total-row" th:each="data : ${grandTotal}">
+                                    <tr class="grand-total-row" th:each="data : ${grandTotal}" data-hc="LEGACY_REVENUE" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td style="font-weight: bold;" th:text="${data.stateName}">Grand Total</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalDistrict}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalTehsils}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingDigitisedStateFundsPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.digitisedStateFundsPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingDilrmpSanctionedPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingDigitisedDilrmpFundsPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.digitisedDilrmpFundsPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.formattingTotalDigitisedPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.totalDigitisedPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.digitisedUptoYear != null and data.digitisedUptoYear != 0 ? data.digitisedUptoYear : ''}"></td>
+                                        <td data-hf="formattingTotalDistrict" style="font-weight: bold;" th:text="${data.formattingTotalDistrict}">0</td>
+                                        <td data-hf="formattingTotalTehsils" style="font-weight: bold;" th:text="${data.formattingTotalTehsils}">0</td>
+                                        <td data-hf="formattingTotalPages" style="font-weight: bold;" th:text="${data.formattingTotalPages}">0</td>
+                                        <td data-hf="formattingDigitisedStateFundsPages" style="font-weight: bold;" th:text="${data.formattingDigitisedStateFundsPages}">0</td>
+                                        <td data-hf="digitisedStateFundsPercent" style="font-weight: bold;" th:text="${data.digitisedStateFundsPercent}">0</td>
+                                        <td data-hf="formattingDilrmpSanctionedPages" style="font-weight: bold;" th:text="${data.formattingDilrmpSanctionedPages}">0</td>
+                                        <td data-hf="formattingDigitisedDilrmpFundsPages" style="font-weight: bold;" th:text="${data.formattingDigitisedDilrmpFundsPages}">0</td>
+                                        <td data-hf="digitisedDilrmpFundsPercent" style="font-weight: bold;" th:text="${data.digitisedDilrmpFundsPercent}">0</td>
+                                        <td data-hf="formattingTotalDigitisedPages" style="font-weight: bold;" th:text="${data.formattingTotalDigitisedPages}">0</td>
+                                        <td data-hf="totalDigitisedPercent" style="font-weight: bold;" th:text="${data.totalDigitisedPercent}">0</td>
+                                        <td data-hf="digitisedUptoYear" style="font-weight: bold;" th:text="${data.digitisedUptoYear != null and data.digitisedUptoYear != 0 ? data.digitisedUptoYear : ''}"></td>
                                     </tr>
                                     </tfoot>
                                 </table>

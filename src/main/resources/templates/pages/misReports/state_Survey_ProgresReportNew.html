@@ -428,58 +428,58 @@
                                 </tr>
                                 </thead>
                                 <thead>
-                                <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="SURVEY" data-hl="N" data-hid="999">
                                     <td></td>
                                     <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalDistrict}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalTehsils}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalVillages}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formatetotalRuralRevenueArea}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.fomateareaSanctionedForSurvey}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesDroneFlyingCompleted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formateareaDroneFlyingCompleted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesMap1Generated}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesDraftMapPublished}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesFinalPromulgationDone}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesSurveySanctionNotStarted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formateareaSurveySanctionNotStarted}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${grandTotal.formattingTotalDistrict}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${grandTotal.formattingTotalTehsils}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalVillages" th:text="${grandTotal.formattingTotalVillages}" style="font-weight: bold;"></td>
+                                    <td data-hf="formatetotalRuralRevenueArea" th:text="${grandTotal.formatetotalRuralRevenueArea}" style="font-weight: bold;"></td>
+                                    <td data-hf="fomateareaSanctionedForSurvey" th:text="${grandTotal.fomateareaSanctionedForSurvey}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesDroneFlyingCompleted" th:text="${grandTotal.formattingvillagesDroneFlyingCompleted}" style="font-weight: bold;"></td>
+                                    <td data-hf="formateareaDroneFlyingCompleted" th:text="${grandTotal.formateareaDroneFlyingCompleted}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesMap1Generated" th:text="${grandTotal.formattingvillagesMap1Generated}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesDraftMapPublished" th:text="${grandTotal.formattingvillagesDraftMapPublished}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesFinalPromulgationDone" th:text="${grandTotal.formattingvillagesFinalPromulgationDone}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesSurveySanctionNotStarted" th:text="${grandTotal.formattingvillagesSurveySanctionNotStarted}" style="font-weight: bold;"></td>
+                                    <td data-hf="formateareaSurveySanctionNotStarted" th:text="${grandTotal.formateareaSurveySanctionNotStarted}" style="font-weight: bold;"></td>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:each="report, status : ${surveyResurveyViewReportList}" th:if="${report != null && report.stateId != 999}">
+                                <tr th:each="report, status : ${surveyResurveyViewReportList}" th:if="${report != null && report.stateId != 999}" data-hc="SURVEY" th:attr="data-hl='S',data-hid=${report.stateId}">
                                     <td th:text="${status.count}"></td>
                                     <td><a th:unless="${hideStateLinks}" th:href="@{/physicalProgressReports/survey/district-level/{stateId}(stateId=${report.stateId})}"
-                                           th:text="${report.stateName}"></a><span th:if="${hideStateLinks}" th:text="${report.stateName}"></span></td>
-                                    <td th:text="${report.formattingTotalDistrict}"></td>
-                                    <td th:text="${report.formattingTotalTehsils}"></td>
-                                    <td th:text="${report.formattingTotalVillages}"></td>
-                                    <td th:text="${report.formatetotalRuralRevenueArea}"></td>
-                                    <td th:text="${report.fomateareaSanctionedForSurvey}"></td>
-                                    <td th:text="${report.formattingvillagesDroneFlyingCompleted}"></td>
-                                    <td th:text="${report.formateareaDroneFlyingCompleted}"></td>
-                                    <td th:text="${report.formattingvillagesMap1Generated}"></td>
-                                    <td th:text="${report.formattingvillagesDraftMapPublished}"></td>
-                                    <td th:text="${report.formattingvillagesFinalPromulgationDone}"></td>
-                                    <td th:text="${report.formattingvillagesSurveySanctionNotStarted}"></td>
-                                    <td th:text="${report.formateareaSurveySanctionNotStarted}"></td>
+                                           th:text="${report.stateName}"></a><span th:if="${hideStateLinks}" th:text="${report.stateName}" th:attr="data-state-id=${report.stateId}"></span></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${report.formattingTotalDistrict}"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${report.formattingTotalTehsils}"></td>
+                                    <td data-hf="formattingTotalVillages" th:text="${report.formattingTotalVillages}"></td>
+                                    <td data-hf="formatetotalRuralRevenueArea" th:text="${report.formatetotalRuralRevenueArea}"></td>
+                                    <td data-hf="fomateareaSanctionedForSurvey" th:text="${report.fomateareaSanctionedForSurvey}"></td>
+                                    <td data-hf="formattingvillagesDroneFlyingCompleted" th:text="${report.formattingvillagesDroneFlyingCompleted}"></td>
+                                    <td data-hf="formateareaDroneFlyingCompleted" th:text="${report.formateareaDroneFlyingCompleted}"></td>
+                                    <td data-hf="formattingvillagesMap1Generated" th:text="${report.formattingvillagesMap1Generated}"></td>
+                                    <td data-hf="formattingvillagesDraftMapPublished" th:text="${report.formattingvillagesDraftMapPublished}"></td>
+                                    <td data-hf="formattingvillagesFinalPromulgationDone" th:text="${report.formattingvillagesFinalPromulgationDone}"></td>
+                                    <td data-hf="formattingvillagesSurveySanctionNotStarted" th:text="${report.formattingvillagesSurveySanctionNotStarted}"></td>
+                                    <td data-hf="formateareaSurveySanctionNotStarted" th:text="${report.formateareaSurveySanctionNotStarted}"></td>
                                 </tr>
                                 </tbody>
                                 <tfoot>
-                                <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="SURVEY" data-hl="N" data-hid="999">
                                     <td></td>
                                     <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalDistrict}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalTehsils}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingTotalVillages}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formatetotalRuralRevenueArea}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.fomateareaSanctionedForSurvey}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesDroneFlyingCompleted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formateareaDroneFlyingCompleted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesMap1Generated}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesDraftMapPublished}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesFinalPromulgationDone}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formattingvillagesSurveySanctionNotStarted}" style="font-weight: bold;"></td>
-                                    <td th:text="${grandTotal.formateareaSurveySanctionNotStarted}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalDistrict" th:text="${grandTotal.formattingTotalDistrict}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalTehsils" th:text="${grandTotal.formattingTotalTehsils}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingTotalVillages" th:text="${grandTotal.formattingTotalVillages}" style="font-weight: bold;"></td>
+                                    <td data-hf="formatetotalRuralRevenueArea" th:text="${grandTotal.formatetotalRuralRevenueArea}" style="font-weight: bold;"></td>
+                                    <td data-hf="fomateareaSanctionedForSurvey" th:text="${grandTotal.fomateareaSanctionedForSurvey}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesDroneFlyingCompleted" th:text="${grandTotal.formattingvillagesDroneFlyingCompleted}" style="font-weight: bold;"></td>
+                                    <td data-hf="formateareaDroneFlyingCompleted" th:text="${grandTotal.formateareaDroneFlyingCompleted}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesMap1Generated" th:text="${grandTotal.formattingvillagesMap1Generated}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesDraftMapPublished" th:text="${grandTotal.formattingvillagesDraftMapPublished}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesFinalPromulgationDone" th:text="${grandTotal.formattingvillagesFinalPromulgationDone}" style="font-weight: bold;"></td>
+                                    <td data-hf="formattingvillagesSurveySanctionNotStarted" th:text="${grandTotal.formattingvillagesSurveySanctionNotStarted}" style="font-weight: bold;"></td>
+                                    <td data-hf="formateareaSurveySanctionNotStarted" th:text="${grandTotal.formateareaSurveySanctionNotStarted}" style="font-weight: bold;"></td>
                                 </tr>
                                 </tfoot>
                             </table>

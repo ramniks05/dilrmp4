@@ -425,129 +425,129 @@
                                     </tr>
                                     </thead>
                                     <thead>
-                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="AADHAAR" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalDistrict}"
+                                        <td data-hf="formattingTotalDistrict" th:text="${grandTotal.formattingTotalDistrict}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalTehsils}"
+                                        <td data-hf="formattingTotalTehsils" th:text="${grandTotal.formattingTotalTehsils}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalVillages}"
+                                        <td data-hf="formattingTotalVillages" th:text="${grandTotal.formattingTotalVillages}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingvillagesWithRorLinkedAadhaar}"
+                                        <td data-hf="formattingvillagesWithRorLinkedAadhaar" th:text="${grandTotal.formattingvillagesWithRorLinkedAadhaar}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.villagesWithRorLinkedAadhaarPercent != null ? (grandTotal.villagesWithRorLinkedAadhaarPercent != 0 ? grandTotal.villagesWithRorLinkedAadhaarPercent : 0.0) : 0.0}"
+                                        <td data-hf="villagesWithRorLinkedAadhaarPercent" th:text="${grandTotal.villagesWithRorLinkedAadhaarPercent != null ? (grandTotal.villagesWithRorLinkedAadhaarPercent != 0 ? grandTotal.villagesWithRorLinkedAadhaarPercent : 0.0) : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingvillagesWith100PercentRorLinkedAadhaar}"
+                                        <td data-hf="formattingvillagesWith100PercentRorLinkedAadhaar" th:text="${grandTotal.formattingvillagesWith100PercentRorLinkedAadhaar}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.villagesWith100PercentRorLinkedAadhaarPercent != null ? (grandTotal.villagesWith100PercentRorLinkedAadhaarPercent != 0 ? grandTotal.villagesWith100PercentRorLinkedAadhaarPercent : 0.0) : 0.0}"
+                                        <td data-hf="villagesWith100PercentRorLinkedAadhaarPercent" th:text="${grandTotal.villagesWith100PercentRorLinkedAadhaarPercent != null ? (grandTotal.villagesWith100PercentRorLinkedAadhaarPercent != 0 ? grandTotal.villagesWith100PercentRorLinkedAadhaarPercent : 0.0) : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingtotalRor}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingrorLinkedWithAadhaar}"
+                                        <td data-hf="formattingtotalRor" th:text="${grandTotal.formattingtotalRor}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingrorLinkedWithAadhaar" th:text="${grandTotal.formattingrorLinkedWithAadhaar}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorLinkedWithAadhaarPercent != null ? (grandTotal.rorLinkedWithAadhaarPercent != 0 ? grandTotal.rorLinkedWithAadhaarPercent : 0.0) : 0.0}"
+                                        <td data-hf="rorLinkedWithAadhaarPercent" th:text="${grandTotal.rorLinkedWithAadhaarPercent != null ? (grandTotal.rorLinkedWithAadhaarPercent != 0 ? grandTotal.rorLinkedWithAadhaarPercent : 0.0) : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingrorLinkedWithMobileNumber}"
+                                        <td data-hf="formattingrorLinkedWithMobileNumber" th:text="${grandTotal.formattingrorLinkedWithMobileNumber}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorLinkedWithMobileNumberPercent != null ? (grandTotal.rorLinkedWithMobileNumberPercent != 0 ? grandTotal.rorLinkedWithMobileNumberPercent : 0.0) : 0.0}"
+                                        <td data-hf="rorLinkedWithMobileNumberPercent" th:text="${grandTotal.rorLinkedWithMobileNumberPercent != null ? (grandTotal.rorLinkedWithMobileNumberPercent != 0 ? grandTotal.rorLinkedWithMobileNumberPercent : 0.0) : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingrorLinkedWithAddress != null ? grandTotal.formattingrorLinkedWithAddress : 0}"
+                                        <td data-hf="formattingrorLinkedWithAddress" th:text="${grandTotal.formattingrorLinkedWithAddress != null ? grandTotal.formattingrorLinkedWithAddress : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorLinkedWithAddressPercent != null ? grandTotal.rorLinkedWithAddressPercent : 0.0}"
+                                        <td data-hf="rorLinkedWithAddressPercent" th:text="${grandTotal.rorLinkedWithAddressPercent != null ? grandTotal.rorLinkedWithAddressPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalLandOwners != null ? grandTotal.formattingTotalLandOwners : 0}"
+                                        <td data-hf="formattingTotalLandOwners" th:text="${grandTotal.formattingTotalLandOwners != null ? grandTotal.formattingTotalLandOwners : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingLandOwnersLinkedWithAadhaar != null ? grandTotal.formattingLandOwnersLinkedWithAadhaar : 0}"
+                                        <td data-hf="formattingLandOwnersLinkedWithAadhaar" th:text="${grandTotal.formattingLandOwnersLinkedWithAadhaar != null ? grandTotal.formattingLandOwnersLinkedWithAadhaar : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landOwnersLinkedWithAadhaarPercent != null ? grandTotal.landOwnersLinkedWithAadhaarPercent : 0.0}"
+                                        <td data-hf="landOwnersLinkedWithAadhaarPercent" th:text="${grandTotal.landOwnersLinkedWithAadhaarPercent != null ? grandTotal.landOwnersLinkedWithAadhaarPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingLandOwnersLinkedWithMobile != null ? grandTotal.formattingLandOwnersLinkedWithMobile : 0}"
+                                        <td data-hf="formattingLandOwnersLinkedWithMobile" th:text="${grandTotal.formattingLandOwnersLinkedWithMobile != null ? grandTotal.formattingLandOwnersLinkedWithMobile : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landOwnersLinkedWithMobilePercent != null ? grandTotal.landOwnersLinkedWithMobilePercent : 0.0}"
+                                        <td data-hf="landOwnersLinkedWithMobilePercent" th:text="${grandTotal.landOwnersLinkedWithMobilePercent != null ? grandTotal.landOwnersLinkedWithMobilePercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingLandOwnersLinkedWithAddress != null ? grandTotal.formattingLandOwnersLinkedWithAddress : 0}"
+                                        <td data-hf="formattingLandOwnersLinkedWithAddress" th:text="${grandTotal.formattingLandOwnersLinkedWithAddress != null ? grandTotal.formattingLandOwnersLinkedWithAddress : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landOwnersLinkedWithAddressPercent != null ? grandTotal.landOwnersLinkedWithAddressPercent : 0.0}"
+                                        <td data-hf="landOwnersLinkedWithAddressPercent" th:text="${grandTotal.landOwnersLinkedWithAddressPercent != null ? grandTotal.landOwnersLinkedWithAddressPercent : 0.0}"
                                             style="font-weight: bold;"></td>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     <tr th:each="report, status : ${linkedAadharViewReportList}"
-                                        th:if="${report != null && report.stateId != 999}">
+                                        th:if="${report != null && report.stateId != 999}" data-hc="AADHAAR" th:attr="data-hl='S',data-hid=${report.stateId}">
                                         <td th:text="${status.count}"></td>
                                         <td>
                                             <a th:unless="${hideStateLinks}"
                                                th:href="@{/physicalProgressReports/aadhar-link/district-level/{stateId}(stateId=${report.stateId})}"
                                                th:text="${report.stateName}"></a>
-                                            <span th:if="${hideStateLinks}" th:text="${report.stateName}"></span></td>
-                                        <td th:text="${report.formattingTotalDistrict}"></td>
-                                        <td th:text="${report.formattingTotalTehsils}"></td>
-                                        <td th:text="${report.formattingTotalVillages}"></td>
-                                        <td th:text="${report.formattingvillagesWithRorLinkedAadhaar}"></td>
-                                        <td th:text="${report.villagesWithRorLinkedAadhaarPercent}"></td>
-                                        <td th:text="${report.formattingvillagesWith100PercentRorLinkedAadhaar}"></td>
-                                        <td th:text="${report.villagesWith100PercentRorLinkedAadhaarPercent != null ? (report.villagesWith100PercentRorLinkedAadhaarPercent != 0 ? report.villagesWith100PercentRorLinkedAadhaarPercent : 0.0) : 0.0}"></td>
-                                        <td th:text="${report.formattingtotalRor}"></td>
-                                        <td th:text="${report.formattingrorLinkedWithAadhaar}"></td>
-                                        <td th:text="${report.rorLinkedWithAadhaarPercent != null ? (report.rorLinkedWithAadhaarPercent != 0 ? report.rorLinkedWithAadhaarPercent : 0.0) : 0.0}"></td>
-                                        <td th:text="${report.formattingrorLinkedWithMobileNumber}"></td>
-                                        <td th:text="${report.rorLinkedWithMobileNumberPercent != null ? (report.rorLinkedWithMobileNumberPercent != 0 ? report.rorLinkedWithMobileNumberPercent : 0.0) : 0.0}"></td>
-                                        <td th:text="${report.formattingrorLinkedWithAddress != null ? report.formattingrorLinkedWithAddress : 0}"></td>
-                                        <td th:text="${report.rorLinkedWithAddressPercent != null ? report.rorLinkedWithAddressPercent : 0.0}"></td>
-                                        <td th:text="${report.formattingTotalLandOwners != null ? report.formattingTotalLandOwners : 0}"></td>
-                                        <td th:text="${report.formattingLandOwnersLinkedWithAadhaar != null ? report.formattingLandOwnersLinkedWithAadhaar : 0}"></td>
-                                        <td th:text="${report.landOwnersLinkedWithAadhaarPercent != null ? report.landOwnersLinkedWithAadhaarPercent : 0.0}"></td>
-                                        <td th:text="${report.formattingLandOwnersLinkedWithMobile != null ? report.formattingLandOwnersLinkedWithMobile : 0}"></td>
-                                        <td th:text="${report.landOwnersLinkedWithMobilePercent != null ? report.landOwnersLinkedWithMobilePercent : 0.0}"></td>
-                                        <td th:text="${report.formattingLandOwnersLinkedWithAddress != null ? report.formattingLandOwnersLinkedWithAddress : 0}"></td>
-                                        <td th:text="${report.landOwnersLinkedWithAddressPercent != null ? report.landOwnersLinkedWithAddressPercent : 0.0}"></td>
+                                            <span th:if="${hideStateLinks}" th:text="${report.stateName}" th:attr="data-state-id=${report.stateId}"></span></td>
+                                        <td data-hf="formattingTotalDistrict" th:text="${report.formattingTotalDistrict}"></td>
+                                        <td data-hf="formattingTotalTehsils" th:text="${report.formattingTotalTehsils}"></td>
+                                        <td data-hf="formattingTotalVillages" th:text="${report.formattingTotalVillages}"></td>
+                                        <td data-hf="formattingvillagesWithRorLinkedAadhaar" th:text="${report.formattingvillagesWithRorLinkedAadhaar}"></td>
+                                        <td data-hf="villagesWithRorLinkedAadhaarPercent" th:text="${report.villagesWithRorLinkedAadhaarPercent}"></td>
+                                        <td data-hf="formattingvillagesWith100PercentRorLinkedAadhaar" th:text="${report.formattingvillagesWith100PercentRorLinkedAadhaar}"></td>
+                                        <td data-hf="villagesWith100PercentRorLinkedAadhaarPercent" th:text="${report.villagesWith100PercentRorLinkedAadhaarPercent != null ? (report.villagesWith100PercentRorLinkedAadhaarPercent != 0 ? report.villagesWith100PercentRorLinkedAadhaarPercent : 0.0) : 0.0}"></td>
+                                        <td data-hf="formattingtotalRor" th:text="${report.formattingtotalRor}"></td>
+                                        <td data-hf="formattingrorLinkedWithAadhaar" th:text="${report.formattingrorLinkedWithAadhaar}"></td>
+                                        <td data-hf="rorLinkedWithAadhaarPercent" th:text="${report.rorLinkedWithAadhaarPercent != null ? (report.rorLinkedWithAadhaarPercent != 0 ? report.rorLinkedWithAadhaarPercent : 0.0) : 0.0}"></td>
+                                        <td data-hf="formattingrorLinkedWithMobileNumber" th:text="${report.formattingrorLinkedWithMobileNumber}"></td>
+                                        <td data-hf="rorLinkedWithMobileNumberPercent" th:text="${report.rorLinkedWithMobileNumberPercent != null ? (report.rorLinkedWithMobileNumberPercent != 0 ? report.rorLinkedWithMobileNumberPercent : 0.0) : 0.0}"></td>
+                                        <td data-hf="formattingrorLinkedWithAddress" th:text="${report.formattingrorLinkedWithAddress != null ? report.formattingrorLinkedWithAddress : 0}"></td>
+                                        <td data-hf="rorLinkedWithAddressPercent" th:text="${report.rorLinkedWithAddressPercent != null ? report.rorLinkedWithAddressPercent : 0.0}"></td>
+                                        <td data-hf="formattingTotalLandOwners" th:text="${report.formattingTotalLandOwners != null ? report.formattingTotalLandOwners : 0}"></td>
+                                        <td data-hf="formattingLandOwnersLinkedWithAadhaar" th:text="${report.formattingLandOwnersLinkedWithAadhaar != null ? report.formattingLandOwnersLinkedWithAadhaar : 0}"></td>
+                                        <td data-hf="landOwnersLinkedWithAadhaarPercent" th:text="${report.landOwnersLinkedWithAadhaarPercent != null ? report.landOwnersLinkedWithAadhaarPercent : 0.0}"></td>
+                                        <td data-hf="formattingLandOwnersLinkedWithMobile" th:text="${report.formattingLandOwnersLinkedWithMobile != null ? report.formattingLandOwnersLinkedWithMobile : 0}"></td>
+                                        <td data-hf="landOwnersLinkedWithMobilePercent" th:text="${report.landOwnersLinkedWithMobilePercent != null ? report.landOwnersLinkedWithMobilePercent : 0.0}"></td>
+                                        <td data-hf="formattingLandOwnersLinkedWithAddress" th:text="${report.formattingLandOwnersLinkedWithAddress != null ? report.formattingLandOwnersLinkedWithAddress : 0}"></td>
+                                        <td data-hf="landOwnersLinkedWithAddressPercent" th:text="${report.landOwnersLinkedWithAddressPercent != null ? report.landOwnersLinkedWithAddressPercent : 0.0}"></td>
                                     </tr>
                                     </tbody>
 
                                     <tfoot>
-                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="AADHAAR" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalDistrict}"
+                                        <td data-hf="formattingTotalDistrict" th:text="${grandTotal.formattingTotalDistrict}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalTehsils}"
+                                        <td data-hf="formattingTotalTehsils" th:text="${grandTotal.formattingTotalTehsils}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalVillages}"
+                                        <td data-hf="formattingTotalVillages" th:text="${grandTotal.formattingTotalVillages}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingvillagesWithRorLinkedAadhaar}"
+                                        <td data-hf="formattingvillagesWithRorLinkedAadhaar" th:text="${grandTotal.formattingvillagesWithRorLinkedAadhaar}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.villagesWithRorLinkedAadhaarPercent != null ? (grandTotal.villagesWithRorLinkedAadhaarPercent != 0 ? grandTotal.villagesWithRorLinkedAadhaarPercent : 0.0) : 0.0}"
+                                        <td data-hf="villagesWithRorLinkedAadhaarPercent" th:text="${grandTotal.villagesWithRorLinkedAadhaarPercent != null ? (grandTotal.villagesWithRorLinkedAadhaarPercent != 0 ? grandTotal.villagesWithRorLinkedAadhaarPercent : 0.0) : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingvillagesWith100PercentRorLinkedAadhaar}"
+                                        <td data-hf="formattingvillagesWith100PercentRorLinkedAadhaar" th:text="${grandTotal.formattingvillagesWith100PercentRorLinkedAadhaar}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.villagesWith100PercentRorLinkedAadhaarPercent != null ? (grandTotal.villagesWith100PercentRorLinkedAadhaarPercent != 0 ? grandTotal.villagesWith100PercentRorLinkedAadhaarPercent : 0.0) : 0.0}"
+                                        <td data-hf="villagesWith100PercentRorLinkedAadhaarPercent" th:text="${grandTotal.villagesWith100PercentRorLinkedAadhaarPercent != null ? (grandTotal.villagesWith100PercentRorLinkedAadhaarPercent != 0 ? grandTotal.villagesWith100PercentRorLinkedAadhaarPercent : 0.0) : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingtotalRor}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingrorLinkedWithAadhaar}"
+                                        <td data-hf="formattingtotalRor" th:text="${grandTotal.formattingtotalRor}" style="font-weight: bold;"></td>
+                                        <td data-hf="formattingrorLinkedWithAadhaar" th:text="${grandTotal.formattingrorLinkedWithAadhaar}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorLinkedWithAadhaarPercent != null ? (grandTotal.rorLinkedWithAadhaarPercent != 0 ? grandTotal.rorLinkedWithAadhaarPercent : 0.0) : 0.0}"
+                                        <td data-hf="rorLinkedWithAadhaarPercent" th:text="${grandTotal.rorLinkedWithAadhaarPercent != null ? (grandTotal.rorLinkedWithAadhaarPercent != 0 ? grandTotal.rorLinkedWithAadhaarPercent : 0.0) : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingrorLinkedWithMobileNumber}"
+                                        <td data-hf="formattingrorLinkedWithMobileNumber" th:text="${grandTotal.formattingrorLinkedWithMobileNumber}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorLinkedWithMobileNumberPercent != null ? (grandTotal.rorLinkedWithMobileNumberPercent != 0 ? grandTotal.rorLinkedWithMobileNumberPercent : 0.0) : 0.0}"
+                                        <td data-hf="rorLinkedWithMobileNumberPercent" th:text="${grandTotal.rorLinkedWithMobileNumberPercent != null ? (grandTotal.rorLinkedWithMobileNumberPercent != 0 ? grandTotal.rorLinkedWithMobileNumberPercent : 0.0) : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingrorLinkedWithAddress != null ? grandTotal.formattingrorLinkedWithAddress : 0}"
+                                        <td data-hf="formattingrorLinkedWithAddress" th:text="${grandTotal.formattingrorLinkedWithAddress != null ? grandTotal.formattingrorLinkedWithAddress : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.rorLinkedWithAddressPercent != null ? grandTotal.rorLinkedWithAddressPercent : 0.0}"
+                                        <td data-hf="rorLinkedWithAddressPercent" th:text="${grandTotal.rorLinkedWithAddressPercent != null ? grandTotal.rorLinkedWithAddressPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingTotalLandOwners != null ? grandTotal.formattingTotalLandOwners : 0}"
+                                        <td data-hf="formattingTotalLandOwners" th:text="${grandTotal.formattingTotalLandOwners != null ? grandTotal.formattingTotalLandOwners : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingLandOwnersLinkedWithAadhaar != null ? grandTotal.formattingLandOwnersLinkedWithAadhaar : 0}"
+                                        <td data-hf="formattingLandOwnersLinkedWithAadhaar" th:text="${grandTotal.formattingLandOwnersLinkedWithAadhaar != null ? grandTotal.formattingLandOwnersLinkedWithAadhaar : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landOwnersLinkedWithAadhaarPercent != null ? grandTotal.landOwnersLinkedWithAadhaarPercent : 0.0}"
+                                        <td data-hf="landOwnersLinkedWithAadhaarPercent" th:text="${grandTotal.landOwnersLinkedWithAadhaarPercent != null ? grandTotal.landOwnersLinkedWithAadhaarPercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingLandOwnersLinkedWithMobile != null ? grandTotal.formattingLandOwnersLinkedWithMobile : 0}"
+                                        <td data-hf="formattingLandOwnersLinkedWithMobile" th:text="${grandTotal.formattingLandOwnersLinkedWithMobile != null ? grandTotal.formattingLandOwnersLinkedWithMobile : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landOwnersLinkedWithMobilePercent != null ? grandTotal.landOwnersLinkedWithMobilePercent : 0.0}"
+                                        <td data-hf="landOwnersLinkedWithMobilePercent" th:text="${grandTotal.landOwnersLinkedWithMobilePercent != null ? grandTotal.landOwnersLinkedWithMobilePercent : 0.0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.formattingLandOwnersLinkedWithAddress != null ? grandTotal.formattingLandOwnersLinkedWithAddress : 0}"
+                                        <td data-hf="formattingLandOwnersLinkedWithAddress" th:text="${grandTotal.formattingLandOwnersLinkedWithAddress != null ? grandTotal.formattingLandOwnersLinkedWithAddress : 0}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.landOwnersLinkedWithAddressPercent != null ? grandTotal.landOwnersLinkedWithAddressPercent : 0.0}"
+                                        <td data-hf="landOwnersLinkedWithAddressPercent" th:text="${grandTotal.landOwnersLinkedWithAddressPercent != null ? grandTotal.landOwnersLinkedWithAddressPercent : 0.0}"
                                             style="font-weight: bold;"></td>
                                     </tr>
                                     </tfoot>

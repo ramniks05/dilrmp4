@@ -434,144 +434,144 @@
                                     </thead>
                                     <tbody>
                                     <tr th:each="report, status : ${sroStateList}"
-                                        th:if="${report != null && report.stateId != 999}">
+                                        th:if="${report != null && report.stateId != 999}" data-hc="SRO" th:attr="data-hl='S',data-hid=${report.stateId}">
                                         <td th:text="${status.count}"></td>
                                         <td th:text="${report.stateName != null ? report.stateName : 'N/A'}"></td>
-                                        <td th:text="${report.totalDistricts != null ? report.totalDistricts : 'N/A'}"></td>
-                                        <td th:text="${report.numberOfSROsInState != null ? report.numberOfSROsInState : '0'}"></td>
-                                        <td th:text="${report.numberOfSROsUsingOnlineRegistration != null ? report.numberOfSROsUsingOnlineRegistration : '0'}"></td>
-                                        <td th:text="${#dates.format(report.legacyRecordsAvailableFromYearSRO, 'dd-MM-yyyy')}"></td>
-                                        <td th:text="${#dates.format(report.legacyRecordsAvailableFromYearPublic, 'dd-MM-yyyy')}"></td>
-                                        <td th:text="${report.standardDeedTemplatesAvailable}"></td>
-                                        <td th:text="${report.circleRatesVisibleToPublic}"></td>
-                                        <td th:text="${report.automaticFeeCalculation}"></td>
-                                        <td th:text="${report.integrationWithEStampSystem}"></td>
-                                        <td th:text="${report.refundOptionAvailable}"></td>
-                                        <td th:text="${report.uploadSupportingDocumentsOption}"></td>
-                                        <td th:text="${report.onlineVerificationOfDocuments}"></td>
-                                        <td th:text="${report.signaturesObtainedDigitally}"></td>
-                                        <td th:text="${report.digitalSignatureEnabledForSRO}"></td>
-                                        <td th:text="${report.ekycOptionAvailable}"></td>
-                                        <td th:text="${report.videoConferencingOptionAvailable}"></td>
-                                        <td th:text="${report.homeVisitModuleAvailable}"></td>
-                                        <td th:text="${report.automaticEmailNotifications}"></td>
-                                        <td th:text="${report.digitalFormatRegisteredDocuments}"></td>
-                                        <td th:text="${report.onlineGrievanceRedressalSystem}"></td>
-                                        <td th:text="${report.fetchPropertyDetailsFromLandRecords}"></td>
-                                        <td th:text="${report.numberOfSROsIntegratedWithLandRecords != null ? report.numberOfSROsIntegratedWithLandRecords : '0'}"></td>
-                                        <td th:text="${report.autoTriggerMutationAvailable}"></td>
-                                        <td th:text="${report.revenueCourtCaseRedFlagged}"></td>
-                                        <td th:text="${report.maskingSensitiveDetailsInRegisteredDeeds}"></td>
-                                        <td th:text="${report.storeDocumentsInDigilocker}"></td>
+                                        <td data-hf="totalDistricts" th:text="${report.totalDistricts != null ? report.totalDistricts : 'N/A'}"></td>
+                                        <td data-hf="numberOfSROsInState" th:text="${report.numberOfSROsInState != null ? report.numberOfSROsInState : '0'}"></td>
+                                        <td data-hf="numberOfSROsUsingOnlineRegistration" th:text="${report.numberOfSROsUsingOnlineRegistration != null ? report.numberOfSROsUsingOnlineRegistration : '0'}"></td>
+                                        <td data-hf="legacyRecordsAvailableFromYearSRO" th:text="${#dates.format(report.legacyRecordsAvailableFromYearSRO, 'dd-MM-yyyy')}"></td>
+                                        <td data-hf="legacyRecordsAvailableFromYearPublic" th:text="${#dates.format(report.legacyRecordsAvailableFromYearPublic, 'dd-MM-yyyy')}"></td>
+                                        <td data-hf="standardDeedTemplatesAvailable" th:text="${report.standardDeedTemplatesAvailable}"></td>
+                                        <td data-hf="circleRatesVisibleToPublic" th:text="${report.circleRatesVisibleToPublic}"></td>
+                                        <td data-hf="automaticFeeCalculation" th:text="${report.automaticFeeCalculation}"></td>
+                                        <td data-hf="integrationWithEStampSystem" th:text="${report.integrationWithEStampSystem}"></td>
+                                        <td data-hf="refundOptionAvailable" th:text="${report.refundOptionAvailable}"></td>
+                                        <td data-hf="uploadSupportingDocumentsOption" th:text="${report.uploadSupportingDocumentsOption}"></td>
+                                        <td data-hf="onlineVerificationOfDocuments" th:text="${report.onlineVerificationOfDocuments}"></td>
+                                        <td data-hf="signaturesObtainedDigitally" th:text="${report.signaturesObtainedDigitally}"></td>
+                                        <td data-hf="digitalSignatureEnabledForSRO" th:text="${report.digitalSignatureEnabledForSRO}"></td>
+                                        <td data-hf="ekycOptionAvailable" th:text="${report.ekycOptionAvailable}"></td>
+                                        <td data-hf="videoConferencingOptionAvailable" th:text="${report.videoConferencingOptionAvailable}"></td>
+                                        <td data-hf="homeVisitModuleAvailable" th:text="${report.homeVisitModuleAvailable}"></td>
+                                        <td data-hf="automaticEmailNotifications" th:text="${report.automaticEmailNotifications}"></td>
+                                        <td data-hf="digitalFormatRegisteredDocuments" th:text="${report.digitalFormatRegisteredDocuments}"></td>
+                                        <td data-hf="onlineGrievanceRedressalSystem" th:text="${report.onlineGrievanceRedressalSystem}"></td>
+                                        <td data-hf="fetchPropertyDetailsFromLandRecords" th:text="${report.fetchPropertyDetailsFromLandRecords}"></td>
+                                        <td data-hf="numberOfSROsIntegratedWithLandRecords" th:text="${report.numberOfSROsIntegratedWithLandRecords != null ? report.numberOfSROsIntegratedWithLandRecords : '0'}"></td>
+                                        <td data-hf="autoTriggerMutationAvailable" th:text="${report.autoTriggerMutationAvailable}"></td>
+                                        <td data-hf="revenueCourtCaseRedFlagged" th:text="${report.revenueCourtCaseRedFlagged}"></td>
+                                        <td data-hf="maskingSensitiveDetailsInRegisteredDeeds" th:text="${report.maskingSensitiveDetailsInRegisteredDeeds}"></td>
+                                        <td data-hf="storeDocumentsInDigilocker" th:text="${report.storeDocumentsInDigilocker}"></td>
                                     </tr>
 
                                     <!-- Grand Total Row -->
-                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="SRO" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalDistricts}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.numberOfSROsInState}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.numberOfSROsUsingOnlineRegistration}"
+                                        <td data-hf="totalDistricts" th:text="${grandTotal.totalDistricts}" style="font-weight: bold;"></td>
+                                        <td data-hf="numberOfSROsInState" th:text="${grandTotal.numberOfSROsInState}" style="font-weight: bold;"></td>
+                                        <td data-hf="numberOfSROsUsingOnlineRegistration" th:text="${grandTotal.numberOfSROsUsingOnlineRegistration}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.legacyRecordsAvailableFromYearSRO}"
+                                        <td data-hf="legacyRecordsAvailableFromYearSRO" th:text="${grandTotal.legacyRecordsAvailableFromYearSRO}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.legacyRecordsAvailableFromYearPublic}"
+                                        <td data-hf="legacyRecordsAvailableFromYearPublic" th:text="${grandTotal.legacyRecordsAvailableFromYearPublic}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.standardDeedTemplatesAvailable}"
+                                        <td data-hf="standardDeedTemplatesAvailable" th:text="${grandTotal.standardDeedTemplatesAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.circleRatesVisibleToPublic}"
+                                        <td data-hf="circleRatesVisibleToPublic" th:text="${grandTotal.circleRatesVisibleToPublic}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.automaticFeeCalculation}"
+                                        <td data-hf="automaticFeeCalculation" th:text="${grandTotal.automaticFeeCalculation}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.integrationWithEStampSystem}"
+                                        <td data-hf="integrationWithEStampSystem" th:text="${grandTotal.integrationWithEStampSystem}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.refundOptionAvailable}"
+                                        <td data-hf="refundOptionAvailable" th:text="${grandTotal.refundOptionAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.uploadSupportingDocumentsOption}"
+                                        <td data-hf="uploadSupportingDocumentsOption" th:text="${grandTotal.uploadSupportingDocumentsOption}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.onlineVerificationOfDocuments}"
+                                        <td data-hf="onlineVerificationOfDocuments" th:text="${grandTotal.onlineVerificationOfDocuments}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.signaturesObtainedDigitally}"
+                                        <td data-hf="signaturesObtainedDigitally" th:text="${grandTotal.signaturesObtainedDigitally}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.digitalSignatureEnabledForSRO}"
+                                        <td data-hf="digitalSignatureEnabledForSRO" th:text="${grandTotal.digitalSignatureEnabledForSRO}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.ekycOptionAvailable}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.videoConferencingOptionAvailable}"
+                                        <td data-hf="ekycOptionAvailable" th:text="${grandTotal.ekycOptionAvailable}" style="font-weight: bold;"></td>
+                                        <td data-hf="videoConferencingOptionAvailable" th:text="${grandTotal.videoConferencingOptionAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.homeVisitModuleAvailable}"
+                                        <td data-hf="homeVisitModuleAvailable" th:text="${grandTotal.homeVisitModuleAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.automaticEmailNotifications}"
+                                        <td data-hf="automaticEmailNotifications" th:text="${grandTotal.automaticEmailNotifications}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.digitalFormatRegisteredDocuments}"
+                                        <td data-hf="digitalFormatRegisteredDocuments" th:text="${grandTotal.digitalFormatRegisteredDocuments}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.onlineGrievanceRedressalSystem}"
+                                        <td data-hf="onlineGrievanceRedressalSystem" th:text="${grandTotal.onlineGrievanceRedressalSystem}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.fetchPropertyDetailsFromLandRecords}"
+                                        <td data-hf="fetchPropertyDetailsFromLandRecords" th:text="${grandTotal.fetchPropertyDetailsFromLandRecords}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.numberOfSROsIntegratedWithLandRecords != null ? grandTotal.numberOfSROsIntegratedWithLandRecords : '0'}"
+                                        <td data-hf="numberOfSROsIntegratedWithLandRecords" th:text="${grandTotal.numberOfSROsIntegratedWithLandRecords != null ? grandTotal.numberOfSROsIntegratedWithLandRecords : '0'}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.autoTriggerMutationAvailable}"
+                                        <td data-hf="autoTriggerMutationAvailable" th:text="${grandTotal.autoTriggerMutationAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtCaseRedFlagged}"
+                                        <td data-hf="revenueCourtCaseRedFlagged" th:text="${grandTotal.revenueCourtCaseRedFlagged}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.maskingSensitiveDetailsInRegisteredDeeds}"
+                                        <td data-hf="maskingSensitiveDetailsInRegisteredDeeds" th:text="${grandTotal.maskingSensitiveDetailsInRegisteredDeeds}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.storeDocumentsInDigilocker}"
+                                        <td data-hf="storeDocumentsInDigilocker" th:text="${grandTotal.storeDocumentsInDigilocker}"
                                             style="font-weight: bold;"></td>
                                     </tr>
                                     </tbody>
                                     <tfoot>
-                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}">
+                                    <tr class="grand-total-row" th:each="grandTotal : ${grandTotal}" th:if="${grandTotal.stateId == 999}" data-hc="SRO" data-hl="N" data-hid="999">
                                         <td></td>
                                         <td th:text="${grandTotal.stateName}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.totalDistricts}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.numberOfSROsInState}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.numberOfSROsUsingOnlineRegistration}"
+                                        <td data-hf="totalDistricts" th:text="${grandTotal.totalDistricts}" style="font-weight: bold;"></td>
+                                        <td data-hf="numberOfSROsInState" th:text="${grandTotal.numberOfSROsInState}" style="font-weight: bold;"></td>
+                                        <td data-hf="numberOfSROsUsingOnlineRegistration" th:text="${grandTotal.numberOfSROsUsingOnlineRegistration}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.legacyRecordsAvailableFromYearSRO}"
+                                        <td data-hf="legacyRecordsAvailableFromYearSRO" th:text="${grandTotal.legacyRecordsAvailableFromYearSRO}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.legacyRecordsAvailableFromYearPublic}"
+                                        <td data-hf="legacyRecordsAvailableFromYearPublic" th:text="${grandTotal.legacyRecordsAvailableFromYearPublic}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.standardDeedTemplatesAvailable}"
+                                        <td data-hf="standardDeedTemplatesAvailable" th:text="${grandTotal.standardDeedTemplatesAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.circleRatesVisibleToPublic}"
+                                        <td data-hf="circleRatesVisibleToPublic" th:text="${grandTotal.circleRatesVisibleToPublic}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.automaticFeeCalculation}"
+                                        <td data-hf="automaticFeeCalculation" th:text="${grandTotal.automaticFeeCalculation}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.integrationWithEStampSystem}"
+                                        <td data-hf="integrationWithEStampSystem" th:text="${grandTotal.integrationWithEStampSystem}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.refundOptionAvailable}"
+                                        <td data-hf="refundOptionAvailable" th:text="${grandTotal.refundOptionAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.uploadSupportingDocumentsOption}"
+                                        <td data-hf="uploadSupportingDocumentsOption" th:text="${grandTotal.uploadSupportingDocumentsOption}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.onlineVerificationOfDocuments}"
+                                        <td data-hf="onlineVerificationOfDocuments" th:text="${grandTotal.onlineVerificationOfDocuments}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.signaturesObtainedDigitally}"
+                                        <td data-hf="signaturesObtainedDigitally" th:text="${grandTotal.signaturesObtainedDigitally}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.digitalSignatureEnabledForSRO}"
+                                        <td data-hf="digitalSignatureEnabledForSRO" th:text="${grandTotal.digitalSignatureEnabledForSRO}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.ekycOptionAvailable}" style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.videoConferencingOptionAvailable}"
+                                        <td data-hf="ekycOptionAvailable" th:text="${grandTotal.ekycOptionAvailable}" style="font-weight: bold;"></td>
+                                        <td data-hf="videoConferencingOptionAvailable" th:text="${grandTotal.videoConferencingOptionAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.homeVisitModuleAvailable}"
+                                        <td data-hf="homeVisitModuleAvailable" th:text="${grandTotal.homeVisitModuleAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.automaticEmailNotifications}"
+                                        <td data-hf="automaticEmailNotifications" th:text="${grandTotal.automaticEmailNotifications}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.digitalFormatRegisteredDocuments}"
+                                        <td data-hf="digitalFormatRegisteredDocuments" th:text="${grandTotal.digitalFormatRegisteredDocuments}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.onlineGrievanceRedressalSystem}"
+                                        <td data-hf="onlineGrievanceRedressalSystem" th:text="${grandTotal.onlineGrievanceRedressalSystem}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.fetchPropertyDetailsFromLandRecords}"
+                                        <td data-hf="fetchPropertyDetailsFromLandRecords" th:text="${grandTotal.fetchPropertyDetailsFromLandRecords}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.numberOfSROsIntegratedWithLandRecords != null ? grandTotal.numberOfSROsIntegratedWithLandRecords : '0'}"
+                                        <td data-hf="numberOfSROsIntegratedWithLandRecords" th:text="${grandTotal.numberOfSROsIntegratedWithLandRecords != null ? grandTotal.numberOfSROsIntegratedWithLandRecords : '0'}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.autoTriggerMutationAvailable}"
+                                        <td data-hf="autoTriggerMutationAvailable" th:text="${grandTotal.autoTriggerMutationAvailable}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.revenueCourtCaseRedFlagged}"
+                                        <td data-hf="revenueCourtCaseRedFlagged" th:text="${grandTotal.revenueCourtCaseRedFlagged}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.maskingSensitiveDetailsInRegisteredDeeds}"
+                                        <td data-hf="maskingSensitiveDetailsInRegisteredDeeds" th:text="${grandTotal.maskingSensitiveDetailsInRegisteredDeeds}"
                                             style="font-weight: bold;"></td>
-                                        <td th:text="${grandTotal.storeDocumentsInDigilocker}"
+                                        <td data-hf="storeDocumentsInDigilocker" th:text="${grandTotal.storeDocumentsInDigilocker}"
                                             style="font-weight: bold;"></td>
                                     </tr>
                                     </tfoot>

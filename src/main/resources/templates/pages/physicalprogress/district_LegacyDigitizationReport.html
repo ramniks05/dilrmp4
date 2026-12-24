@@ -36,7 +36,7 @@
                         </div>
                         <div class="card-body">
                             <div th:replace="~{fragments/report-nav :: report-nav('legacy-digitization', 'district', ${stateName})}"></div>
-                            <div class="table-responsive text-nowrap mt-3">
+                            <div class="table-responsive text-nowrap mt-3" th:fragment="reportTable">
                                 <table id="example2" class="table table-bordered table-striped-columns table-success table-striped">
                                     <thead class="card-info wrap-text" style="background-color: var(--dilrmp-th-bg); color: var(--dilrmp-th-text)">
                                     <tr>
@@ -76,33 +76,33 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <tr th:each="data, iterator : ${districtLegacyData}">
+                                    <tr th:each="data, iterator : ${districtLegacyData}" data-hc="LEGACY" th:attr="data-hl='D',data-hid=${data.districtId}">
                                         <td th:text="${iterator.count}">1</td>
                                         <td th:text="${data.districtName != null ? data.districtName.toUpperCase() : ''}">DISTRICT</td>
-                                        <td th:text="${data.totalTehsils}">0</td>
-                                        <td th:text="${data.legacyTotalPages}">0</td>
-                                        <td th:text="${data.legacyDigitisedStateFundsPages}">0</td>
-                                        <td th:text="${data.legacyDigitisedStateFundsPercent}">0</td>
-                                        <td th:text="${data.legacyDilrmpSanctionedPages}">0</td>
-                                        <td th:text="${data.legacyDigitisedDilrmpFundsPages}">0</td>
-                                        <td th:text="${data.legacyDigitisedDilrmpFundsPercent}">0</td>
-                                        <td th:text="${data.legacyTotalDigitisedPages}">0</td>
-                                        <td th:text="${data.legacyTotalDigitisedPercent}">0</td>
-                                        <td th:text="${data.legacyDigitisedUptoYear}">0</td>
+                                        <td data-hf="totalTehsils" th:text="${data.totalTehsils}">0</td>
+                                        <td data-hf="legacyTotalPages" th:text="${data.legacyTotalPages}">0</td>
+                                        <td data-hf="legacyDigitisedStateFundsPages" th:text="${data.legacyDigitisedStateFundsPages}">0</td>
+                                        <td data-hf="legacyDigitisedStateFundsPercent" th:text="${data.legacyDigitisedStateFundsPercent}">0</td>
+                                        <td data-hf="legacyDilrmpSanctionedPages" th:text="${data.legacyDilrmpSanctionedPages}">0</td>
+                                        <td data-hf="legacyDigitisedDilrmpFundsPages" th:text="${data.legacyDigitisedDilrmpFundsPages}">0</td>
+                                        <td data-hf="legacyDigitisedDilrmpFundsPercent" th:text="${data.legacyDigitisedDilrmpFundsPercent}">0</td>
+                                        <td data-hf="legacyTotalDigitisedPages" th:text="${data.legacyTotalDigitisedPages}">0</td>
+                                        <td data-hf="legacyTotalDigitisedPercent" th:text="${data.legacyTotalDigitisedPercent}">0</td>
+                                        <td data-hf="legacyDigitisedUptoYear" th:text="${data.legacyDigitisedUptoYear}">0</td>
                                     </tr>
-                                    <tr th:each="data : ${stateLegacyData}">
+                                    <tr th:each="data : ${stateLegacyData}" data-hc="LEGACY" th:attr="data-hl='S',data-hid=${data.stateId}">
                                         <td></td>
                                         <td style="font-weight: bold;">Grand Total</td>
-                                        <td style="font-weight: bold;" th:text="${data.totalTehsils}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyTotalPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyDigitisedStateFundsPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyDigitisedStateFundsPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyDilrmpSanctionedPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyDigitisedDilrmpFundsPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyDigitisedDilrmpFundsPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyTotalDigitisedPages}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyTotalDigitisedPercent}">0</td>
-                                        <td style="font-weight: bold;" th:text="${data.legacyDigitisedUptoYear}">0</td>
+                                        <td data-hf="totalTehsils" style="font-weight: bold;" th:text="${data.totalTehsils}">0</td>
+                                        <td data-hf="legacyTotalPages" style="font-weight: bold;" th:text="${data.legacyTotalPages}">0</td>
+                                        <td data-hf="legacyDigitisedStateFundsPages" style="font-weight: bold;" th:text="${data.legacyDigitisedStateFundsPages}">0</td>
+                                        <td data-hf="legacyDigitisedStateFundsPercent" style="font-weight: bold;" th:text="${data.legacyDigitisedStateFundsPercent}">0</td>
+                                        <td data-hf="legacyDilrmpSanctionedPages" style="font-weight: bold;" th:text="${data.legacyDilrmpSanctionedPages}">0</td>
+                                        <td data-hf="legacyDigitisedDilrmpFundsPages" style="font-weight: bold;" th:text="${data.legacyDigitisedDilrmpFundsPages}">0</td>
+                                        <td data-hf="legacyDigitisedDilrmpFundsPercent" style="font-weight: bold;" th:text="${data.legacyDigitisedDilrmpFundsPercent}">0</td>
+                                        <td data-hf="legacyTotalDigitisedPages" style="font-weight: bold;" th:text="${data.legacyTotalDigitisedPages}">0</td>
+                                        <td data-hf="legacyTotalDigitisedPercent" style="font-weight: bold;" th:text="${data.legacyTotalDigitisedPercent}">0</td>
+                                        <td data-hf="legacyDigitisedUptoYear" style="font-weight: bold;" th:text="${data.legacyDigitisedUptoYear}">0</td>
                                     </tr>
                                     </tbody>
                                 </table>

@@ -79,8 +79,12 @@ public class SroModernizationReportBuilder {
     }
 
     public void enrichDistrictReports(List<DistrictSroModernizationReport> reports, Long stateId) {
-        Map<Long, int[]> misByDistrict = toMisDistrictMap(
-                districtMISDataEntryRepository.findSroModernizationByStateId(stateId));
+        enrichDistrictReports(reports, stateId, districtMISDataEntryRepository.findSroModernizationByStateId(stateId));
+    }
+
+    /** Same as {@link #enrichDistrictReports(List, Long)} using district rows already resolved as on a date. */
+    public void enrichDistrictReports(List<DistrictSroModernizationReport> reports, Long stateId, List<Object[]> districtRows) {
+        Map<Long, int[]> misByDistrict = toMisDistrictMap(districtRows);
         Map<Long, Integer> dolrCByDistrict = dolrSanctionMap(
                 dolrDistrictMisDataEntryRepository.findSroSanctionedByStateId(stateId));
         reports.forEach(report -> {

@@ -78,8 +78,13 @@ public class LegacyRevenueReportBuilder {
     }
 
     public void enrichDistrictReports(List<DistrictLegacyRevenueReport> reports, Long stateId) {
-        Map<Long, int[]> byDistrict = toMetricMap(
+        enrichDistrictReports(reports, stateId,
                 districtMISDataEntryRepository.sumLegacyRevenueByDistrictForStateId(stateId));
+    }
+
+    /** Same as {@link #enrichDistrictReports(List, Long)} using district rows already resolved as on a date. */
+    public void enrichDistrictReports(List<DistrictLegacyRevenueReport> reports, Long stateId, List<Object[]> districtRows) {
+        Map<Long, int[]> byDistrict = toMetricMap(districtRows);
         Map<Long, Integer> sanctions = districtSanctionMap(stateId);
         reports.forEach(report -> {
             int[] metrics = byDistrict.getOrDefault(report.getDistrictId(), zeros()).clone();

@@ -44,6 +44,7 @@ public class ProgressBetweenDatesService {
             new ComponentDef("MAP", "Digitization of Cadastral Maps", List.of(
                     ind("Total cadastral maps", "total_cadastral_maps"),
                     ind("Cadastral maps digitized", "digitized_cadastral_maps"),
+                    ind("Villages with Cadastral Maps / FMBs / Tippans linked to RoR", "villages_linked_with_ror"),
                     ind("Villages geo-referenced", "villages_georeferenced"),
                     ind("Total land parcels", "total_land_parcels"),
                     ind("Land parcels with ULPIN", "land_parcels_with_ulipn", "land_parcels_withulipn", false))),

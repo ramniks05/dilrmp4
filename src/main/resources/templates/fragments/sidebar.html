@@ -93,6 +93,12 @@
                                 <p>Monthly DO Report</p>
                             </a>
                         </li>
+                        <li class="nav-item" sec:authorize="hasRole('ROLE_DOLR')">
+                            <a href="#" hx-get="/dolr/progress-between-dates" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link" title="State and District progress between two dates">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Progress between Dates</p>
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a href="#" hx-get="/dolr/date-wise-report" hx-target="#content" hx-swap="innerHTML" hx-push-url="false" class="nav-link">
                                 <i class="far fa-circle nav-icon"></i>

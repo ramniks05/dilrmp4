@@ -52,7 +52,9 @@ public class StateMAPService {
         labels.put("reportNameforMapOny", ReportLabels.MAP_DIGITIZATION_REPORT_MAPFMBTIPPAN);
         labels.put("grandTotal", ReportLabels.GRAND_TOTAL);
         labels.put("updatedShowingCurrentOwnership", ReportLabels.SHOWING_CURRENT_OWNERSHIP);
-        labels.put("noOfDistrictWhereCadastalMAPfmbTippanpdatedShowingCurrentOwnership", ReportLabels.NUMBER_OF_DISTRICT_WHERE_CADMAP_FMB_TIPPAN_SHOWING_CURRENT_OWNERSHIP);
+        labels.put("noOfDistrictWhereCadastalMAPfmbTippanpdatedShowingCurrentOwnership", ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION);
+        labels.put("on31032026", ReportLabels.ON_31_03_2026);
+        labels.put("onDate", ReportLabels.ON_DATE);
         labels.put("yearUpWhichTheyAreUpdated", ReportLabels.IF_NO_YEAR_UPTO_WHICH_ARE_UPDATED);
         labels.put("YesNo", ReportLabels.YES_NO);
 

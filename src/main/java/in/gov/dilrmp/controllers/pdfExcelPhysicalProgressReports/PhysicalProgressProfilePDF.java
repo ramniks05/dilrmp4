@@ -166,9 +166,9 @@ public class PhysicalProgressProfilePDF {
         float[] col_width1 = {30f, 90f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f,40f,40f, 40f, 50f, 50f, 50f, 40f, 50f, 40f, 40f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f,50f};
         pComponentMapDigitization.setCol_width(col_width1);
         String[] col_head1 = {ReportLabels.SERIAL_NUMBER, ReportLabels.TOTAL_STATE_UT, ReportLabels.TOTAL_DISTRICTS, ReportLabels.TOTAL_TEHSILS, ReportLabels.NO_OF_CADASTRAL_MAPS_FMBS_TIPPANS, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS
-                , ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.NO_OF_LAND_PARCELS,ReportLabels.NUMBER_OF_DISTRICT_WHERE_CADMAP_FMB_TIPPAN_SHOWING_CURRENT_OWNERSHIP,
+                , ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.NO_OF_LAND_PARCELS,ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION,
                 ReportLabels.CADASTRAL_MAPS, ReportLabels.FMBs, ReportLabels.TIPPANS, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.GEO_REFERENCED, ReportLabels.TOTAL, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_LINKED_TO_ROR, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.TOTAL, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED,
-                ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO,ReportLabels.PERCENTAGE,ReportLabels.NO,ReportLabels.PERCENTAGE};
+                ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO,ReportLabels.PERCENTAGE,ReportLabels.ON_31_03_2026,ReportLabels.ON_DATE};
         pComponentMapDigitization.setCol_head(col_head1);
         Integer[] rwspn2col1 = {8};
         Integer[] rwspn3col1 = {0, 1, 2, 3};
@@ -253,8 +253,8 @@ public class PhysicalProgressProfilePDF {
                     rowData.add(obj.getGeoreferencedLandParcelsPercent() != null ? obj.getGeoreferencedLandParcelsPercent().toString() : "0.0");
                     rowData.add(obj.getLandParcelsWithUlipn() != null ? obj.getLandParcelsWithUlipn().toString() : "0");
                     rowData.add(obj.getLandParcelsWithUlipnPercent() != null ? obj.getLandParcelsWithUlipnPercent().toString() : "0.0");
-                    rowData.add(obj.getMapsUpdatedBasedOnMutation() != null ? obj.getMapsUpdatedBasedOnMutation() : "0");
-                    rowData.add(obj.getMapsUpdatedBasedOnMutationPercentage() != null ? obj.getMapsUpdatedBasedOnMutationPercentage() : "0");
+                    rowData.add(obj.getVillagesUpdatedBasedOnMutation() != null ? obj.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                    rowData.add(obj.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? obj.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
 
                 }
                 reportDataList1.add(rowData);
@@ -791,9 +791,9 @@ public class PhysicalProgressProfilePDF {
         float[] col_width1 = {30f, 90f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 40f, 40f, 50f, 50f, 50f, 40f, 50f, 40f, 40f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f,50f};
         pComponentMapDigitization.setCol_width(col_width1);
         String[] col_head1 = {ReportLabels.SERIAL_NUMBER, ReportLabels.TOTAL_DISTRICTS, ReportLabels.TOTAL_TEHSILS, ReportLabels.NO_OF_CADASTRAL_MAPS_FMBS_TIPPANS, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS
-                , ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.NO_OF_LAND_PARCELS,ReportLabels.NUMBER_OF_DISTRICT_WHERE_CADMAP_FMB_TIPPAN_SHOWING_CURRENT_OWNERSHIP,
+                , ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.NO_OF_LAND_PARCELS,ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION,
                 ReportLabels.CADASTRAL_MAPS, ReportLabels.FMBs, ReportLabels.TIPPANS, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.GEO_REFERENCED, ReportLabels.TOTAL, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_LINKED_TO_ROR, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.TOTAL, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED,
-                ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO,ReportLabels.PERCENTAGE,ReportLabels.NO,ReportLabels.PERCENTAGE};
+                ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO,ReportLabels.PERCENTAGE,ReportLabels.ON_31_03_2026,ReportLabels.ON_DATE};
         pComponentMapDigitization.setCol_head(col_head1);
         Integer[] rwspn2col1 = {7};
         Integer[] rwspn3col1 = {0, 1, 2};
@@ -877,8 +877,8 @@ public class PhysicalProgressProfilePDF {
                     rowData.add(obj.getGeoreferencedLandParcelsPercent() != null ? obj.getGeoreferencedLandParcelsPercent().toString() : "0.0");
                     rowData.add(obj.getLandParcelsWithUlipn() != null ? obj.getLandParcelsWithUlipn().toString() : "0");
                     rowData.add(obj.getLandParcelsWithUlipnPercent() != null ? obj.getLandParcelsWithUlipnPercent().toString() : "0.0");
-                    rowData.add(obj.getMapsUpdatedBasedOnMutation() != null ? obj.getMapsUpdatedBasedOnMutation().toString() : "0");
-                    rowData.add(obj.getMapsUpdatedBasedOnMutationPercentage() != null ? obj.getMapsUpdatedBasedOnMutationPercentage().toString() : "0.0");
+                    rowData.add(obj.getVillagesUpdatedBasedOnMutation() != null ? obj.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                    rowData.add(obj.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? obj.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
                 }
                 reportDataList1.add(rowData);
             }

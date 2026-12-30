@@ -25,14 +25,9 @@ public class SurveyNotStartedSchemaUpdater implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         try {
-            entityManager.createNativeQuery(
-                    "ALTER TABLE district_mis_data_entry "
-                            + "ADD COLUMN IF NOT EXISTS area_subdivision_survey_not_started double precision DEFAULT 0.0")
-                    .executeUpdate();
-            entityManager.createNativeQuery(
-                    "ALTER TABLE districtmisdata_entry_backup "
-                            + "ADD COLUMN IF NOT EXISTS area_sub_division_survey_sanction_not_started double precision")
-                    .executeUpdate();
+            if (viewsAlreadyUseVillageArea()) {
+                return;
+            }
             String sql = StreamUtils.copyToString(
                     new ClassPathResource("sql/survey-not-started-views.sql").getInputStream(),
                     StandardCharsets.UTF_8);
@@ -42,9 +37,26 @@ public class SurveyNotStartedSchemaUpdater implements ApplicationRunner {
                     entityManager.createNativeQuery(trimmed).executeUpdate();
                 }
             }
-            logger.info("Survey not-started Sub-Division column and report views are up to date.");
+            logger.info("Survey report views now use Area of Villages Where Survey Sanctioned but Not Started.");
         } catch (Exception ex) {
-            logger.warn("Could not update survey not-started Sub-Division schema: {}", ex.getMessage());
+            logger.warn("Could not update survey not-started report views: {}", ex.getMessage());
         }
+    }
+
+    private boolean viewsAlreadyUseVillageArea() {
+        return viewUsesVillageArea("survey_resurvey_report_view")
+                && viewUsesVillageArea("district_survey_resurvey_report_view");
+    }
+
+    private boolean viewUsesVillageArea(String viewName) {
+        Object definition = entityManager.createNativeQuery(
+                        "SELECT pg_get_viewdef('public." + viewName + "'::regclass, true)")
+                .getSingleResult();
+        if (definition == null) {
+            return false;
+        }
+        String sql = definition.toString();
+        return sql.contains("area_survey_not_started")
+                && !sql.contains("area_subdivision_survey_not_started");
     }
 }

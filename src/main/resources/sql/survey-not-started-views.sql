@@ -14,7 +14,7 @@ WITH base_data AS (
             COALESCE(sum(d.villages_draft_map_published), 0::bigint) AS villages_draft_map_published,
             COALESCE(sum(d.villages_final_promulgation_done), 0::bigint) AS villages_final_promulgation_done,
             COALESCE(sum(d.villages_survey_not_started), 0::bigint) AS villages_survey_sanction_not_started,
-            COALESCE(sum(d.area_subdivision_survey_not_started), 0::double precision) AS area_survey_sanction_not_started,
+            COALESCE(sum(d.area_survey_not_started), 0::double precision) AS area_survey_sanction_not_started,
                 CASE
                     WHEN COALESCE(sum(d.total_villages), 0::bigint) > 0 THEN round(COALESCE(sum(d.villages_final_promulgation_done)::numeric / sum(d.total_villages)::numeric, 0::numeric) * 100::numeric, 2)
                     ELSE 0::numeric
@@ -56,7 +56,7 @@ UNION ALL
     COALESCE(sum(d.villages_draft_map_published), 0::bigint) AS villages_draft_map_published,
     COALESCE(sum(d.villages_final_promulgation_done), 0::bigint) AS villages_final_promulgation_done,
     COALESCE(sum(d.villages_survey_not_started), 0::bigint) AS villages_survey_sanction_not_started,
-    COALESCE(sum(d.area_subdivision_survey_not_started), 0::double precision) AS area_survey_sanction_not_started,
+    COALESCE(sum(d.area_survey_not_started), 0::double precision) AS area_survey_sanction_not_started,
         CASE
             WHEN COALESCE(sum(d.total_villages), 0::bigint) > 0 THEN round(COALESCE(sum(d.villages_final_promulgation_done)::numeric / sum(d.total_villages)::numeric, 0::numeric) * 100::numeric, 2)
             ELSE 0::numeric
@@ -79,7 +79,7 @@ WITH aggregated_dmde AS (
             sum(district_mis_data_entry.villages_draft_map_published) AS villages_draft_map_published,
             sum(district_mis_data_entry.villages_final_promulgation_done) AS villages_final_promulgation_done,
             sum(district_mis_data_entry.villages_survey_not_started) AS villages_survey_sanction_not_started,
-            sum(district_mis_data_entry.area_subdivision_survey_not_started) AS area_survey_sanction_not_started
+            sum(district_mis_data_entry.area_survey_not_started) AS area_survey_sanction_not_started
            FROM district_mis_data_entry
           GROUP BY district_mis_data_entry.district_id
         ), district_data AS (

@@ -406,28 +406,29 @@ public class PhyscialProgressReportControllerExcel {
                 ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS,
                 ReportLabels.NUMBER_OF_VILLAGES,
                 ReportLabels.NO_OF_LAND_PARCELS,
-                ReportLabels.NUMBER_OF_DISTRICT_WHERE_CADMAP_FMB_TIPPAN_SHOWING_CURRENT_OWNERSHIP,
+                ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION,
                 ReportLabels.CADASTRAL_MAPS, ReportLabels.FMBs, ReportLabels.TIPPANS, ReportLabels.DIGITIZED, ReportLabels.GEO_REFERENCED, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_LINKED_TO_ROR, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.TOTAL, ReportLabels.TOTAL, ReportLabels.TOTAL
-                , ReportLabels.TOTAL, ReportLabels.TOTAL_DAMAGED_MISSING_MAPS, ReportLabels.MAP_IN_GOOD_CONDITION, ReportLabels.DIGITIZED, ReportLabels.DIGITIZED_PERCENT_OF_TOTAL_CADASTRAL_MAPS, ReportLabels.DIGITIZED_PERCENT_OF_GOOD_CONDITION_MAPS,
-                ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO
+                ,                 ReportLabels.TOTAL, ReportLabels.TOTAL_DAMAGED_MISSING_MAPS, ReportLabels.MAP_IN_GOOD_CONDITION, ReportLabels.DIGITIZED, ReportLabels.DIGITIZED_PERCENT_OF_TOTAL_CADASTRAL_MAPS, ReportLabels.DIGITIZED_PERCENT_OF_GOOD_CONDITION_MAPS,
+                ReportLabels.ON_31_03_2026, ReportLabels.ON_DATE,
+                ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE
 
         };
 
         // Header spans: E-P = 12 cadastral group; E-J = 6 cadastral maps sub-group
         String[] headerSpanMerged = {
-                "A1:AH1", "A2:AH2", "A3:AH3", "A4:AH4", "A5:AH5", "A6:A8", "B6:B8", "C6:C8", "D6:D8",
-                "E6:P6", "Q6:U6", "V6:AB6", "AC6:AG6", "AH6:AH7",
+                "A1:AI1", "A2:AI2", "A3:AI3", "A4:AI4", "A5:AI5", "A6:A8", "B6:B8", "C6:C8", "D6:D8",
+                "E6:P6", "Q6:U6", "V6:AB6", "AC6:AG6", "AH6:AI6",
                 "E7:J7", "K7:M7", "N7:P7", "R7:S7", "T7:U7"
                 , "W7:X7", "Y7:Z7", "AA7:AB7",
                 "AD7:AE7"
-                , "AF7:AG7"
+                , "AF7:AG7", "AH7:AH8", "AI7:AI8"
         };
         String[] headerSpanUnmerged = {"Q7", "V7", "AC7",
                 "E8", "F8", "G8", "H8", "I8", "J8", "K8", "L8", "M8", "N8",
                 "O8", "P8", "Q8", "R8", "S8", "T8", "U8", "V8", "W8", "X8",
-                "Y8", "Z8", "AA8", "AB8", "AC8", "AD8", "AE8", "AF8", "AG8", "AH8"};
+                "Y8", "Z8", "AA8", "AB8", "AC8", "AD8", "AE8", "AF8", "AG8"};
         eComponent.setReportName(ReportLabels.MAP_DIGITIZATION_REPORT);
-        eComponent.setNoOfColumns(34);
+        eComponent.setNoOfColumns(35);
         eComponent.setNoOfheaderRows(9);
         eComponent.setHeaderText(headerText);
         eComponent.setHeaderSpanMerged(headerSpanMerged);
@@ -468,7 +469,8 @@ public class PhyscialProgressReportControllerExcel {
                     strings.add(df.format(map.getGeoreferencedLandParcelsPercent()));
                     strings.add(map.getFormattinglandParcelsWithUlipn());
                     strings.add(df.format(map.getLandParcelsWithUlipnPercent()));
-                    strings.add(map.getMapsUpdatedBasedOnMutation());
+                    strings.add(map.getVillagesUpdatedBasedOnMutation() != null ? map.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                    strings.add(map.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? map.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
                     reportDataList.add(strings);
                 }
             });
@@ -505,7 +507,8 @@ public class PhyscialProgressReportControllerExcel {
                 strings.add(df.format(map.getGeoreferencedLandParcelsPercent()));
                 strings.add(map.getFormattinglandParcelsWithUlipn());
                 strings.add(df.format(map.getLandParcelsWithUlipnPercent()));
-                strings.add(map.getMapsUpdatedBasedOnMutation());
+                strings.add(map.getVillagesUpdatedBasedOnMutation() != null ? map.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                strings.add(map.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? map.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
                 reportDataList.add(strings);
             });
         }
@@ -627,11 +630,11 @@ public class PhyscialProgressReportControllerExcel {
                 ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS,
                 ReportLabels.NUMBER_OF_VILLAGES,
                 ReportLabels.NO_OF_LAND_PARCELS,
-                ReportLabels.NUMBER_OF_DISTRICT_WHERE_CADMAP_FMB_TIPPAN_SHOWING_CURRENT_OWNERSHIP,
+                ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION,
                 ReportLabels.CADASTRAL_MAPS, ReportLabels.FMBs, ReportLabels.TIPPANS,
                 ReportLabels.DIGITIZED, ReportLabels.GEO_REFERENCED,
                 ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_LINKED_TO_ROR, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_GEO_REFERENCED,
-                ReportLabels.ULPIN_ASSIGNED, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.YES_NO, ReportLabels.IF_NO_YEAR_UPTO_WHICH_ARE_UPDATED,
+                ReportLabels.ULPIN_ASSIGNED, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.ON_31_03_2026, ReportLabels.ON_DATE,
                 ReportLabels.TOTAL,
                 ReportLabels.TOTAL, ReportLabels.TOTAL
                 , ReportLabels.TOTAL, ReportLabels.TOTAL_DAMAGED_MISSING_MAPS, ReportLabels.MAP_IN_GOOD_CONDITION, ReportLabels.DIGITIZED, ReportLabels.DIGITIZED_PERCENT_OF_TOTAL_CADASTRAL_MAPS, ReportLabels.DIGITIZED_PERCENT_OF_GOOD_CONDITION_MAPS,
@@ -697,8 +700,8 @@ public class PhyscialProgressReportControllerExcel {
                     strings.add(df.format(map.getGeoreferencedLandParcelsPercent()));
                     strings.add(Integer.toString(map.getLandParcelsWithUlipn()));
                     strings.add(df.format(map.getLandParcelsWithUlipnPercent()));
-                    strings.add(map.getMapsUpdatedBasedOnMutation());
-                    strings.add(map.getMapsUpdatePeriodDate());
+                    strings.add(map.getVillagesUpdatedBasedOnMutation() != null ? map.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                    strings.add(map.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? map.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
                     reportDataList.add(strings);
                 }
             });
@@ -734,8 +737,8 @@ public class PhyscialProgressReportControllerExcel {
                 stringList.add(df.format(gt.getGeoreferencedLandParcelsPercent()));
                 stringList.add(Integer.toString(gt.getLandParcelsWithUlipn()));
                 stringList.add(df.format(gt.getLandParcelsWithUlipnPercent()));
-                stringList.add(gt.getMapsUpdatedBasedOnMutation());
-                stringList.add(gt.getMapsUpdatePeriodDate());
+                stringList.add(gt.getVillagesUpdatedBasedOnMutation() != null ? gt.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                stringList.add(gt.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? gt.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
 
                 reportDataList.add(stringList);
             });

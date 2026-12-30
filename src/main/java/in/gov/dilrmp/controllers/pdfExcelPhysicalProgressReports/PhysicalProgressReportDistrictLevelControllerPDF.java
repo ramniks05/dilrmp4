@@ -297,8 +297,8 @@ public class PhysicalProgressReportDistrictLevelControllerPDF {
         float col_width[] = {30f, 90f, 50f, 50f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 40f, 40f, 50f, 50f, 50f, 50f, 40f, 40f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f};
         pComponent.setCol_width(col_width);
         String col_head[] = {ReportLabels.SERIAL_NUMBER, ReportLabels.DISTRICT_NAME, ReportLabels.TOTAL_TEHSILS, ReportLabels.NO_OF_CADASTRAL_MAPS_FMBS_TIPPANS, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS
-                , ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.NO_OF_LAND_PARCELS,ReportLabels.SHOWING_CURRENT_OWNERSHIP,
-                ReportLabels.CADASTRAL_MAPS, ReportLabels.FMBs, ReportLabels.TIPPANS, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.GEO_REFERENCED, ReportLabels.TOTAL, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_LINKED_TO_ROR, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.TOTAL, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED,ReportLabels.YES_NO,ReportLabels.IF_NO_YEAR_UPTO_WHICH_ARE_UPDATED,
+                , ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.NO_OF_LAND_PARCELS,ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION,
+                ReportLabels.CADASTRAL_MAPS, ReportLabels.FMBs, ReportLabels.TIPPANS, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.GEO_REFERENCED, ReportLabels.TOTAL, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_LINKED_TO_ROR, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.TOTAL, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED,ReportLabels.ON_31_03_2026,ReportLabels.ON_DATE,
                 //v5 leaf headers for Cadastral Maps
                 ReportLabels.TOTAL, ReportLabels.TOTAL_DAMAGED_MISSING_MAPS, ReportLabels.MAP_IN_GOOD_CONDITION, ReportLabels.DIGITIZED, ReportLabels.DIGITIZED_PERCENT_OF_TOTAL_CADASTRAL_MAPS, ReportLabels.DIGITIZED_PERCENT_OF_GOOD_CONDITION_MAPS,
                 ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO,ReportLabels.PERCENTAGE};
@@ -383,8 +383,8 @@ public class PhysicalProgressReportDistrictLevelControllerPDF {
                 strings.add(df.format(map.getGeoreferencedLandParcelsPercent()));
                 strings.add(Integer.toString(map.getLandParcelsWithUlipn()));
                 strings.add(df.format(map.getLandParcelsWithUlipnPercent()));
-                strings.add(map.getMapsUpdatedBasedOnMutation());
-                strings.add(map.getMapsUpdatePeriodDate());
+                strings.add(map.getVillagesUpdatedBasedOnMutation() != null ? map.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                strings.add(map.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? map.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
                 reportDataList.add(strings);
             });
         }
@@ -421,8 +421,8 @@ public class PhysicalProgressReportDistrictLevelControllerPDF {
                 stringList.add(df.format(gt.getGeoreferencedLandParcelsPercent()));
                 stringList.add(Integer.toString(gt.getLandParcelsWithUlipn()));
                 stringList.add(df.format(gt.getLandParcelsWithUlipnPercent()));
-                stringList.add(gt.getMapsUpdatedBasedOnMutation());
-                stringList.add(gt.getMapsUpdatePeriodDate());
+                stringList.add(gt.getVillagesUpdatedBasedOnMutation() != null ? gt.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                stringList.add(gt.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? gt.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
                 grandTotalData.add(stringList);
             });
         }

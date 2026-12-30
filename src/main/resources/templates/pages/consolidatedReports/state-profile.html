@@ -272,8 +272,8 @@
                                 <th th:text="${maplabels['percentage']}"></th>
                                 <th th:text="${maplabels['number']}"></th>
                                 <th th:text="${maplabels['percentage']}"></th>
-                                <th th:text="${maplabels['number']}"></th>
-                                <th th:text="${maplabels['percentage']}"></th>
+                                <th th:text="${maplabels['on31032026']}"></th>
+                                <th th:text="${maplabels['onDate']}"></th>
                             </tr>
                             <tr style="font-weight: bold;">
                                 <td style="text-align: center;">1</td>
@@ -340,8 +340,8 @@
                                 <td th:text="${data.georeferencedLandParcelsPercent}"></td>
                                 <td th:text="${data.landParcelsWithUlipn}"></td>
                                 <td th:text="${data.landParcelsWithUlipnPercent}"></td>
-                                <td th:text="${data.mapsUpdatedBasedOnMutation}"></td>
-                                <td th:text="${data.mapsUpdatedBasedOnMutationPercentage}"></td>
+                                <td th:text="${data.villagesUpdatedBasedOnMutation ?: 0}"></td>
+                                <td th:text="${data.villagesUpdatedCurrentOwnershipAsOnDate ?: 0}"></td>
                             </tr>
                             </tbody>
                         </table>

@@ -103,6 +103,15 @@ public class DistrictMISDataEntry {
     @Column(name = "villages_linked_with_ror",columnDefinition = "int default 0")
     private Integer villagesLinkedWithRoR = 0;
 
+    // Question [18]: villages whose maps/FMBs/Tippans were updated from mutation orders
+    @Column(name = "villages_updated_based_on_mutation", columnDefinition = "int default 0")
+    private Integer villagesUpdatedBasedOnMutation = 0;
+
+    // Question [19]: villages whose maps/FMBs/Tippans reflect current ownership as on date
+    @Column(name = "villages_updated_current_ownership_as_on_date", columnDefinition = "int default 0")
+    private Integer villagesUpdatedCurrentOwnershipAsOnDate = 0;
+
+    // Question [18 (b)]: existing Yes/No mutation-update flag (false = Yes, true = No)
     @Column(name = "maps_updated_based_on_mutation",columnDefinition = "boolean default false")
     private Boolean mapsUpdatedBasedOnMutation=false;
 
@@ -196,9 +205,6 @@ public class DistrictMISDataEntry {
 
     @Column(name = "area_survey_not_started", columnDefinition = "double precision default 0.0")
     private Double areaSurveySanctionNotStarted = 0.0;
-
-    @Column(name = "area_subdivision_survey_not_started", columnDefinition = "double precision default 0.0")
-    private Double areaSubDivisionSurveySanctionNotStarted = 0.0;
 
     // Component 6: Computerization of Revenue Court Management System (e-RCMS)
     @Column(name = "total_revenue_courts",columnDefinition = "int default 0")

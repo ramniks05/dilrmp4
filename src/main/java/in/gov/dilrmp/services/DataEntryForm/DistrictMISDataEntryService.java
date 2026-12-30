@@ -84,6 +84,19 @@ public class DistrictMISDataEntryService {
                 return sroError;
             }
 
+            String mutationVillageError = mutationVillageCountError(entry);
+            if (mutationVillageError != null) {
+                return mutationVillageError;
+            }
+            String asOnDateVillageError = asOnDateVillageCountError(entry);
+            if (asOnDateVillageError != null) {
+                return asOnDateVillageError;
+            }
+            String ownershipVillageSumError = ownershipVillageSumError(entry);
+            if (ownershipVillageSumError != null) {
+                return ownershipVillageSumError;
+            }
+
             int revertedFields = DistrictMISIncreaseOnlyEnforcer.enforce(
                     entry, existingEntry, permissionService.getPermissionStatus(entry.getDistrict().getId()).getDecreaseAllowedFields());
             if (revertedFields > 0) {
@@ -162,6 +175,56 @@ public class DistrictMISDataEntryService {
         entry.setUpdateOnDate(DateUtils.getCurrentLocalDateTime());
         repository.save(entry);
         logger.info("IGR saved SRO Modernization for district ID: {}", districtId);
+        return null;
+    }
+
+    /**
+     * Question [18] accepts whole numbers only and cannot exceed total villages.
+     * Unauthorized decreases are restored by the same increase-only rule used for [17].
+     */
+    private String mutationVillageCountError(DistrictMISDataEntry entry) {
+        Integer incomingValue = entry.getVillagesUpdatedBasedOnMutation();
+        if (incomingValue == null) {
+            incomingValue = 0;
+            entry.setVillagesUpdatedBasedOnMutation(0);
+        }
+        if (incomingValue < 0) {
+            return "Question No. 18: Enter a whole number only. Alphabets, special characters and decimal values are not allowed.";
+        }
+        int totalVillages = entry.getTotalVillages() == null ? 0 : entry.getTotalVillages();
+        if (incomingValue > totalVillages) {
+            return "S.No. [18] must be equal to or lesser than S.No. [3].";
+        }
+        return null;
+    }
+
+    /**
+     * Question [19] accepts whole numbers only and cannot exceed total villages.
+     */
+    private String asOnDateVillageCountError(DistrictMISDataEntry entry) {
+        Integer incomingValue = entry.getVillagesUpdatedCurrentOwnershipAsOnDate();
+        if (incomingValue == null) {
+            incomingValue = 0;
+            entry.setVillagesUpdatedCurrentOwnershipAsOnDate(0);
+        }
+        if (incomingValue < 0) {
+            return "Question No. 19: Enter a whole number only. Alphabets, special characters and decimal values are not allowed.";
+        }
+        int totalVillages = entry.getTotalVillages() == null ? 0 : entry.getTotalVillages();
+        if (incomingValue > totalVillages) {
+            return "S.No. [19] must be equal to or lesser than S.No. [3].";
+        }
+        return null;
+    }
+
+    /** Question [18] and Question [19] together cannot exceed total villages. */
+    private String ownershipVillageSumError(DistrictMISDataEntry entry) {
+        int q18 = entry.getVillagesUpdatedBasedOnMutation() == null ? 0 : entry.getVillagesUpdatedBasedOnMutation();
+        int q19 = entry.getVillagesUpdatedCurrentOwnershipAsOnDate() == null ? 0 : entry.getVillagesUpdatedCurrentOwnershipAsOnDate();
+        int totalVillages = entry.getTotalVillages() == null ? 0 : entry.getTotalVillages();
+        if (q18 + q19 > totalVillages) {
+            return "The sum of Question [18] and Question [19] must not be greater than [3] Total Number of Villages.";
+        }
         return null;
     }
 

@@ -78,18 +78,11 @@ public class MapDigitizationReportService {
         List<MapDigitizationReport> mapStateDataByStateList=reportRepository.findAllByLgdCode(999);
 
         for (MapDigitizationReport report : mapStateDataByStateList) {
-            Integer mapsUpdated = 0;
-            if (report.getMapsUpdatedBasedOnMutation() != null) {
-                try {
-                    mapsUpdated = Integer.valueOf(report.getMapsUpdatedBasedOnMutation());
-                } catch (NumberFormatException e) {
-                    mapsUpdated = 0;
-                }
-            }
-
-            Integer totalDistrict = report.getTotalDistrict() != null ? report.getTotalDistrict() : 0;
-            if (totalDistrict > 0) {
-                double percentageValue = (mapsUpdated * 100.0) / totalDistrict;
+            Integer villagesUpdated = report.getVillagesUpdatedBasedOnMutation() != null
+                    ? report.getVillagesUpdatedBasedOnMutation() : 0;
+            Integer totalVillages = report.getTotalVillages() != null ? report.getTotalVillages() : 0;
+            if (totalVillages > 0) {
+                double percentageValue = (villagesUpdated * 100.0) / totalVillages;
                 String percentage = String.format("%.2f%%", percentageValue);
                 report.setMapsUpdatedBasedOnMutationPercentage(percentage);
             } else {
@@ -140,19 +133,12 @@ public class MapDigitizationReportService {
         List<MapDigitizationReport> mapStateDataByStateList = reportRepository.findAllByLgdCode(stateId);
 
         for (MapDigitizationReport report : mapStateDataByStateList) {
-            Integer mapsUpdated = 0;
-            if (report.getMapsUpdatedBasedOnMutation() != null) {
-                try {
-                    mapsUpdated = Integer.valueOf(report.getMapsUpdatedBasedOnMutation());
-                } catch (NumberFormatException e) {
-                    mapsUpdated = 0;
-                }
-            }
-
-            Integer totalDistrict = report.getTotalDistrict() != null ? report.getTotalDistrict() : 0;
-            if (totalDistrict > 0) {
-                double percentageValue = (mapsUpdated * 100.0) / totalDistrict;
-                String percentage = String.format("%.2f%%", percentageValue); // Formats to two decimal places and adds %
+            Integer villagesUpdated = report.getVillagesUpdatedBasedOnMutation() != null
+                    ? report.getVillagesUpdatedBasedOnMutation() : 0;
+            Integer totalVillages = report.getTotalVillages() != null ? report.getTotalVillages() : 0;
+            if (totalVillages > 0) {
+                double percentageValue = (villagesUpdated * 100.0) / totalVillages;
+                String percentage = String.format("%.2f%%", percentageValue);
                 report.setMapsUpdatedBasedOnMutationPercentage(percentage);
             } else {
                 report.setMapsUpdatedBasedOnMutationPercentage("0.00%");

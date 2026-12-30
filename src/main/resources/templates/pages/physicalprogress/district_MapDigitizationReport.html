@@ -70,9 +70,9 @@
                                         <th th:text="${labels['total']}"></th>
                                         <th colspan="2" th:text="${labels['geoReferenced']}"></th>
                                         <th colspan="2" th:text="${labels['ulpinAssigned']}"></th>
-                                        <th colspan="1" rowspan="2" th:text="${labels['YesNo']}"></th>
+                                        <th colspan="1" rowspan="2" th:text="${labels['on31032026']}"></th>
                                         <th colspan="1" rowspan="2"
-                                            th:text="${labels['yearUpWhichTheyAreUpdated']}"></th>
+                                            th:text="${labels['onDate']}"></th>
                                     </tr>
                                     <tr>
                                         <!-- //v5 Cadastral Maps: Total, Damaged/Missing, Good Condition, Digitized, two % columns -->
@@ -195,9 +195,9 @@
                                         <td data-hf="landParcelsWithUlipn" th:text="${data.landParcelsWithUlipn}" style="font-weight: bold;"></td>
                                         <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}"
                                             style="font-weight: bold;"></td>
-                                        <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation}"
+                                        <td data-hf="villagesUpdatedBasedOnMutation" th:text="${data.villagesUpdatedBasedOnMutation ?: 0}"
                                             style="font-weight: bold;"></td>
-                                        <td data-hf="mapsUpdatePeriod" th:text="${data.mapsUpdatePeriod}" style="font-weight: bold;"></td>
+                                        <td data-hf="villagesUpdatedCurrentOwnershipAsOnDate" th:text="${data.villagesUpdatedCurrentOwnershipAsOnDate ?: 0}" style="font-weight: bold;"></td>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -243,8 +243,8 @@
                                         <td data-hf="landParcelsWithUlipn" th:text="${data.landParcelsWithUlipn}"></td>
                                         <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}"></td>
 
-                                        <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation}"></td>
-                                        <td data-hf="mapsUpdatePeriod" th:text="${data.mapsUpdatePeriod}"></td>
+                                        <td data-hf="villagesUpdatedBasedOnMutation" th:text="${data.villagesUpdatedBasedOnMutation ?: 0}"></td>
+                                        <td data-hf="villagesUpdatedCurrentOwnershipAsOnDate" th:text="${data.villagesUpdatedCurrentOwnershipAsOnDate ?: 0}"></td>
                                     </tr>
                                     </tbody>
 
@@ -299,10 +299,10 @@
 
                                         <td data-hf="landParcelsWithUlipn" th:text="${data.landParcelsWithUlipn}" style="font-weight: bold;"></td>
                                         <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}"
-                                            style="font-weight: bold;">
-                                        <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation}"
-                                            style="font-weight: bold;">
-                                        <td data-hf="mapsUpdatePeriod" th:text="${data.mapsUpdatePeriod}" style="font-weight: bold;"></td>
+                                            style="font-weight: bold;"></td>
+                                        <td data-hf="villagesUpdatedBasedOnMutation" th:text="${data.villagesUpdatedBasedOnMutation ?: 0}"
+                                            style="font-weight: bold;"></td>
+                                        <td data-hf="villagesUpdatedCurrentOwnershipAsOnDate" th:text="${data.villagesUpdatedCurrentOwnershipAsOnDate ?: 0}" style="font-weight: bold;"></td>
                                     </tr>
                                     </tfoot>
                                 </table>

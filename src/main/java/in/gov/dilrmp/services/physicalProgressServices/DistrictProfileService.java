@@ -160,8 +160,8 @@ public class DistrictProfileService {
         add(items, pctOf(ReportLabels.NO_OF_LAND_PARCELS, ReportLabels.GEO_REFERENCED), pct(d.getGeoreferencedLandParcelsPercent()));
         add(items, of(ReportLabels.NO_OF_LAND_PARCELS, ReportLabels.ULPIN_ASSIGNED), num(d.getLandParcelsWithUlipn()));
         add(items, pctOf(ReportLabels.NO_OF_LAND_PARCELS, ReportLabels.ULPIN_ASSIGNED), pct(d.getLandParcelsWithUlipnPercent()));
-        add(items, yesNo(ReportLabels.SHOWING_CURRENT_OWNERSHIP), flag(d.getMapsUpdatedBasedOnMutation()));
-        add(items, of(ReportLabels.SHOWING_CURRENT_OWNERSHIP, ReportLabels.IF_NO_YEAR_UPTO_WHICH_ARE_UPDATED), text(d.getMapsUpdatePeriodDate(), "-"));
+        add(items, of(ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION, ReportLabels.ON_31_03_2026), num(d.getVillagesUpdatedBasedOnMutation()));
+        add(items, of(ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION, ReportLabels.ON_DATE), num(d.getVillagesUpdatedCurrentOwnershipAsOnDate()));
         return items;
     }
 

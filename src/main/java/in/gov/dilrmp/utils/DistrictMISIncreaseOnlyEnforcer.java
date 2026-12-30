@@ -44,6 +44,8 @@ public final class DistrictMISIncreaseOnlyEnforcer {
         reverted += enforceUnlessAllowed(allowed, "totalTippans", existing.getTotalTippans(), incoming.getTotalTippans(), incoming::setTotalTippans);
         reverted += enforceUnlessAllowed(allowed, "digitizedTippans", existing.getDigitizedTippans(), incoming.getDigitizedTippans(), incoming::setDigitizedTippans);
         reverted += enforceUnlessAllowed(allowed, "villagesLinkedWithRoR", existing.getVillagesLinkedWithRoR(), incoming.getVillagesLinkedWithRoR(), incoming::setVillagesLinkedWithRoR);
+        reverted += enforceUnlessAllowed(allowed, "villagesUpdatedBasedOnMutation", existing.getVillagesUpdatedBasedOnMutation(), incoming.getVillagesUpdatedBasedOnMutation(), incoming::setVillagesUpdatedBasedOnMutation);
+        reverted += enforceUnlessAllowed(allowed, "villagesUpdatedCurrentOwnershipAsOnDate", existing.getVillagesUpdatedCurrentOwnershipAsOnDate(), incoming.getVillagesUpdatedCurrentOwnershipAsOnDate(), incoming::setVillagesUpdatedCurrentOwnershipAsOnDate);
         reverted += enforceUnlessAllowed(allowed, "villagesGeoreferenced", existing.getVillagesGeoreferenced(), incoming.getVillagesGeoreferenced(), incoming::setVillagesGeoreferenced);
         reverted += enforceUnlessAllowed(allowed, "totalLandParcels", existing.getTotalLandParcels(), incoming.getTotalLandParcels(), incoming::setTotalLandParcels);
         reverted += enforceUnlessAllowed(allowed, "georeferencedLandParcels", existing.getGeoreferencedLandParcels(), incoming.getGeoreferencedLandParcels(), incoming::setGeoreferencedLandParcels);
@@ -59,7 +61,6 @@ public final class DistrictMISIncreaseOnlyEnforcer {
         reverted += enforceUnlessAllowed(allowed, "villagesDraftMapPublished", existing.getVillagesDraftMapPublished(), incoming.getVillagesDraftMapPublished(), incoming::setVillagesDraftMapPublished);
         reverted += enforceUnlessAllowed(allowed, "villagesFinalPromulgationDone", existing.getVillagesFinalPromulgationDone(), incoming.getVillagesFinalPromulgationDone(), incoming::setVillagesFinalPromulgationDone);
         reverted += enforceUnlessAllowed(allowed, "villagesSurveySanctionNotStarted", existing.getVillagesSurveySanctionNotStarted(), incoming.getVillagesSurveySanctionNotStarted(), incoming::setVillagesSurveySanctionNotStarted);
-        reverted += enforceDoubleUnlessAllowed(allowed, "areaSubDivisionSurveySanctionNotStarted", existing.getAreaSubDivisionSurveySanctionNotStarted(), incoming.getAreaSubDivisionSurveySanctionNotStarted(), incoming::setAreaSubDivisionSurveySanctionNotStarted);
         reverted += enforceDoubleUnlessAllowed(allowed, "areaSurveySanctionNotStarted", existing.getAreaSurveySanctionNotStarted(), incoming.getAreaSurveySanctionNotStarted(), incoming::setAreaSurveySanctionNotStarted);
         reverted += enforceUnlessAllowed(allowed, "totalRevenueCourts", existing.getTotalRevenueCourts(), incoming.getTotalRevenueCourts(), incoming::setTotalRevenueCourts);
         reverted += enforceUnlessAllowed(allowed, "revenueCourtsComputerized", existing.getRevenueCourtsComputerized(), incoming.getRevenueCourtsComputerized(), incoming::setRevenueCourtsComputerized);

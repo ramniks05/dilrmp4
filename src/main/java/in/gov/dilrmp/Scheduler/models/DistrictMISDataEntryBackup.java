@@ -51,6 +51,8 @@ public class DistrictMISDataEntryBackup {
     private Integer totalTippans;
     private Integer digitizedTippans;
     private Integer villagesLinkedWithRoR;
+    private Integer villagesUpdatedBasedOnMutation;
+    private Integer villagesUpdatedCurrentOwnershipAsOnDate;
     private Boolean mapsUpdatedBasedOnMutation;
     private Date mapsUpdatePeriod;
     private Integer villagesGeoreferenced;
@@ -87,7 +89,6 @@ public class DistrictMISDataEntryBackup {
     private Integer villagesFinalPromulgationDone;
     private Integer villagesSurveySanctionNotStarted;
     private Double areaSurveySanctionNotStarted;
-    private Double areaSubDivisionSurveySanctionNotStarted;
     // Component 6: Computerization of Revenue Court Management System (e-RCMS)
     private Integer totalRevenueCourts;
     private Integer revenueCourtsComputerized;

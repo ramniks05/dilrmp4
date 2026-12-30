@@ -400,8 +400,30 @@
                   </div>
 
                   <div class="form-group row">
+                    <label for="villagesUpdatedBasedOnMutation" class="col-sm-8 col-form-label">
+                      [18] No. of Villages Where Cadastral Maps / FMBs / Tippans Have Been Updated to Reflect Current Ownership as on 31-03-2026<sup style="color: red; font-size: 10px;">NEW</sup>
+                    </label>
+                    <div class="col-sm-4">
+                      <input type="text" id="villagesUpdatedBasedOnMutation" name="villagesUpdatedBasedOnMutation"
+                        th:field="*{villagesUpdatedBasedOnMutation}" class="form-control" onchange="validateVillages()"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '');" min="0" maxlength="10">
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label for="villagesUpdatedCurrentOwnershipAsOnDate" class="col-sm-8 col-form-label">
+                      [19] No. of Villages Where Cadastral Maps / FMBs / Tippans Have Been Updated to Reflect Current Ownership as on Date<sup style="color: red; font-size: 10px;">NEW</sup>
+                    </label>
+                    <div class="col-sm-4">
+                      <input type="text" id="villagesUpdatedCurrentOwnershipAsOnDate" name="villagesUpdatedCurrentOwnershipAsOnDate"
+                        th:field="*{villagesUpdatedCurrentOwnershipAsOnDate}" class="form-control" onchange="validateVillages()"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '');" min="0" maxlength="10">
+                    </div>
+                  </div>
+
+                  <div class="form-group row" style="display: none;">
                     <label for="mapsUpdatedBasedOnMutation" class="col-sm-8 col-form-label">
-                      [18] Are Cadastral Maps/ FMBs/ Tippans updated based on Mutation orders and reflect current ownership?
+                      [18 (b)] Are Cadastral Maps/ FMBs/ Tippans updated based on Mutation orders and reflect current ownership?
                     </label>
                     <div class="col-sm-4">
                       <div class="form-check">
@@ -418,9 +440,9 @@
                     </div>
                   </div>
 
-                  <div class="form-group row">
+                  <div class="form-group row" style="display: none;">
                     <label for="mapsUpdatePeriod" class="col-sm-8 col-form-label">
-                      [19] If not, what is the period up to which the maps/ FMBs/ Tippans have been updated including sub-division?
+                      [19 (a)] If not, what is the period up to which the maps/ FMBs/ Tippans have been updated including sub-division?
                     </label>
                     <div class="col-sm-4">
                       <input type="date" id="mapsUpdatePeriod" name="mapsUpdatePeriod"
@@ -643,19 +665,16 @@
                   </div>
 
                   <div class="form-group row">
-                    <label for="areaSubDivisionSurveyNotStarted" class="col-sm-8 col-form-label">
-                      <span>[36]</span> Area of Sub-Division where survey is sanctioned but not yet started (Sq. Km)
+                    <label for="areaSurveyNotStarted" class="col-sm-8 col-form-label">
+                      <span>[36]</span> Area of villages where survey is sanctioned but not yet started (Sq. Km)
                     </label>
                     <div class="col-sm-4">
-                      <input type="text" id="areaSubDivisionSurveyNotStarted" name="areaSubDivisionSurveySanctionNotStarted"
-                        th:field="*{areaSubDivisionSurveySanctionNotStarted}" onchange="validateSurvey()" class="form-control"
+                      <input type="text" id="areaSurveyNotStarted" name="areaSurveySanctionNotStarted"
+                        th:field="*{areaSurveySanctionNotStarted}" onchange="validateSurvey()" class="form-control"
                              oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
                              min="0" maxlength="10">
                     </div>
                   </div>
-
-                  <input type="hidden" id="areaSurveyNotStarted" name="areaSurveySanctionNotStarted"
-                    th:field="*{areaSurveySanctionNotStarted}">
                 </div>
 
 
@@ -1009,12 +1028,7 @@
             </div>
             <script>
               (function () {
-                if (window.districtMisIncreaseOnlyInit) {
-                  return;
-                }
-                window.districtMisIncreaseOnlyInit = true;
-
-                var restrictedFieldQuestionNos = {
+                window.districtMisRestrictedFieldQuestionNos = {
                   totalTehsils: 2,
                   totalVillages: 3,
                   villagesComputerizationCompleted: 4,
@@ -1029,6 +1043,8 @@
                   totalTippans: 15,
                   digitizedTippans: 16,
                   villagesLinkedWithRoR: 17,
+                  villagesUpdatedBasedOnMutation: 18,
+                  villagesUpdatedCurrentOwnershipAsOnDate: 19,
                   villagesGeoreferenced: 20,
                   totalLandParcels: 22,
                   georeferencedLandParcels: 23,
@@ -1044,7 +1060,7 @@
                   villagesDraftMapPublished: 33,
                   villagesFinalPromulgationDone: 34,
                   villagesSurveyNotStarted: 35,
-                  areaSubDivisionSurveyNotStarted: 36,
+                  areaSurveyNotStarted: 36,
                   totalRevenueCourts: 37,
                   revenueCourtsComputerized: 38,
                   villagesWithRoRLinkedAadhaar: 39,
@@ -1068,6 +1084,85 @@
                   srosModernisedDilrmpFunds: 4
                 };
 
+                function stampDistrictMisOriginalValues() {
+                  var questionNos = window.districtMisRestrictedFieldQuestionNos || {};
+                  Object.keys(questionNos).forEach(function (id) {
+                    var field = document.getElementById(id);
+                    if (field) {
+                      field.setAttribute('data-original-value', field.value || '0');
+                    }
+                  });
+                }
+
+                function showDistrictMisDecreaseMessage(questionNo, original) {
+                  var restoredValue = original === Math.floor(original) ? String(Math.floor(original)) : String(original);
+                  var message = 'Question No. ' + questionNo + ': Decrease is not allowed for this district. '
+                      + 'The value has been restored to ' + restoredValue + '.';
+                  if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                      title: 'Increase Only',
+                      text: message,
+                      icon: 'warning',
+                      confirmButtonText: 'OK',
+                      position: 'center',
+                      allowOutsideClick: true
+                    });
+                  } else {
+                    alert('Increase Only\n\n' + message);
+                  }
+                }
+
+                window.enforceDistrictMisIncreaseOnly = function (field) {
+                  var questionNos = window.districtMisRestrictedFieldQuestionNos || {};
+                  if (!field || !field.id || !Object.prototype.hasOwnProperty.call(questionNos, field.id)) {
+                    return;
+                  }
+                  var form = document.getElementById('districtMisDataForm');
+                  var allowed = form ? (form.getAttribute('data-decrease-fields') || '') : '';
+                  var allowedFields = allowed ? allowed.split(',') : [];
+                  if (allowedFields.indexOf(field.name || '') !== -1) {
+                    return;
+                  }
+                  var original = parseFloat(field.getAttribute('data-original-value') || '0');
+                  var current = parseFloat(field.value);
+                  if (isNaN(current)) {
+                    current = 0;
+                  }
+                  if (current < original) {
+                    field.value = original === Math.floor(original) ? String(Math.floor(original)) : String(original);
+                    showDistrictMisDecreaseMessage(questionNos[field.id], original);
+                  }
+                };
+
+                if (!window.districtMisIncreaseOnlyWindowListener) {
+                  window.districtMisIncreaseOnlyWindowListener = true;
+                  document.body.addEventListener('change', function (evt) {
+                    if (typeof window.enforceDistrictMisIncreaseOnly === 'function') {
+                      window.enforceDistrictMisIncreaseOnly(evt.target);
+                    }
+                  }, true);
+                  document.body.addEventListener('blur', function (evt) {
+                    if (typeof window.enforceDistrictMisIncreaseOnly === 'function') {
+                      window.enforceDistrictMisIncreaseOnly(evt.target);
+                    }
+                  }, true);
+                }
+
+                stampDistrictMisOriginalValues();
+
+                if (window.districtMisIncreaseOnlyInit) {
+                  if (typeof window.refreshDistrictMisOriginalValues === 'function') {
+                    window.refreshDistrictMisOriginalValues();
+                  }
+                  stampDistrictMisOriginalValues();
+                  return;
+                }
+                window.districtMisIncreaseOnlyInit = true;
+
+                function restrictedFieldQuestionNos() {
+                  return window.districtMisRestrictedFieldQuestionNos || {};
+                }
+
                 var restrictedFieldComponents = {
                   totalTehsils: 'TEHSILS_VILLAGES',
                   totalVillages: 'TEHSILS_VILLAGES',
@@ -1083,6 +1178,8 @@
                   totalTippans: 'MAP_DIGITIZATION',
                   digitizedTippans: 'MAP_DIGITIZATION',
                   villagesLinkedWithRoR: 'MAP_DIGITIZATION',
+                  villagesUpdatedBasedOnMutation: 'MAP_DIGITIZATION',
+                  villagesUpdatedCurrentOwnershipAsOnDate: 'MAP_DIGITIZATION',
                   villagesGeoreferenced: 'MAP_DIGITIZATION',
                   totalLandParcels: 'MAP_DIGITIZATION',
                   georeferencedLandParcels: 'MAP_DIGITIZATION',
@@ -1098,7 +1195,7 @@
                   villagesDraftMapPublished: 'SURVEY',
                   villagesFinalPromulgationDone: 'SURVEY',
                   villagesSurveyNotStarted: 'SURVEY',
-                  areaSubDivisionSurveyNotStarted: 'SURVEY',
+                  areaSurveyNotStarted: 'SURVEY',
                   totalRevenueCourts: 'ERCMS',
                   revenueCourtsComputerized: 'ERCMS',
                   villagesWithRoRLinkedAadhaar: 'AADHAAR',
@@ -1142,7 +1239,7 @@
                 }
 
                 function isRestrictedField(field) {
-                  return field && field.id && Object.prototype.hasOwnProperty.call(restrictedFieldQuestionNos, field.id);
+                  return field && field.id && Object.prototype.hasOwnProperty.call(restrictedFieldQuestionNos(), field.id);
                 }
 
                 function isFieldIncreaseOnly(field) {
@@ -1185,12 +1282,12 @@
                   }
                   if (current < original) {
                     field.value = formatRestoredValue(original);
-                    showDecreaseNotAllowedMessage(restrictedFieldQuestionNos[field.id], original);
+                    showDecreaseNotAllowedMessage(restrictedFieldQuestionNos()[field.id], original);
                   }
                 }
 
                 window.refreshDistrictMisOriginalValues = function () {
-                  Object.keys(restrictedFieldQuestionNos).forEach(function (id) {
+                  Object.keys(restrictedFieldQuestionNos()).forEach(function (id) {
                     var field = document.getElementById(id);
                     if (field) {
                       field.setAttribute('data-original-value', field.value || '0');
@@ -1637,6 +1734,9 @@ $(document).ready(function() {
     var MIS_RULES = [
       { group: "villages", pane: "clr", component: "Computerization of Land Records", field: "villagesComputerizationCompleted", also: ["totalVillages"], max: function () { return intVal("totalVillages"); }, message: "S.No. [4] must be equal to or lesser than S.No. [3]." },
       { group: "villages", pane: "map-digitization", component: "Map Digitization", field: "villagesLinkedWithRoR", also: ["totalVillages"], max: function () { return intVal("totalVillages"); }, message: "S.No. [17] must be equal to or lesser than S.No. [3]." },
+      { group: "villages", pane: "map-digitization", component: "Map Digitization", field: "villagesUpdatedBasedOnMutation", also: ["totalVillages"], max: function () { return intVal("totalVillages"); }, message: "S.No. [18] must be equal to or lesser than S.No. [3]." },
+      { group: "villages", pane: "map-digitization", component: "Map Digitization", field: "villagesUpdatedCurrentOwnershipAsOnDate", also: ["totalVillages"], max: function () { return intVal("totalVillages"); }, message: "S.No. [19] must be equal to or lesser than S.No. [3]." },
+      { group: "villages", pane: "map-digitization", component: "Map Digitization", field: "villagesUpdatedBasedOnMutation", pair: "villagesUpdatedCurrentOwnershipAsOnDate", also: ["villagesUpdatedCurrentOwnershipAsOnDate", "totalVillages"], pairLimit: function () { return intVal("totalVillages"); }, message: "The sum of Question [18] and Question [19] must not be greater than [3] Total Number of Villages.", ok: function () { return intVal("villagesUpdatedBasedOnMutation") + intVal("villagesUpdatedCurrentOwnershipAsOnDate") <= intVal("totalVillages"); } },
       { group: "villages", pane: "map-digitization", component: "Map Digitization", field: "villagesGeoreferenced", also: ["totalVillages"], max: function () { return intVal("totalVillages"); }, message: "S.No. [20] must be equal to or lesser than S.No. [3]." },
       { group: "villages", pane: "map-digitization", component: "Map Digitization", field: "villagesWithULIPN", also: ["totalVillages"], max: function () { return intVal("totalVillages"); }, message: "S.No. [24] must be equal to or lesser than S.No. [3]." },
       { group: "villages", pane: "survey", component: "Survey/Re-Survey", field: "villagesDroneFlyingCompleted", also: ["totalVillages"], max: function () { return intVal("totalVillages"); }, message: "S.No. [30] must be equal to or lesser than S.No. [3]." },
@@ -1670,7 +1770,7 @@ $(document).ready(function() {
       { group: "mrr", pane: "mrr", component: "Modern Record Room", field: "mrrCompleted", also: ["mrrSanctioned"], max: function () { return intVal("mrrSanctioned"); }, message: "S.No. [27] must be equal to or lesser than S.No. [26]." },
       { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaSanctionedForSurvey", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [29] must be equal to or lesser than S.No. [28]." },
       { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaDroneFlyingCompleted", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [31] must be equal to or lesser than S.No. [28]." },
-      { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaSubDivisionSurveyNotStarted", also: ["areaSanctionedForSurvey"], decimal: true, max: function () { return decVal("areaSanctionedForSurvey"); }, message: "S.No. [36] must be equal to or lesser than S.No. [29]." },
+      { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaSurveyNotStarted", also: ["areaSanctionedForSurvey"], decimal: true, max: function () { return decVal("areaSanctionedForSurvey"); }, message: "S.No. [36] must be equal to or lesser than S.No. [29]." },
       { group: "courts", pane: "e-rcms", component: "e-RCMS", field: "revenueCourtsComputerized", also: ["totalRevenueCourts"], max: function () { return intVal("totalRevenueCourts"); }, message: "S.No. [38] must be equal to or lesser than S.No. [37]." },
       { group: "legacy", pane: "legacy-digitization", component: "Legacy Registered Documents", field: "legacyDigitisedStateFundsPages", also: ["legacyTotalPages"], max: function () { return intVal("legacyTotalPages"); }, message: "S.No. [48] must be equal to or lesser than S.No. [47]." },
       { group: "legacy", pane: "legacy-digitization", component: "Legacy Registered Documents", field: "legacyTotalDigitisedPages", also: ["legacyTotalPages"], max: function () { return intVal("legacyTotalPages"); }, message: "S.No. [50] must be equal to or lesser than S.No. [47]." },
@@ -2256,7 +2356,6 @@ function validateTotalMaps() {
    const totalRuralRevenueArea = parseFloat(document.getElementById('totalRuralRevenueArea').value || 0);
    const areaSanctionedForSurvey = parseFloat(document.getElementById('areaSanctionedForSurvey').value || 0);
    const areaDroneFlyingCompleted = parseFloat(document.getElementById('areaDroneFlyingCompleted').value || 0);
-   const areaSubDivisionSurveyNotStarted = parseFloat(document.getElementById('areaSubDivisionSurveyNotStarted').value || 0);
    const areaSurveyNotStarted = parseFloat(document.getElementById('areaSurveyNotStarted').value || 0);
 
         if (totalRuralRevenueArea === '' || totalRuralRevenueArea === null) {
@@ -2271,17 +2370,13 @@ function validateTotalMaps() {
         document.getElementById("areaDroneFlyingCompleted").value = 0.0;
         }
 
-         if (areaSubDivisionSurveyNotStarted === '' || areaSubDivisionSurveyNotStarted === null) {
-        document.getElementById("areaSubDivisionSurveyNotStarted").value = 0.0;
-        }
-
          if (areaSurveyNotStarted === '' || areaSurveyNotStarted === null) {
         document.getElementById("areaSurveyNotStarted").value = 0.0;
         }
 
          checkMisLimit(document.getElementById("areaSanctionedForSurvey"), totalRuralRevenueArea, "S.No. [29] must be equal to or less than S.No. [28].");
          checkMisLimit(document.getElementById("areaDroneFlyingCompleted"), totalRuralRevenueArea, "S.No. [31] must be equal to or less than S.No. [28].");
-         checkMisLimit(document.getElementById("areaSubDivisionSurveyNotStarted"), parseFloat(document.getElementById("areaSanctionedForSurvey").value) || 0, "S.No. [36] must be equal to or less than S.No. [29].");
+         checkMisLimit(document.getElementById("areaSurveyNotStarted"), parseFloat(document.getElementById("areaSanctionedForSurvey").value) || 0, "S.No. [36] must be equal to or less than S.No. [29].");
   }
 
   function validateNotStarted(){
@@ -2307,25 +2402,20 @@ function validateTotalMaps() {
 function validateArea(){
    return validateDistrictMisGroup("survey");
    const totalRuralRevenueArea = parseFloat(document.getElementById('totalRuralRevenueArea').value || 0);
-   const areaSubDivisionSurveyNotStarted = parseFloat(document.getElementById('areaSubDivisionSurveyNotStarted').value || 0);
    const areaSurveyNotStarted = parseFloat(document.getElementById('areaSurveyNotStarted').value || 0);
 
        if (totalRuralRevenueArea === '' || totalRuralRevenueArea === null) {
         document.getElementById("totalRuralRevenueArea").value = 0.0;
         }
 
-         if (areaSubDivisionSurveyNotStarted === '' || areaSubDivisionSurveyNotStarted === null) {
-        document.getElementById("areaSubDivisionSurveyNotStarted").value = 0.0;
-        }
-
          if (areaSurveyNotStarted === '' || areaSurveyNotStarted === null) {
         document.getElementById("areaSurveyNotStarted").value = 0.0;
         }
 
-         if (parseFloat(areaSubDivisionSurveyNotStarted) > parseFloat(typeof notStartedArea === "undefined" ? "NaN" : notStartedArea)) {
-        var subDivisionNotStartedEl = document.getElementById("areaSubDivisionSurveyNotStarted");
-        restoreMisField(subDivisionNotStartedEl, 0);
-        misErrorEl(subDivisionNotStartedEl).textContent = "S.No. [36] must be equal to or less than the balance area. Previous value restored.";
+         if (parseFloat(areaSurveyNotStarted) > parseFloat(typeof notStartedArea === "undefined" ? "NaN" : notStartedArea)) {
+        var notStartedEl = document.getElementById("areaSurveyNotStarted");
+        restoreMisField(notStartedEl, 0);
+        misErrorEl(notStartedEl).textContent = "S.No. [36] must be equal to or less than the balance area. Previous value restored.";
         }
 
 }
@@ -2432,6 +2522,28 @@ function validateArea(){
     // Attach submit event listener to the form
     $('#districtMisDataForm').submit(function(e) {
         e.preventDefault(); // Prevent the default form submission
+        var q18 = typeof intVal === "function" ? intVal("villagesUpdatedBasedOnMutation") : (parseInt((document.getElementById("villagesUpdatedBasedOnMutation") || {}).value, 10) || 0);
+        var q19 = typeof intVal === "function" ? intVal("villagesUpdatedCurrentOwnershipAsOnDate") : (parseInt((document.getElementById("villagesUpdatedCurrentOwnershipAsOnDate") || {}).value, 10) || 0);
+        var q3 = typeof intVal === "function" ? intVal("totalVillages") : (parseInt((document.getElementById("totalVillages") || {}).value, 10) || 0);
+        if (q18 + q19 > q3) {
+            var sumMessage = "The sum of Question [18] and Question [19] must not be greater than [3] Total Number of Villages.";
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    title: "Validation",
+                    text: sumMessage,
+                    icon: "warning",
+                    confirmButtonText: "OK",
+                    position: "center",
+                    allowOutsideClick: true
+                });
+            } else {
+                alert(sumMessage);
+            }
+            if (typeof openMisPane === "function") {
+                openMisPane("map-digitization");
+            }
+            return false;
+        }
         if (typeof validateDistrictMis === "function" && !validateDistrictMis(null, true)) {
             var parts = window.lastMisFailedComponents || [];
             alert("Validation failed"

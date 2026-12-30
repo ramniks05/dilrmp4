@@ -41,6 +41,8 @@ public class DistrictMapDigitizationReport {
     private Integer digitizedTippans;
     private Integer villagesLinkedWithRor;
     private String mapsUpdatedBasedOnMutation;
+    private Integer villagesUpdatedBasedOnMutation;
+    private Integer villagesUpdatedCurrentOwnershipAsOnDate;
     private Integer villagesGeoreferenced;
     private Integer georeferencedMaps;
     private Integer totalMapsFmbTippans;

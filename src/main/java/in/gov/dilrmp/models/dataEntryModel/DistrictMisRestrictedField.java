@@ -142,6 +142,8 @@ public final class DistrictMisRestrictedField {
         fields.add(visible("totalTippans", "15", "Total number of Tippans", DistrictMisComponent.MAP_DIGITIZATION));
         fields.add(visible("digitizedTippans", "16", "Number of Digitized Tippans", DistrictMisComponent.MAP_DIGITIZATION));
         fields.add(visible("villagesLinkedWithRoR", "17", "Villages where maps/FMBs/Tippans are linked with RoR", DistrictMisComponent.MAP_DIGITIZATION));
+        fields.add(visible("villagesUpdatedBasedOnMutation", "18", "No. of Villages Where Cadastral Maps / FMBs / Tippans Have Been Updated to Reflect Current Ownership as on 31-03-2026", DistrictMisComponent.MAP_DIGITIZATION));
+        fields.add(visible("villagesUpdatedCurrentOwnershipAsOnDate", "19", "No. of Villages Where Cadastral Maps / FMBs / Tippans Have Been Updated to Reflect Current Ownership as on Date", DistrictMisComponent.MAP_DIGITIZATION));
         fields.add(visible("villagesGeoreferenced", "20", "Villages where maps/FMBs/Tippans are geo-referenced", DistrictMisComponent.MAP_DIGITIZATION));
         fields.add(visible("totalLandParcels", "22", "Total number of Land Parcels", DistrictMisComponent.MAP_DIGITIZATION));
         fields.add(visible("georeferencedLandParcels", "23", "Number of Geo-Referenced Land Parcels", DistrictMisComponent.MAP_DIGITIZATION));
@@ -157,8 +159,7 @@ public final class DistrictMisRestrictedField {
         fields.add(visible("villagesDraftMapPublished", "33", "Villages where draft map is published", DistrictMisComponent.SURVEY));
         fields.add(visible("villagesFinalPromulgationDone", "34", "Villages where final Promulgation done", DistrictMisComponent.SURVEY));
         fields.add(visible("villagesSurveySanctionNotStarted", "35", "Villages where survey is sanctioned but not yet started", DistrictMisComponent.SURVEY));
-        fields.add(visible("areaSubDivisionSurveySanctionNotStarted", "36", "Area of Sub-Division where survey is sanctioned but not yet started (Sq. Km)", DistrictMisComponent.SURVEY));
-        fields.add(hidden("areaSurveySanctionNotStarted", "36.1", "Area of villages where survey is sanctioned but not yet started (Sq. Km)", DistrictMisComponent.SURVEY));
+        fields.add(visible("areaSurveySanctionNotStarted", "36", "Area of villages where survey is sanctioned but not yet started (Sq. Km)", DistrictMisComponent.SURVEY));
         fields.add(visible("totalRevenueCourts", "37", "Total number of Revenue Courts", DistrictMisComponent.ERCMS));
         fields.add(visible("revenueCourtsComputerized", "38", "Number of Revenue Courts computerized/online", DistrictMisComponent.ERCMS));
         fields.add(visible("villagesWithRoRLinkedAadhaar", "39", "Villages where at least 1 RoR linked with Aadhaar", DistrictMisComponent.AADHAAR));

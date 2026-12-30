@@ -410,7 +410,7 @@
                                     <th colspan="5" th:text="${labels['cadastralMapsFmBsTippans']}"></th>
                                     <th colspan="7" th:text="${labels['numberOfVillages']}"></th>
                                     <th colspan="5" th:text="${labels['noOfLandParcels']}"></th>
-                                    <th rowspan="2" th:text="${labels['noOfDistrictWhereCadastalMAPfmbTippanpdatedShowingCurrentOwnership']}"></th>
+                                    <th colspan="2" th:text="${labels['noOfDistrictWhereCadastalMAPfmbTippanpdatedShowingCurrentOwnership']}"></th>
                                 </tr>
                                 <tr>
                                     <th colspan="6" th:text="${labels['cadastralMaps']}"></th>
@@ -427,6 +427,8 @@
                                     <th th:text="${labels['total']}"></th>
                                     <th colspan="2" th:text="${labels['geoReferenced']}"></th>
                                     <th colspan="2" th:text="${labels['ulpinAssigned']}"></th>
+                                    <th rowspan="2" th:text="${labels['on31032026']}"></th>
+                                    <th rowspan="2" th:text="${labels['onDate']}"></th>
                                 </tr>
                                 <tr>
                                     <!-- //v5 Cadastral Maps: Total, Damaged/Missing, Good Condition, Digitized, two % columns -->
@@ -459,7 +461,6 @@
                                     <th th:text="${labels['percentage']}"></th>
                                     <th th:text="${labels['number']}"></th>
                                     <th th:text="${labels['percentage']}"></th>
-                                    <th th:text="${labels['number']}"></th>
                                 </tr>
                                 <tr style="font-weight: bold;">
                                     <td style="text-align: center;">1</td>
@@ -495,7 +496,8 @@
                                     <td style="text-align: center;">16b</td>
                                     <td style="text-align: center;">17a</td>
                                     <td style="text-align: center;">17b</td>
-                                    <td style="text-align: center;">18</td>
+                                    <td style="text-align: center;">18a</td>
+                                    <td style="text-align: center;">18b</td>
                                 </tr>
                                 </thead>
 
@@ -544,7 +546,8 @@
                                     <td data-hf="formattinglandParcelsWithUlipn" th:text="${data.formattinglandParcelsWithUlipn}" style="font-weight: bold;"></td>
                                     <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}" style="font-weight: bold;"></td>
 
-                                    <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation ?: 0}" style="font-weight: bold;"></td>
+                                    <td data-hf="villagesUpdatedBasedOnMutation" th:text="${data.villagesUpdatedBasedOnMutation ?: 0}" style="font-weight: bold;"></td>
+                                    <td data-hf="villagesUpdatedCurrentOwnershipAsOnDate" th:text="${data.villagesUpdatedCurrentOwnershipAsOnDate ?: 0}" style="font-weight: bold;"></td>
                                 </tr>
                                 </thead>
 
@@ -592,7 +595,8 @@
 
                                     <td data-hf="formattinglandParcelsWithUlipn" th:text="${data.formattinglandParcelsWithUlipn}"></td>
                                     <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}"></td>
-                                    <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation}">
+                                    <td data-hf="villagesUpdatedBasedOnMutation" th:text="${data.villagesUpdatedBasedOnMutation ?: 0}"></td>
+                                    <td data-hf="villagesUpdatedCurrentOwnershipAsOnDate" th:text="${data.villagesUpdatedCurrentOwnershipAsOnDate ?: 0}"></td>
                                 </tr>
                                 </tbody>
 
@@ -641,7 +645,8 @@
                                     <td data-hf="formattinglandParcelsWithUlipn" th:text="${data.formattinglandParcelsWithUlipn}" style="font-weight: bold;"></td>
                                     <td data-hf="landParcelsWithUlipnPercent" th:text="${data.landParcelsWithUlipnPercent}" style="font-weight: bold;"></td>
 
-                                    <td data-hf="mapsUpdatedBasedOnMutation" th:text="${data.mapsUpdatedBasedOnMutation ?: 0}" style="font-weight: bold;"></td>
+                                    <td data-hf="villagesUpdatedBasedOnMutation" th:text="${data.villagesUpdatedBasedOnMutation ?: 0}" style="font-weight: bold;"></td>
+                                    <td data-hf="villagesUpdatedCurrentOwnershipAsOnDate" th:text="${data.villagesUpdatedCurrentOwnershipAsOnDate ?: 0}" style="font-weight: bold;"></td>
                                 </tr>
                                 </tfoot>
                             </table>

@@ -219,20 +219,20 @@ public void getCLRNEWPdf(HttpServletResponse response, HttpSession session) {
         pComponent.setReportHeading(head);
         pComponent.setReportName(ReportLabels.MAP_DIGITIZATION_REPORT);
         //v5: +3 cadastral columns (damaged/missing, good condition, second %)
-        float col_width[] = {30f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 40f, 40f, 40f, 50f, 50f, 50f, 40f, 50f, 40f, 40f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 90f};
+        float col_width[] = {30f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 40f, 40f, 40f, 50f, 50f, 50f, 40f, 50f, 40f, 40f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 90f, 90f};
         pComponent.setCol_width(col_width);
         String col_head[] = {ReportLabels.SERIAL_NUMBER, ReportLabels.TOTAL_STATE_UT, ReportLabels.TOTAL_DISTRICTS, ReportLabels.TOTAL_TEHSILS, ReportLabels.NO_OF_CADASTRAL_MAPS_FMBS_TIPPANS, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS
-                , ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.NO_OF_LAND_PARCELS, ReportLabels.NUMBER_OF_DISTRICT_WHERE_CADMAP_FMB_TIPPAN_SHOWING_CURRENT_OWNERSHIP,
-                ReportLabels.CADASTRAL_MAPS, ReportLabels.FMBs, ReportLabels.TIPPANS, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.GEO_REFERENCED, ReportLabels.TOTAL, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_LINKED_TO_ROR, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.TOTAL, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED,
+                , ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.NO_OF_LAND_PARCELS, ReportLabels.VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION,
+                ReportLabels.CADASTRAL_MAPS, ReportLabels.FMBs, ReportLabels.TIPPANS, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.GEO_REFERENCED, ReportLabels.TOTAL, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_LINKED_TO_ROR, ReportLabels.CADASTRAL_MAPS_FMBS_TIPPANS_GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.TOTAL, ReportLabels.GEO_REFERENCED, ReportLabels.ULPIN_ASSIGNED, ReportLabels.ON_31_03_2026, ReportLabels.ON_DATE,
                 //v5 leaf headers for Cadastral Maps
                 ReportLabels.TOTAL, ReportLabels.TOTAL_DAMAGED_MISSING_MAPS, ReportLabels.MAP_IN_GOOD_CONDITION, ReportLabels.DIGITIZED, ReportLabels.DIGITIZED_PERCENT_OF_TOTAL_CADASTRAL_MAPS, ReportLabels.DIGITIZED_PERCENT_OF_GOOD_CONDITION_MAPS,
-                ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO};
+                ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.TOTAL, ReportLabels.DIGITIZED, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.NO, ReportLabels.PERCENTAGE, ReportLabels.NO, ReportLabels.PERCENTAGE};
         pComponent.setCol_head(col_head);
-        Integer[] rwspn2col = {8};
+        Integer[] rwspn2col = {22, 23};
         Integer[] rwspn3col = {0, 1, 2, 3};
         Integer[] rwspn4col = {};
         Integer[] rwspn5col = {};
-        Integer[] simplecell = {22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52};
+        Integer[] simplecell = {24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53};
         pComponent.setRowspn5(rwspn5col);
         pComponent.setRowspn4(rwspn4col);
         pComponent.setRowspn3(rwspn3col);
@@ -243,7 +243,7 @@ public void getCLRNEWPdf(HttpServletResponse response, HttpSession session) {
         colspanval.add(new ArrayList<Integer>(Arrays.asList(5, 5)));
         colspanval.add(new ArrayList<Integer>(Arrays.asList(6, 7)));
         colspanval.add(new ArrayList<Integer>(Arrays.asList(7, 5)));
-        colspanval.add(new ArrayList<Integer>(Arrays.asList(8, 1)));
+        colspanval.add(new ArrayList<Integer>(Arrays.asList(8, 2)));
         colspanval.add(new ArrayList<Integer>(Arrays.asList(9, 6))); //v5 Cadastral Maps 3->6
         colspanval.add(new ArrayList<Integer>(Arrays.asList(10, 3)));
         colspanval.add(new ArrayList<Integer>(Arrays.asList(11, 3)));
@@ -269,8 +269,9 @@ public void getCLRNEWPdf(HttpServletResponse response, HttpSession session) {
         colsBreak.add(new ArrayList<Integer>(Arrays.asList(13, 2)));
         colsBreak.add(new ArrayList<Integer>(Arrays.asList(15, 2)));
         colsBreak.add(new ArrayList<Integer>(Arrays.asList(16, 2)));
+        colsBreak.add(new ArrayList<Integer>(Arrays.asList(17, 2)));
         pComponent.setColumnnumber(colsBreak);
-        pComponent.setColumnBreakCountNo(16); //v5: was 13; +3 extras for 6 cadastral leaf cols
+        pComponent.setColumnBreakCountNo(17); //v5: was 13; +3 extras for 6 cadastral leaf cols
         List<List<String>> reportDataList = new ArrayList<List<String>>();
         List<MapDigitizationReport> mapList = (List<MapDigitizationReport>) session.getAttribute("reportData");
         List<MapDigitizationReport> grandTotal = (List<MapDigitizationReport>) session.getAttribute("mapGrandTotal");
@@ -309,7 +310,8 @@ public void getCLRNEWPdf(HttpServletResponse response, HttpSession session) {
                     strings.add(df.format(map.getGeoreferencedLandParcelsPercent()));
                     strings.add(map.getFormattinglandParcelsWithUlipn());
                     strings.add(df.format(map.getLandParcelsWithUlipnPercent()));
-                    strings.add(map.getMapsUpdatedBasedOnMutation());
+                    strings.add(map.getVillagesUpdatedBasedOnMutation() != null ? map.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                    strings.add(map.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? map.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
                     reportDataList.add(strings);
                 }
             });
@@ -348,7 +350,8 @@ public void getCLRNEWPdf(HttpServletResponse response, HttpSession session) {
                 strings.add(df.format(map.getGeoreferencedLandParcelsPercent()));
                 strings.add(map.getFormattinglandParcelsWithUlipn());
                 strings.add(df.format(map.getLandParcelsWithUlipnPercent()));
-                strings.add(map.getMapsUpdatedBasedOnMutation());
+                strings.add(map.getVillagesUpdatedBasedOnMutation() != null ? map.getVillagesUpdatedBasedOnMutation().toString() : "0");
+                strings.add(map.getVillagesUpdatedCurrentOwnershipAsOnDate() != null ? map.getVillagesUpdatedCurrentOwnershipAsOnDate().toString() : "0");
                 grandTotalData.add(strings);
             });
         }

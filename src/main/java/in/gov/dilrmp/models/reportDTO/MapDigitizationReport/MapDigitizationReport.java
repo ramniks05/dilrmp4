@@ -89,6 +89,10 @@ public class MapDigitizationReport {
     @Transient
     private String mapsUpdatedBasedOnMutationPercentage;
 
+    private Integer villagesUpdatedBasedOnMutation;
+
+    private Integer villagesUpdatedCurrentOwnershipAsOnDate;
+
 
     private Integer villagesGeoreferenced;
     @Transient

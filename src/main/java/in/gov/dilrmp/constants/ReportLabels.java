@@ -98,6 +98,9 @@ public class ReportLabels {
     public static final String ULPIN_ASSIGNED_GEO_REFERENCED = "ULPIN assigned Geo-Referenced";
     public static final String SHOWING_CURRENT_OWNERSHIP = "Cadastral Maps / FMBs / Tippans updated and Showing current Ownership";
     public static final String NUMBER_OF_DISTRICT_WHERE_CADMAP_FMB_TIPPAN_SHOWING_CURRENT_OWNERSHIP = "No. of Districts Where Cadastral Maps / FMBs / Tippans updated and Showing current Ownership";
+    public static final String VILLAGES_WHERE_MAPS_UPDATED_BASED_ON_MUTATION = "No. of Villages Where Cadastral Maps / FMBs / Tippans updated and Showing current Ownership";
+    public static final String ON_31_03_2026 = "As on 31-03-2026";
+    public static final String ON_DATE = "As on Date";
 
     public static final String IF_NO_YEAR_UPTO_WHICH_ARE_UPDATED = "If no, Year upto which they are updated.";
 
@@ -174,7 +177,7 @@ public class ReportLabels {
     public static final String DRON_FLYING_COMPLETED = "Drone flying completed";
 
     //newly Added
-    public static final String AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED = "Area of Sub-Division Where Survey Sanctioned but Not Started";
+    public static final String AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED = "Area of Villages Where Survey Sanctioned but Not Started (Sq.Km.)";
     public static final String AREA_OF_VILLAGES_SQ_KM = "Area of Villages (Sq.Km.)";
     public static final String MAP_1_IS_GENERATED = "Map 1 is generated";
     public static final String DRAFT_MAP_PUBLISHED = "Draft map published & objections invited";

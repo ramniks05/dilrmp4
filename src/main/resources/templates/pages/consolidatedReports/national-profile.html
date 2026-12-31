@@ -446,7 +446,7 @@
                             <table id="example4" class="table table-bordered table-striped">
                                 <thead>
                                 <tr class=" text-center" style="text-align: center;  padding: 10px 0px;">
-                                    <td colspan="14"
+                                    <td colspan="17"
                                         style="background-color: var(--dilrmp-section-bg); font-size: 1.125rem">
                                         Survey/Re-Survey under NLRMP/DILRMP
                                     </td>
@@ -463,17 +463,22 @@
                                     <th rowspan="2"
                                         th:text="${surveylabels['areaSanctionedForSurveyResurveySqKm']}"></th>
                                     <th colspan="2" th:text="${surveylabels['dronFlyingCompeted']}"></th>
-                                    <th colspan="4" th:text="${surveylabels['numberOfVillages']}"></th>
-                                    <th rowspan="2"
-                                        th:text="${surveylabels['areaOfVillagesWhereSuveySanctionedNotStarted']}"></th>
+                                    <th colspan="2" th:text="${surveylabels['Map1IsGenerated']}"></th>
+                                    <th colspan="2" th:text="${surveylabels['Draftmappublishedobjectionsinvited']}"></th>
+                                    <th colspan="2" th:text="${surveylabels['finalPromulgationDone']}"></th>
+                                    <th colspan="2" th:text="${surveylabels['surveySanctionedButNotStarted']}"></th>
                                 </tr>
                                 <tr>
                                     <th th:text="${surveylabels['numberOfVillages']}"></th>
                                     <th th:text="${surveylabels['areaOfVillagesSqKM']}"></th>
-                                    <th th:text="${surveylabels['Map1IsGenerated']}"></th>
-                                    <th th:text="${surveylabels['Draftmappublishedobjectionsinvited']}"></th>
-                                    <th th:text="${surveylabels['finalPromulgationDone']}"></th>
-                                    <th th:text="${surveylabels['surveySanctionedButNotStarted']}"></th>
+                                    <th th:text="${surveylabels['numberOfVillages']}"></th>
+                                    <th th:text="${surveylabels['areaOfVillagesSqKM']}"></th>
+                                    <th th:text="${surveylabels['numberOfVillages']}"></th>
+                                    <th th:text="${surveylabels['areaOfVillagesSqKM']}"></th>
+                                    <th th:text="${surveylabels['numberOfVillages']}"></th>
+                                    <th th:text="${surveylabels['areaOfVillagesSqKM']}"></th>
+                                    <th th:text="${surveylabels['numberOfVillages']}"></th>
+                                    <th th:text="${surveylabels['areaOfVillagesSqKM']}"></th>
                                 </tr>
 
                                 <tr style="font-weight: bold;">
@@ -488,9 +493,12 @@
                                     <td style="text-align: center;">8b</td>
                                     <td style="text-align: center;">9a</td>
                                     <td style="text-align: center;">9b</td>
-                                    <td style="text-align: center;">9c</td>
-                                    <td style="text-align: center;">9d</td>
-                                    <td style="text-align: center;">10</td>
+                                    <td style="text-align: center;">10a</td>
+                                    <td style="text-align: center;">10b</td>
+                                    <td style="text-align: center;">11a</td>
+                                    <td style="text-align: center;">11b</td>
+                                    <td style="text-align: center;">12a</td>
+                                    <td style="text-align: center;">12b</td>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -506,8 +514,11 @@
                                     <td th:text="${report.villagesDroneFlyingCompleted}"></td>
                                     <td th:text="${report.formateareaDroneFlyingCompleted}"></td>
                                     <td th:text="${report.villagesMap1Generated}"></td>
+                                    <td th:text="${report.formateareaMap1Generated}"></td>
                                     <td th:text="${report.villagesDraftMapPublished}"></td>
+                                    <td th:text="${report.formateareaDraftMapPublished}"></td>
                                     <td th:text="${report.villagesFinalPromulgationDone}"></td>
+                                    <td th:text="${report.formateareaFinalPromulgationDone}"></td>
                                     <td th:text="${report.villagesSurveySanctionNotStarted}"></td>
                                     <td th:text="${report.formateareaSurveySanctionNotStarted}"></td>
                                 </tr>

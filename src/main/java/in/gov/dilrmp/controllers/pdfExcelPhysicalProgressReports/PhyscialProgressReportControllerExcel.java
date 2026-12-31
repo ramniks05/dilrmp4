@@ -922,21 +922,24 @@ public class PhyscialProgressReportControllerExcel {
                 ReportLabels.SERIAL_NUMBER, ReportLabels.STATE_UT, ReportLabels.TOTAL_DISTRICTS,
                 ReportLabels.TOTAL_TEHSILS, ReportLabels.TOTAL_VILLAGES, ReportLabels.TOTAL_RURAL_REVENUE_AREA_SQ_KM,
                 ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM,
-                ReportLabels.DRON_FLYING_SURVEY, ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED,
+                ReportLabels.DRON_FLYING_SURVEY, ReportLabels.MAP_1_IS_GENERATED, ReportLabels.DRAFT_MAP_PUBLISHED,
+                ReportLabels.FINAL_PROMULGATION_DONE, ReportLabels.SURVEY_SANCTIONED_NOT_STARTED,
                 ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM,
-                ReportLabels.MAP_1_IS_GENERATED, ReportLabels.DRAFT_MAP_PUBLISHED,
-                ReportLabels.FINAL_PROMULGATION_DONE, ReportLabels.SURVEY_SANCTIONED_NOT_STARTED
+                ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM,
+                ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM,
+                ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM,
+                ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM
         };
 
         // Header spans for merged and unmerged cells
         String[] headerSpanMerged = {
-                "A1:N1", "A2:N2", "A3:N3", "A4:N4", "A5:N5",
+                "A1:Q1", "A2:Q2", "A3:Q3", "A4:Q4", "A5:Q5",
                 "A6:A7", "B6:B7", "C6:C7", "D6:D7", "E6:E7", "F6:F7", "G6:G7",
-                "H6:I6", "J6:M6", "N6:N7"
+                "H6:I6", "J6:K6", "L6:M6", "N6:O6", "P6:Q6"
         };
-        String[] headerSpanUnmerged = {"H7", "I7", "J7", "K7", "L7", "M7"};
+        String[] headerSpanUnmerged = {"H7", "I7", "J7", "K7", "L7", "M7", "N7", "O7", "P7", "Q7"};
         eComponent.setReportName(ReportLabels.SURVEY_REPORT_NMAE);
-        eComponent.setNoOfColumns(14);
+        eComponent.setNoOfColumns(17);
         eComponent.setNoOfheaderRows(7);
         eComponent.setHeaderText(headerText);
         eComponent.setHeaderSpanMerged(headerSpanMerged);
@@ -961,8 +964,11 @@ public class PhyscialProgressReportControllerExcel {
                     strings.add(map.getFormattingvillagesDroneFlyingCompleted() != null ? map.getFormattingvillagesDroneFlyingCompleted() : "0");
                     strings.add(map.getFormateareaDroneFlyingCompleted() != null ? map.getFormateareaDroneFlyingCompleted() : "0.00");
                     strings.add(map.getFormattingvillagesMap1Generated() != null ? map.getFormattingvillagesMap1Generated() : "0");
+                    strings.add(map.getFormateareaMap1Generated() != null ? map.getFormateareaMap1Generated() : "0.00");
                     strings.add(map.getFormattingvillagesDraftMapPublished() != null ? map.getFormattingvillagesDraftMapPublished() : "0");
+                    strings.add(map.getFormateareaDraftMapPublished() != null ? map.getFormateareaDraftMapPublished() : "0.00");
                     strings.add(map.getFormattingvillagesFinalPromulgationDone() != null ? map.getFormattingvillagesFinalPromulgationDone() : "0");
+                    strings.add(map.getFormateareaFinalPromulgationDone() != null ? map.getFormateareaFinalPromulgationDone() : "0.00");
                     strings.add(map.getFormattingvillagesSurveySanctionNotStarted() != null ? map.getFormattingvillagesSurveySanctionNotStarted() : "0");
                     strings.add(map.getFormateareaSurveySanctionNotStarted() != null ? map.getFormateareaSurveySanctionNotStarted() : "0.00");
                     reportDataList.add(strings);
@@ -982,8 +988,11 @@ public class PhyscialProgressReportControllerExcel {
                 grandTotalList.add(gt.getFormattingvillagesDroneFlyingCompleted() != null ? gt.getFormattingvillagesDroneFlyingCompleted() : "0");
                 grandTotalList.add(gt.getFormateareaDroneFlyingCompleted() != null ? gt.getFormateareaDroneFlyingCompleted() : "0.00");
                 grandTotalList.add(gt.getFormattingvillagesMap1Generated() != null ? gt.getFormattingvillagesMap1Generated() : "0");
+                grandTotalList.add(gt.getFormateareaMap1Generated() != null ? gt.getFormateareaMap1Generated() : "0.00");
                 grandTotalList.add(gt.getFormattingvillagesDraftMapPublished() != null ? gt.getFormattingvillagesDraftMapPublished() : "0");
+                grandTotalList.add(gt.getFormateareaDraftMapPublished() != null ? gt.getFormateareaDraftMapPublished() : "0.00");
                 grandTotalList.add(gt.getFormattingvillagesFinalPromulgationDone() != null ? gt.getFormattingvillagesFinalPromulgationDone() : "0");
+                grandTotalList.add(gt.getFormateareaFinalPromulgationDone() != null ? gt.getFormateareaFinalPromulgationDone() : "0.00");
                 grandTotalList.add(gt.getFormattingvillagesSurveySanctionNotStarted() != null ? gt.getFormattingvillagesSurveySanctionNotStarted() : "0");
                 grandTotalList.add(gt.getFormateareaSurveySanctionNotStarted() != null ? gt.getFormateareaSurveySanctionNotStarted() : "0.00");
                 reportDataList.add(grandTotalList);
@@ -1008,19 +1017,22 @@ public class PhyscialProgressReportControllerExcel {
                 ReportLabels.SERIAL_NUMBER, ReportLabels.DISTRICT_NAME,
                 ReportLabels.TOTAL_TEHSILS, ReportLabels.TOTAL_VILLAGES, ReportLabels.TOTAL_RURAL_REVENUE_AREA_SQ_KM,
                 ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM,
-                ReportLabels.DRON_FLYING_SURVEY, ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED,
+                ReportLabels.DRON_FLYING_SURVEY, ReportLabels.MAP_1_IS_GENERATED, ReportLabels.DRAFT_MAP_PUBLISHED,
+                ReportLabels.FINAL_PROMULGATION_DONE, ReportLabels.SURVEY_SANCTIONED_NOT_STARTED,
                 ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM,
-                ReportLabels.MAP_1_IS_GENERATED, ReportLabels.DRAFT_MAP_PUBLISHED,
-                ReportLabels.FINAL_PROMULGATION_DONE, ReportLabels.SURVEY_SANCTIONED_NOT_STARTED
+                ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM,
+                ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM,
+                ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM,
+                ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.AREA_OF_VILLAGES_SQ_KM
         };
         String[] headerSpanMerged = {
-                "A1:M1", "A2:M2", "A3:M3", "A4:M4", "A5:M5", "A6:M6",
+                "A1:P1", "A2:P2", "A3:P3", "A4:P4", "A5:P5", "A6:P6",
                 "A7:A8", "B7:B8", "C7:C8", "D7:D8", "E7:E8", "F7:F8",
-                "G7:H7", "I7:L7", "M7:M8"
+                "G7:H7", "I7:J7", "K7:L7", "M7:N7", "O7:P7"
         };
-        String[] headerSpanUnmerged = {"G8", "H8", "I8", "J8", "K8", "L8"};
+        String[] headerSpanUnmerged = {"G8", "H8", "I8", "J8", "K8", "L8", "M8", "N8", "O8", "P8"};
         eComponent.setReportName(ReportLabels.SURVEY_REPORT_NMAE);
-        eComponent.setNoOfColumns(13);
+        eComponent.setNoOfColumns(16);
         eComponent.setNoOfheaderRows(8);
         eComponent.setHeaderText(headerText);
         eComponent.setHeaderSpanMerged(headerSpanMerged);
@@ -1044,8 +1056,11 @@ public class PhyscialProgressReportControllerExcel {
                     strings.add(String.valueOf(map.getVillagesDroneFlyingCompleted() != null ? map.getVillagesDroneFlyingCompleted() : "0"));
                     strings.add(String.valueOf(map.getAreaDroneFlyingCompleted() != null ? map.getAreaDroneFlyingCompleted() : "0.0"));
                     strings.add(String.valueOf(map.getVillagesMap1Generated() != null ? map.getVillagesMap1Generated() : "0"));
+                    strings.add(String.valueOf(map.getAreaMap1Generated() != null ? map.getAreaMap1Generated() : "0.0"));
                     strings.add(String.valueOf(map.getVillagesDraftMapPublished() != null ? map.getVillagesDraftMapPublished() : "0"));
+                    strings.add(String.valueOf(map.getAreaDraftMapPublished() != null ? map.getAreaDraftMapPublished() : "0.0"));
                     strings.add(String.valueOf(map.getVillagesFinalPromulgationDone() != null ? map.getVillagesFinalPromulgationDone() : "0"));
+                    strings.add(String.valueOf(map.getAreaFinalPromulgationDone() != null ? map.getAreaFinalPromulgationDone() : "0.0"));
                     strings.add(String.valueOf(map.getVillagesSurveySanctionNotStarted() != null ? map.getVillagesSurveySanctionNotStarted() : "0"));
                     strings.add(String.valueOf(map.getAreaSurveySanctionNotStarted() != null ? map.getAreaSurveySanctionNotStarted() : "0.0"));
                     reportDataList.add(strings);
@@ -1066,8 +1081,11 @@ public class PhyscialProgressReportControllerExcel {
                 grandTotalList.add(gt.getVillagesDroneFlyingCompleted() != null ? String.valueOf(gt.getVillagesDroneFlyingCompleted()) : "0");
                 grandTotalList.add(gt.getAreaDroneFlyingCompleted() != null ? String.valueOf(gt.getAreaDroneFlyingCompleted()) : "0.0");
                 grandTotalList.add(gt.getVillagesMap1Generated() != null ? String.valueOf(gt.getVillagesMap1Generated()) : "0");
+                grandTotalList.add(gt.getAreaMap1Generated() != null ? String.valueOf(gt.getAreaMap1Generated()) : "0.0");
                 grandTotalList.add(gt.getVillagesDraftMapPublished() != null ? String.valueOf(gt.getVillagesDraftMapPublished()) : "0");
+                grandTotalList.add(gt.getAreaDraftMapPublished() != null ? String.valueOf(gt.getAreaDraftMapPublished()) : "0.0");
                 grandTotalList.add(gt.getVillagesFinalPromulgationDone() != null ? String.valueOf(gt.getVillagesFinalPromulgationDone()) : "0");
+                grandTotalList.add(gt.getAreaFinalPromulgationDone() != null ? String.valueOf(gt.getAreaFinalPromulgationDone()) : "0.0");
                 grandTotalList.add(gt.getVillagesSurveySanctionNotStarted() != null ? String.valueOf(gt.getVillagesSurveySanctionNotStarted()) : "0");
                 grandTotalList.add(gt.getAreaSurveySanctionNotStarted() != null ? String.valueOf(gt.getAreaSurveySanctionNotStarted()) : "0.0");
                 reportDataList.add(grandTotalList);

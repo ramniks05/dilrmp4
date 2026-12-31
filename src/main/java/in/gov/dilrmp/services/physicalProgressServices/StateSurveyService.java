@@ -85,6 +85,7 @@ public List<SurveyResurveyViewReport> getStateSurveyReportsGrandToatal() {
                 survey.setFomateareaSanctionedForSurvey(formatBigDecimal(survey.getAreaSanctionedForSurvey(), df));
                 survey.setFormateareaDroneFlyingCompleted(formatBigDecimal(survey.getAreaDroneFlyingCompleted(), df));
                 survey.setFormateareaSurveySanctionNotStarted(formatBigDecimal(survey.getAreaSurveySanctionNotStarted(), df));
+                formatSurveyMilestoneAreas(survey, df);
                 return survey;
             })
             .collect(Collectors.toList());
@@ -108,6 +109,7 @@ public List<SurveyResurveyViewReport> getStateSurveyReportsGrandToatal() {
                     survey.setFomateareaSanctionedForSurvey(formatBigDecimal(survey.getAreaSanctionedForSurvey(), df));
                     survey.setFormateareaDroneFlyingCompleted(formatBigDecimal(survey.getAreaDroneFlyingCompleted(), df));
                     survey.setFormateareaSurveySanctionNotStarted(formatBigDecimal(survey.getAreaSurveySanctionNotStarted(), df));
+                    formatSurveyMilestoneAreas(survey, df);
                     return survey;
                 })
                 .collect(Collectors.toList());
@@ -135,6 +137,7 @@ public List<SurveyResurveyViewReport> getStateSurveyReportsGrandToatal() {
                     survey.setFomateareaSanctionedForSurvey(formatBigDecimal(survey.getAreaSanctionedForSurvey(), df));
                     survey.setFormateareaDroneFlyingCompleted(formatBigDecimal(survey.getAreaDroneFlyingCompleted(), df));
                     survey.setFormateareaSurveySanctionNotStarted(formatBigDecimal(survey.getAreaSurveySanctionNotStarted(), df));
+                    formatSurveyMilestoneAreas(survey, df);
                     return survey;
                 })
                 .collect(Collectors.toList());
@@ -185,12 +188,17 @@ public List<SurveyResurveyViewReport> getStateSurveyReportsGrandToatal() {
                     survey.setFomateareaSanctionedForSurvey(formatBigDecimal(survey.getAreaSanctionedForSurvey(), df));
                     survey.setFormateareaDroneFlyingCompleted(formatBigDecimal(survey.getAreaDroneFlyingCompleted(), df));
                     survey.setFormateareaSurveySanctionNotStarted(formatBigDecimal(survey.getAreaSurveySanctionNotStarted(), df));
+                    formatSurveyMilestoneAreas(survey, df);
                     return survey;
                 })
                 .sorted(comparator)
                 .collect(Collectors.toList());
     }
 
-
+    private void formatSurveyMilestoneAreas(SurveyResurveyViewReport survey, DecimalFormat df) {
+        survey.setFormateareaMap1Generated(formatBigDecimal(survey.getAreaMap1Generated(), df));
+        survey.setFormateareaDraftMapPublished(formatBigDecimal(survey.getAreaDraftMapPublished(), df));
+        survey.setFormateareaFinalPromulgationDone(formatBigDecimal(survey.getAreaFinalPromulgationDone(), df));
+    }
 
 }

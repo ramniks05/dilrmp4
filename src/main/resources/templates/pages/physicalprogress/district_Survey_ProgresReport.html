@@ -53,17 +53,22 @@
                                     <th rowspan="2" th:text="${labels['totalRuralRevenueAreaSqKm']}"></th>
                                     <th rowspan="2" th:text="${labels['areaSanctionedForSurveyResurveySqKm']}"></th>
                                     <th colspan="2" th:text="${labels['dronFlyingCompeted']}"></th>
-                                    <th colspan="4" th:text="${labels['numberOfVillages']}"></th>
-                                    <th rowspan="2"
-                                        th:text="${labels['areaOfVillagesWhereSuveySanctionedNotStarted']}"></th>
+                                    <th colspan="2" th:text="${labels['Map1IsGenerated']}"></th>
+                                    <th colspan="2" th:text="${labels['Draftmappublishedobjectionsinvited']}"></th>
+                                    <th colspan="2" th:text="${labels['finalPromulgationDone']}"></th>
+                                    <th colspan="2" th:text="${labels['surveySanctionedButNotStarted']}"></th>
                                 </tr>
                                 <tr>
                                     <th th:text="${labels['numberOfVillages']}"></th>
                                     <th th:text="${labels['areaOfVillagesSqKM']}"></th>
-                                    <th th:text="${labels['Map1IsGenerated']}"></th>
-                                    <th th:text="${labels['Draftmappublishedobjectionsinvited']}"></th>
-                                    <th th:text="${labels['finalPromulgationDone']}"></th>
-                                    <th th:text="${labels['surveySanctionedButNotStarted']}"></th>
+                                    <th th:text="${labels['numberOfVillages']}"></th>
+                                    <th th:text="${labels['areaOfVillagesSqKM']}"></th>
+                                    <th th:text="${labels['numberOfVillages']}"></th>
+                                    <th th:text="${labels['areaOfVillagesSqKM']}"></th>
+                                    <th th:text="${labels['numberOfVillages']}"></th>
+                                    <th th:text="${labels['areaOfVillagesSqKM']}"></th>
+                                    <th th:text="${labels['numberOfVillages']}"></th>
+                                    <th th:text="${labels['areaOfVillagesSqKM']}"></th>
                                 </tr>
                                 <tr style="font-weight: bold;">
                                     <td style="text-align: center;">1</td>
@@ -72,13 +77,16 @@
                                     <td style="text-align: center;">4</td>
                                     <td style="text-align: center;">5</td>
                                     <td style="text-align: center;">6</td>
-                                    <td style="text-align: center;">7b</td>
+                                    <td style="text-align: center;">7a</td>
                                     <td style="text-align: center;">7b</td>
                                     <td style="text-align: center;">8a</td>
                                     <td style="text-align: center;">8b</td>
-                                    <td style="text-align: center;">8c</td>
-                                    <td style="text-align: center;">8d</td>
-                                    <td style="text-align: center;">9</td>
+                                    <td style="text-align: center;">9a</td>
+                                    <td style="text-align: center;">9b</td>
+                                    <td style="text-align: center;">10a</td>
+                                    <td style="text-align: center;">10b</td>
+                                    <td style="text-align: center;">11a</td>
+                                    <td style="text-align: center;">11b</td>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -92,8 +100,11 @@
                                     <td data-hf="villagesDroneFlyingCompleted" th:text="${report.villagesDroneFlyingCompleted}"></td>
                                     <td data-hf="areaDroneFlyingCompleted" th:text="${report.areaDroneFlyingCompleted}"></td>
                                     <td data-hf="villagesMap1Generated" th:text="${report.villagesMap1Generated}"></td>
+                                    <td data-hf="areaMap1Generated" th:text="${report.areaMap1Generated}"></td>
                                     <td data-hf="villagesDraftMapPublished" th:text="${report.villagesDraftMapPublished}"></td>
+                                    <td data-hf="areaDraftMapPublished" th:text="${report.areaDraftMapPublished}"></td>
                                     <td data-hf="villagesFinalPromulgationDone" th:text="${report.villagesFinalPromulgationDone}"></td>
+                                    <td data-hf="areaFinalPromulgationDone" th:text="${report.areaFinalPromulgationDone}"></td>
                                     <td data-hf="villagesSurveySanctionNotStarted" th:text="${report.villagesSurveySanctionNotStarted}"></td>
                                     <td data-hf="areaSurveySanctionNotStarted" th:text="${report.areaSurveySanctionNotStarted}"></td>
                                 </tr>
@@ -108,8 +119,11 @@
                                     <td data-hf="villagesDroneFlyingCompleted" th:text="${grandTotal.villagesDroneFlyingCompleted}" style="font-weight: bold;"></td>
                                     <td data-hf="areaDroneFlyingCompleted" th:text="${grandTotal.areaDroneFlyingCompleted}" style="font-weight: bold;"></td>
                                     <td data-hf="villagesMap1Generated" th:text="${grandTotal.villagesMap1Generated}" style="font-weight: bold;"></td>
+                                    <td data-hf="areaMap1Generated" th:text="${grandTotal.areaMap1Generated}" style="font-weight: bold;"></td>
                                     <td data-hf="villagesDraftMapPublished" th:text="${grandTotal.villagesDraftMapPublished}" style="font-weight: bold;"></td>
+                                    <td data-hf="areaDraftMapPublished" th:text="${grandTotal.areaDraftMapPublished}" style="font-weight: bold;"></td>
                                     <td data-hf="villagesFinalPromulgationDone" th:text="${grandTotal.villagesFinalPromulgationDone}" style="font-weight: bold;"></td>
+                                    <td data-hf="areaFinalPromulgationDone" th:text="${grandTotal.areaFinalPromulgationDone}" style="font-weight: bold;"></td>
                                     <td data-hf="villagesSurveySanctionNotStarted" th:text="${grandTotal.villagesSurveySanctionNotStarted}" style="font-weight: bold;"></td>
                                     <td data-hf="areaSurveySanctionNotStarted" th:text="${grandTotal.areaSurveySanctionNotStarted}" style="font-weight: bold;"></td>
                                 </tr>
@@ -125,8 +139,11 @@
                                     <td data-hf="villagesDroneFlyingCompleted" th:text="${grandTotal.villagesDroneFlyingCompleted}" style="font-weight: bold;"></td>
                                     <td data-hf="areaDroneFlyingCompleted" th:text="${grandTotal.areaDroneFlyingCompleted}" style="font-weight: bold;"></td>
                                     <td data-hf="villagesMap1Generated" th:text="${grandTotal.villagesMap1Generated}" style="font-weight: bold;"></td>
+                                    <td data-hf="areaMap1Generated" th:text="${grandTotal.areaMap1Generated}" style="font-weight: bold;"></td>
                                     <td data-hf="villagesDraftMapPublished" th:text="${grandTotal.villagesDraftMapPublished}" style="font-weight: bold;"></td>
+                                    <td data-hf="areaDraftMapPublished" th:text="${grandTotal.areaDraftMapPublished}" style="font-weight: bold;"></td>
                                     <td data-hf="villagesFinalPromulgationDone" th:text="${grandTotal.villagesFinalPromulgationDone}" style="font-weight: bold;"></td>
+                                    <td data-hf="areaFinalPromulgationDone" th:text="${grandTotal.areaFinalPromulgationDone}" style="font-weight: bold;"></td>
                                     <td data-hf="villagesSurveySanctionNotStarted" th:text="${grandTotal.villagesSurveySanctionNotStarted}" style="font-weight: bold;"></td>
                                     <td data-hf="areaSurveySanctionNotStarted" th:text="${grandTotal.areaSurveySanctionNotStarted}" style="font-weight: bold;"></td>
                                 </tr>

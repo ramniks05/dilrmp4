@@ -629,32 +629,36 @@ public class PhysicalProgressReportDistrictLevelControllerPDF {
         String head[] = {ReportLabels.SURVEY_REPORT,ReportLabels.STATE_UT +" - "+stateName};
         pComponent.setReportHeading(head);
         pComponent.setReportName(ReportLabels.SURVEY_REPORT);
-        float col_width[] = {20f, 65f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f};
+        float col_width[] = {20f, 65f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f};
         pComponent.setCol_width(col_width);
-        String col_head[] = {ReportLabels.SERIAL_NUMBER, ReportLabels.DISTRICT_NAME, ReportLabels.TOTAL_TEHSILS,ReportLabels.TOTAL_VILLAGES, ReportLabels.TOTAL_RURAL_REVENUE_AREA_SQ_KM, ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM,ReportLabels.DRON_FLYING_SURVEY,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED,
-                ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.MAP_1_IS_GENERATED,ReportLabels.DRAFT_MAP_PUBLISHED,ReportLabels.FINAL_PROMULGATION_DONE,ReportLabels.SURVEY_SANCTIONED_NOT_STARTED,};
+        String col_head[] = {ReportLabels.SERIAL_NUMBER, ReportLabels.DISTRICT_NAME, ReportLabels.TOTAL_TEHSILS,ReportLabels.TOTAL_VILLAGES, ReportLabels.TOTAL_RURAL_REVENUE_AREA_SQ_KM, ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM,ReportLabels.DRON_FLYING_SURVEY,ReportLabels.MAP_1_IS_GENERATED,ReportLabels.DRAFT_MAP_PUBLISHED,ReportLabels.FINAL_PROMULGATION_DONE,ReportLabels.SURVEY_SANCTIONED_NOT_STARTED,
+                ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,};
         pComponent.setCol_head(col_head);
-        Integer[] rwspn2col = {0, 1, 2, 3, 4,5, 8};
+        Integer[] rwspn2col = {0, 1, 2, 3, 4, 5};
         Integer[] rwspn3col = {};
         Integer[] rwspn4col = {};
         Integer[] rwspn5col = {};
-        Integer[] simplecell = {9,10, 11, 12, 13, 14};
+        Integer[] simplecell = {11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
         pComponent.setRowspn5(rwspn5col);
         pComponent.setRowspn4(rwspn4col);
         pComponent.setRowspn3(rwspn3col);
         pComponent.setRowspn2(rwspn2col);
         pComponent.setRowspan1(simplecell);
         List<List<Integer>> colspanval = new ArrayList<List<Integer>>();
-        // Example: colspanval.add(new ArrayList<Integer>(Arrays.asList(2, 4)));
         colspanval.add(new ArrayList<Integer>(Arrays.asList(6, 2)));
-        colspanval.add(new ArrayList<Integer>(Arrays.asList(7, 4)));
+        colspanval.add(new ArrayList<Integer>(Arrays.asList(7, 2)));
+        colspanval.add(new ArrayList<Integer>(Arrays.asList(8, 2)));
+        colspanval.add(new ArrayList<Integer>(Arrays.asList(9, 2)));
+        colspanval.add(new ArrayList<Integer>(Arrays.asList(10, 2)));
         pComponent.setColumnspan(colspanval);
         List<List<Integer>> colsBreak = new ArrayList<List<Integer>>();
-        // Example: colsBreak.add(new ArrayList<Integer>(Arrays.asList(4, 2)));
         colsBreak.add(new ArrayList<Integer>(Arrays.asList(6, 2)));
-        colsBreak.add(new ArrayList<Integer>(Arrays.asList(7, 4)));
+        colsBreak.add(new ArrayList<Integer>(Arrays.asList(7, 2)));
+        colsBreak.add(new ArrayList<Integer>(Arrays.asList(8, 2)));
+        colsBreak.add(new ArrayList<Integer>(Arrays.asList(9, 2)));
+        colsBreak.add(new ArrayList<Integer>(Arrays.asList(10, 2)));
         pComponent.setColumnnumber(colsBreak);
-        pComponent.setColumnBreakCountNo(4);
+        pComponent.setColumnBreakCountNo(5);
         List<List<String>> reportDataList = new ArrayList<List<String>>();
         List<DistrictSurveyResurveyViewReport> districtSurveyList = (List<DistrictSurveyResurveyViewReport>) session.getAttribute("districtSurveyData");
         List<SurveyResurveyViewReport> grandTotal = (List<SurveyResurveyViewReport>) session.getAttribute("stateSurveyData");
@@ -673,8 +677,11 @@ public class PhysicalProgressReportDistrictLevelControllerPDF {
                     strings.add(String.valueOf(map.getVillagesDroneFlyingCompleted() != null ? map.getVillagesDroneFlyingCompleted() : "0"));
                     strings.add(String.valueOf(map.getAreaDroneFlyingCompleted() != null ? map.getAreaDroneFlyingCompleted() : "0.0"));
                     strings.add(String.valueOf(map.getVillagesMap1Generated() != null ? map.getVillagesMap1Generated() : "0"));
+                    strings.add(String.valueOf(map.getAreaMap1Generated() != null ? map.getAreaMap1Generated() : "0.0"));
                     strings.add(String.valueOf(map.getVillagesDraftMapPublished() != null ? map.getVillagesDraftMapPublished() : "0"));
+                    strings.add(String.valueOf(map.getAreaDraftMapPublished() != null ? map.getAreaDraftMapPublished() : "0.0"));
                     strings.add(String.valueOf(map.getVillagesFinalPromulgationDone() != null ? map.getVillagesFinalPromulgationDone() : "0"));
+                    strings.add(String.valueOf(map.getAreaFinalPromulgationDone() != null ? map.getAreaFinalPromulgationDone() : "0.0"));
                     strings.add(String.valueOf(map.getVillagesSurveySanctionNotStarted() != null ? map.getVillagesSurveySanctionNotStarted() : "0"));
                     strings.add(String.valueOf(map.getAreaSurveySanctionNotStarted() != null ? map.getAreaSurveySanctionNotStarted() : "0.0"));
 
@@ -696,8 +703,11 @@ public class PhysicalProgressReportDistrictLevelControllerPDF {
                 grandTotalList.add(gt.getVillagesDroneFlyingCompleted() != null ? String.valueOf(gt.getVillagesDroneFlyingCompleted()) : "0");
                 grandTotalList.add(gt.getAreaDroneFlyingCompleted() != null ? String.valueOf(gt.getAreaDroneFlyingCompleted()) : "0.0");
                 grandTotalList.add(gt.getVillagesMap1Generated() != null ? String.valueOf(gt.getVillagesMap1Generated()) : "0");
+                grandTotalList.add(gt.getAreaMap1Generated() != null ? String.valueOf(gt.getAreaMap1Generated()) : "0.0");
                 grandTotalList.add(gt.getVillagesDraftMapPublished() != null ? String.valueOf(gt.getVillagesDraftMapPublished()) : "0");
+                grandTotalList.add(gt.getAreaDraftMapPublished() != null ? String.valueOf(gt.getAreaDraftMapPublished()) : "0.0");
                 grandTotalList.add(gt.getVillagesFinalPromulgationDone() != null ? String.valueOf(gt.getVillagesFinalPromulgationDone()) : "0");
+                grandTotalList.add(gt.getAreaFinalPromulgationDone() != null ? String.valueOf(gt.getAreaFinalPromulgationDone()) : "0.0");
                 grandTotalList.add(gt.getVillagesSurveySanctionNotStarted() != null ? String.valueOf(gt.getVillagesSurveySanctionNotStarted()) : "0");
                 grandTotalList.add(gt.getAreaSurveySanctionNotStarted() != null ? String.valueOf(gt.getAreaSurveySanctionNotStarted()) : "0.0");
 

@@ -84,9 +84,12 @@ public class DistrictMISDataEntryBackup {
     private Integer villagesDroneFlyingCompleted;
     private Double areaDroneFlyingCompleted;
     private Integer villagesMap1Generated;
+    private Double areaMap1Generated;
     private Double areaSurveyed;
     private Integer villagesDraftMapPublished;
+    private Double areaDraftMapPublished;
     private Integer villagesFinalPromulgationDone;
+    private Double areaFinalPromulgationDone;
     private Integer villagesSurveySanctionNotStarted;
     private Double areaSurveySanctionNotStarted;
     // Component 6: Computerization of Revenue Court Management System (e-RCMS)

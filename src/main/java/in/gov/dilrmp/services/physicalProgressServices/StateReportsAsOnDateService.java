@@ -340,6 +340,9 @@ public class StateReportsAsOnDateService {
                     r.setFomateareaSanctionedForSurvey(formatArea(r.getAreaSanctionedForSurvey(), df));
                     r.setFormateareaDroneFlyingCompleted(formatArea(r.getAreaDroneFlyingCompleted(), df));
                     r.setFormateareaSurveySanctionNotStarted(formatArea(r.getAreaSurveySanctionNotStarted(), df));
+                    r.setFormateareaMap1Generated(formatArea(r.getAreaMap1Generated(), df));
+                    r.setFormateareaDraftMapPublished(formatArea(r.getAreaDraftMapPublished(), df));
+                    r.setFormateareaFinalPromulgationDone(formatArea(r.getAreaFinalPromulgationDone(), df));
                 });
     }
 

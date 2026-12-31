@@ -30,4 +30,7 @@ public class DistrictSurveyResurveyViewReportBackup {
     private Long villagesSurveySanctionNotStarted;
     private Double areaSurveySanctionNotStarted;
     private Double surveyCompletedVillagePercent;
+    private Double areaMap1Generated;
+    private Double areaDraftMapPublished;
+    private Double areaFinalPromulgationDone;
 }

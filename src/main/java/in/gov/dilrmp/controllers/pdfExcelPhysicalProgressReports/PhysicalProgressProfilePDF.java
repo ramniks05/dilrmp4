@@ -360,17 +360,16 @@ public class PhysicalProgressProfilePDF {
         String[] head4 = {"","","", " ", " ", "", "", "4. " + ReportLabels.SURVEY_REPORT};
         pComponentSurveyResurvey.setReportHeading(head4);
         pComponentSurveyResurvey.setReportName(ReportLabels.SURVEY_REPORT);
-        float[] col_width4 = {20f, 65f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f};
+        float[] col_width4 = {20f, 65f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f};
         pComponentSurveyResurvey.setCol_width(col_width4);
-        String[] col_head4 = {ReportLabels.SERIAL_NUMBER, ReportLabels.TOTAL_STATE_UT, ReportLabels.TOTAL_DISTRICTS, ReportLabels.TOTAL_TEHSILS,ReportLabels.TOTAL_VILLAGES, ReportLabels.TOTAL_RURAL_REVENUE_AREA_SQ_KM, ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM,ReportLabels.DRON_FLYING_SURVEY,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED,
-                ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.MAP_1_IS_GENERATED,ReportLabels.DRAFT_MAP_PUBLISHED,ReportLabels.FINAL_PROMULGATION_DONE,ReportLabels.SURVEY_SANCTIONED_NOT_STARTED,};
+        String[] col_head4 = {ReportLabels.SERIAL_NUMBER, ReportLabels.TOTAL_STATE_UT, ReportLabels.TOTAL_DISTRICTS, ReportLabels.TOTAL_TEHSILS,ReportLabels.TOTAL_VILLAGES, ReportLabels.TOTAL_RURAL_REVENUE_AREA_SQ_KM, ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM,ReportLabels.DRON_FLYING_SURVEY,ReportLabels.MAP_1_IS_GENERATED,ReportLabels.DRAFT_MAP_PUBLISHED,ReportLabels.FINAL_PROMULGATION_DONE,ReportLabels.SURVEY_SANCTIONED_NOT_STARTED,
+                ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,};
         pComponentSurveyResurvey.setCol_head(col_head4);
-        Integer[] rwspn2col4 = {0, 1, 2, 3, 4, 5,6,9};
+        Integer[] rwspn2col4 = {0, 1, 2, 3, 4, 5, 6};
         Integer[] rwspn3col4 = {};
         Integer[] rwspn4col4 = {};
         Integer[] rwspn5col4 = {};
-        Integer[] simplecell4 = {10, 11, 12, 13, 14, 15};
-        pComponentSurveyResurvey.setRowspn5(rwspn5col4);
+        Integer[] simplecell4 = {12, 13, 14, 15, 16, 17, 18, 19, 20, 21};
         pComponentSurveyResurvey.setRowspn5(rwspn5col4);
         pComponentSurveyResurvey.setRowspn4(rwspn4col4);
         pComponentSurveyResurvey.setRowspn3(rwspn3col4);
@@ -378,13 +377,19 @@ public class PhysicalProgressProfilePDF {
         pComponentSurveyResurvey.setRowspan1(simplecell4);
         List<List<Integer>> colspanval4 = new ArrayList<List<Integer>>();
         colspanval4.add(new ArrayList<Integer>(Arrays.asList(7, 2)));
-        colspanval4.add(new ArrayList<Integer>(Arrays.asList(8, 4)));
+        colspanval4.add(new ArrayList<Integer>(Arrays.asList(8, 2)));
+        colspanval4.add(new ArrayList<Integer>(Arrays.asList(9, 2)));
+        colspanval4.add(new ArrayList<Integer>(Arrays.asList(10, 2)));
+        colspanval4.add(new ArrayList<Integer>(Arrays.asList(11, 2)));
         pComponentSurveyResurvey.setColumnspan(colspanval4);
         List<List<Integer>> colsBreak4 = new ArrayList<List<Integer>>();
         colsBreak4.add(new ArrayList<Integer>(Arrays.asList(7, 2)));
-        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(8, 4)));
+        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(8, 2)));
+        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(9, 2)));
+        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(10, 2)));
+        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(11, 2)));
         pComponentSurveyResurvey.setColumnnumber(colsBreak4);
-        pComponentSurveyResurvey.setColumnBreakCountNo(4);
+        pComponentSurveyResurvey.setColumnBreakCountNo(5);
         List<List<String>> reportDataList4 = new ArrayList<>();
         List<SurveyResurveyViewReport> surveyList = stateSurveyService.getStateSurveyReportsGrandToatal();
 
@@ -402,8 +407,11 @@ public class PhysicalProgressProfilePDF {
                 rowData.add(obj.getVillagesDroneFlyingCompleted() != null ? obj.getVillagesDroneFlyingCompleted().toString() : "0.0");
                 rowData.add(obj.getFormateareaDroneFlyingCompleted() != null ? obj.getFormateareaDroneFlyingCompleted().toString() : "0.0");
                 rowData.add(obj.getVillagesMap1Generated() != null ? obj.getVillagesMap1Generated().toString() : "0");
+                rowData.add(obj.getFormateareaMap1Generated() != null ? obj.getFormateareaMap1Generated().toString() : "0.0");
                 rowData.add(obj.getVillagesDraftMapPublished() != null ? obj.getVillagesDraftMapPublished().toString() : "0");
+                rowData.add(obj.getFormateareaDraftMapPublished() != null ? obj.getFormateareaDraftMapPublished().toString() : "0.0");
                 rowData.add(obj.getVillagesFinalPromulgationDone() != null ? obj.getVillagesFinalPromulgationDone().toString() : "0");
+                rowData.add(obj.getFormateareaFinalPromulgationDone() != null ? obj.getFormateareaFinalPromulgationDone().toString() : "0.0");
                 rowData.add(obj.getVillagesSurveySanctionNotStarted() != null ? obj.getVillagesSurveySanctionNotStarted().toString() : "0");
                 rowData.add(obj.getFormateareaSurveySanctionNotStarted() != null ? obj.getFormateareaSurveySanctionNotStarted().toString() : "0.0");
 
@@ -977,17 +985,16 @@ public class PhysicalProgressProfilePDF {
         String[] head4 = {" ", " ", "", "","","","", " ", " ", "", "", "4. " + ReportLabels.SURVEY_REPORT};
         pComponentSurveyResurvey.setReportHeading(head4);
         pComponentSurveyResurvey.setReportName(ReportLabels.SURVEY_REPORT);
-        float[] col_width4 = {20f, 65f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f};
+        float[] col_width4 = {20f, 65f, 50f, 50f, 90f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f, 50f};
         pComponentSurveyResurvey.setCol_width(col_width4);
-        String[] col_head4 = {ReportLabels.SERIAL_NUMBER, ReportLabels.TOTAL_DISTRICTS, ReportLabels.TOTAL_TEHSILS,ReportLabels.TOTAL_VILLAGES, ReportLabels.TOTAL_RURAL_REVENUE_AREA_SQ_KM, ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM,ReportLabels.DRON_FLYING_SURVEY,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED,
-                ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.MAP_1_IS_GENERATED,ReportLabels.DRAFT_MAP_PUBLISHED,ReportLabels.FINAL_PROMULGATION_DONE,ReportLabels.SURVEY_SANCTIONED_NOT_STARTED,};
+        String[] col_head4 = {ReportLabels.SERIAL_NUMBER, ReportLabels.TOTAL_DISTRICTS, ReportLabels.TOTAL_TEHSILS,ReportLabels.TOTAL_VILLAGES, ReportLabels.TOTAL_RURAL_REVENUE_AREA_SQ_KM, ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM,ReportLabels.DRON_FLYING_SURVEY,ReportLabels.MAP_1_IS_GENERATED,ReportLabels.DRAFT_MAP_PUBLISHED,ReportLabels.FINAL_PROMULGATION_DONE,ReportLabels.SURVEY_SANCTIONED_NOT_STARTED,
+                ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,ReportLabels.NUMBER_OF_VILLAGES,ReportLabels.AREA_OF_VILLAGES_SQ_KM,};
         pComponentSurveyResurvey.setCol_head(col_head4);
-        Integer[] rwspn2col4 = {0, 1, 2, 3,4, 5,8};
+        Integer[] rwspn2col4 = {0, 1, 2, 3, 4, 5};
         Integer[] rwspn3col4 = {};
         Integer[] rwspn4col4 = {};
         Integer[] rwspn5col4 = {};
-        Integer[] simplecell4 = {9,10, 11, 12, 13, 14};
-        pComponentSurveyResurvey.setRowspn5(rwspn5col4);
+        Integer[] simplecell4 = {11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
         pComponentSurveyResurvey.setRowspn5(rwspn5col4);
         pComponentSurveyResurvey.setRowspn4(rwspn4col4);
         pComponentSurveyResurvey.setRowspn3(rwspn3col4);
@@ -995,13 +1002,19 @@ public class PhysicalProgressProfilePDF {
         pComponentSurveyResurvey.setRowspan1(simplecell4);
         List<List<Integer>> colspanval4 = new ArrayList<List<Integer>>();
         colspanval4.add(new ArrayList<Integer>(Arrays.asList(6, 2)));
-        colspanval4.add(new ArrayList<Integer>(Arrays.asList(7, 4)));
+        colspanval4.add(new ArrayList<Integer>(Arrays.asList(7, 2)));
+        colspanval4.add(new ArrayList<Integer>(Arrays.asList(8, 2)));
+        colspanval4.add(new ArrayList<Integer>(Arrays.asList(9, 2)));
+        colspanval4.add(new ArrayList<Integer>(Arrays.asList(10, 2)));
         pComponentSurveyResurvey.setColumnspan(colspanval4);
         List<List<Integer>> colsBreak4 = new ArrayList<List<Integer>>();
         colsBreak4.add(new ArrayList<Integer>(Arrays.asList(6, 2)));
-        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(7, 4)));
+        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(7, 2)));
+        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(8, 2)));
+        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(9, 2)));
+        colsBreak4.add(new ArrayList<Integer>(Arrays.asList(10, 2)));
         pComponentSurveyResurvey.setColumnnumber(colsBreak4);
-        pComponentSurveyResurvey.setColumnBreakCountNo(4);
+        pComponentSurveyResurvey.setColumnBreakCountNo(5);
         List<List<String>> reportDataList4 = new ArrayList<>();
         List<SurveyResurveyViewReport> surveyList = (List<SurveyResurveyViewReport>) session.getAttribute("surveyData");
         if (surveyList != null && !surveyList.isEmpty()) {
@@ -1017,8 +1030,11 @@ public class PhysicalProgressProfilePDF {
                 rowData.add(obj.getVillagesDroneFlyingCompleted() != null ? obj.getVillagesDroneFlyingCompleted().toString() : "0.0");
                 rowData.add(obj.getFormateareaDroneFlyingCompleted() != null ? obj.getFormateareaDroneFlyingCompleted().toString() : "0.0");
                 rowData.add(obj.getVillagesMap1Generated() != null ? obj.getVillagesMap1Generated().toString() : "0");
+                rowData.add(obj.getFormateareaMap1Generated() != null ? obj.getFormateareaMap1Generated().toString() : "0.0");
                 rowData.add(obj.getVillagesDraftMapPublished() != null ? obj.getVillagesDraftMapPublished().toString() : "0");
+                rowData.add(obj.getFormateareaDraftMapPublished() != null ? obj.getFormateareaDraftMapPublished().toString() : "0.0");
                 rowData.add(obj.getVillagesFinalPromulgationDone() != null ? obj.getVillagesFinalPromulgationDone().toString() : "0");
+                rowData.add(obj.getFormateareaFinalPromulgationDone() != null ? obj.getFormateareaFinalPromulgationDone().toString() : "0.0");
                 rowData.add(obj.getVillagesSurveySanctionNotStarted() != null ? obj.getVillagesSurveySanctionNotStarted().toString() : "0");
                 rowData.add(obj.getFormateareaSurveySanctionNotStarted() != null ? obj.getFormateareaSurveySanctionNotStarted().toString() : "0.0");
                 reportDataList4.add(rowData);

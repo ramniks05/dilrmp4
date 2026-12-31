@@ -191,11 +191,14 @@ public class DistrictProfileService {
         add(items, ReportLabels.AREA_SANCTIONED_FOR_SURVEY_RE_SURVEY_SQ_KM, num(d.getAreaSanctionedForSurvey()));
         add(items, of(ReportLabels.DRON_FLYING_SURVEY, ReportLabels.NUMBER_OF_VILLAGES), num(d.getVillagesDroneFlyingCompleted()));
         add(items, of(ReportLabels.DRON_FLYING_SURVEY, ReportLabels.AREA_OF_VILLAGES_SQ_KM), num(d.getAreaDroneFlyingCompleted()));
-        add(items, of(ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.MAP_1_IS_GENERATED), num(d.getVillagesMap1Generated()));
-        add(items, of(ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.DRAFT_MAP_PUBLISHED), num(d.getVillagesDraftMapPublished()));
-        add(items, of(ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.FINAL_PROMULGATION_DONE), num(d.getVillagesFinalPromulgationDone()));
-        add(items, of(ReportLabels.NUMBER_OF_VILLAGES, ReportLabels.SURVEY_SANCTIONED_NOT_STARTED), num(d.getVillagesSurveySanctionNotStarted()));
-        add(items, ReportLabels.AREA_OF_VILLAGES_WHERE_SURVEY_SANCTIONED_NOT_STARTED, num(d.getAreaSurveySanctionNotStarted()));
+        add(items, of(ReportLabels.MAP_1_IS_GENERATED, ReportLabels.NUMBER_OF_VILLAGES), num(d.getVillagesMap1Generated()));
+        add(items, of(ReportLabels.MAP_1_IS_GENERATED, ReportLabels.AREA_OF_VILLAGES_SQ_KM), num(d.getAreaMap1Generated()));
+        add(items, of(ReportLabels.DRAFT_MAP_PUBLISHED, ReportLabels.NUMBER_OF_VILLAGES), num(d.getVillagesDraftMapPublished()));
+        add(items, of(ReportLabels.DRAFT_MAP_PUBLISHED, ReportLabels.AREA_OF_VILLAGES_SQ_KM), num(d.getAreaDraftMapPublished()));
+        add(items, of(ReportLabels.FINAL_PROMULGATION_DONE, ReportLabels.NUMBER_OF_VILLAGES), num(d.getVillagesFinalPromulgationDone()));
+        add(items, of(ReportLabels.FINAL_PROMULGATION_DONE, ReportLabels.AREA_OF_VILLAGES_SQ_KM), num(d.getAreaFinalPromulgationDone()));
+        add(items, of(ReportLabels.SURVEY_SANCTIONED_NOT_STARTED, ReportLabels.NUMBER_OF_VILLAGES), num(d.getVillagesSurveySanctionNotStarted()));
+        add(items, of(ReportLabels.SURVEY_SANCTIONED_NOT_STARTED, ReportLabels.AREA_OF_VILLAGES_SQ_KM), num(d.getAreaSurveySanctionNotStarted()));
         return items;
     }
 

@@ -191,14 +191,23 @@ public class DistrictMISDataEntry {
     @Column(name = "villages_map_1_generated",columnDefinition = "int default 0")
     private Integer villagesMap1Generated = 0;
 
+    @Column(name = "area_map_1_generated", columnDefinition = "double precision default 0.0")
+    private Double areaMap1Generated = 0.0;
+
     @Column(name = "area_surveyed", columnDefinition = "double precision default 0.0")
     private Double areaSurveyed = 0.0;
 
     @Column(name = "villages_draft_map_published",columnDefinition = "int default 0")
     private Integer villagesDraftMapPublished = 0;
 
+    @Column(name = "area_draft_map_published", columnDefinition = "double precision default 0.0")
+    private Double areaDraftMapPublished = 0.0;
+
     @Column(name = "villages_final_promulgation_done",columnDefinition = "int default 0")
     private Integer villagesFinalPromulgationDone = 0;
+
+    @Column(name = "area_final_promulgation_done", columnDefinition = "double precision default 0.0")
+    private Double areaFinalPromulgationDone = 0.0;
 
     @Column(name = "villages_survey_not_started",columnDefinition = "int default 0")
     private Integer villagesSurveySanctionNotStarted = 0;

@@ -18,7 +18,10 @@ WITH base_data AS (
                 CASE
                     WHEN COALESCE(sum(d.total_villages), 0::bigint) > 0 THEN round(COALESCE(sum(d.villages_final_promulgation_done)::numeric / sum(d.total_villages)::numeric, 0::numeric) * 100::numeric, 2)
                     ELSE 0::numeric
-                END AS survey_completed_village_percent
+                END AS survey_completed_village_percent,
+            COALESCE(sum(d.area_map_1_generated), 0::double precision) AS area_map1_generated,
+            COALESCE(sum(d.area_draft_map_published), 0::double precision) AS area_draft_map_published,
+            COALESCE(sum(d.area_final_promulgation_done), 0::double precision) AS area_final_promulgation_done
            FROM state s
              LEFT JOIN district dist ON s.id = dist.state_id
              LEFT JOIN district_mis_data_entry d ON dist.id = d.district_id
@@ -39,7 +42,10 @@ WITH base_data AS (
     base_data.villages_final_promulgation_done,
     base_data.villages_survey_sanction_not_started,
     base_data.area_survey_sanction_not_started,
-    base_data.survey_completed_village_percent
+    base_data.survey_completed_village_percent,
+    base_data.area_map1_generated,
+    base_data.area_draft_map_published,
+    base_data.area_final_promulgation_done
    FROM base_data
 UNION ALL
  SELECT 999::bigint AS state_id,
@@ -60,7 +66,10 @@ UNION ALL
         CASE
             WHEN COALESCE(sum(d.total_villages), 0::bigint) > 0 THEN round(COALESCE(sum(d.villages_final_promulgation_done)::numeric / sum(d.total_villages)::numeric, 0::numeric) * 100::numeric, 2)
             ELSE 0::numeric
-        END AS survey_completed_village_percent
+        END AS survey_completed_village_percent,
+    COALESCE(sum(d.area_map_1_generated), 0::double precision) AS area_map1_generated,
+    COALESCE(sum(d.area_draft_map_published), 0::double precision) AS area_draft_map_published,
+    COALESCE(sum(d.area_final_promulgation_done), 0::double precision) AS area_final_promulgation_done
    FROM state s
      LEFT JOIN district dist ON s.id = dist.state_id
      LEFT JOIN district_mis_data_entry d ON dist.id = d.district_id
@@ -79,7 +88,10 @@ WITH aggregated_dmde AS (
             sum(district_mis_data_entry.villages_draft_map_published) AS villages_draft_map_published,
             sum(district_mis_data_entry.villages_final_promulgation_done) AS villages_final_promulgation_done,
             sum(district_mis_data_entry.villages_survey_not_started) AS villages_survey_sanction_not_started,
-            sum(district_mis_data_entry.area_survey_not_started) AS area_survey_sanction_not_started
+            sum(district_mis_data_entry.area_survey_not_started) AS area_survey_sanction_not_started,
+            sum(district_mis_data_entry.area_map_1_generated) AS area_map1_generated,
+            sum(district_mis_data_entry.area_draft_map_published) AS area_draft_map_published,
+            sum(district_mis_data_entry.area_final_promulgation_done) AS area_final_promulgation_done
            FROM district_mis_data_entry
           GROUP BY district_mis_data_entry.district_id
         ), district_data AS (
@@ -102,7 +114,10 @@ WITH aggregated_dmde AS (
                 CASE
                     WHEN COALESCE(agg_dmde.total_villages, 0::bigint) > 0 THEN round(COALESCE(agg_dmde.villages_final_promulgation_done, 0::bigint)::numeric / NULLIF(agg_dmde.total_villages, 0)::numeric * 100::numeric, 2)
                     ELSE 0::numeric
-                END AS survey_completed_village_percent
+                END AS survey_completed_village_percent,
+            COALESCE(agg_dmde.area_map1_generated, 0::double precision) AS area_map1_generated,
+            COALESCE(agg_dmde.area_draft_map_published, 0::double precision) AS area_draft_map_published,
+            COALESCE(agg_dmde.area_final_promulgation_done, 0::double precision) AS area_final_promulgation_done
            FROM district d
              JOIN state s ON d.state_id = s.id
              LEFT JOIN aggregated_dmde agg_dmde ON d.id = agg_dmde.district_id
@@ -123,7 +138,10 @@ WITH aggregated_dmde AS (
     district_data.villages_final_promulgation_done,
     district_data.villages_survey_sanction_not_started,
     district_data.area_survey_sanction_not_started,
-    district_data.survey_completed_village_percent
+    district_data.survey_completed_village_percent,
+    district_data.area_map1_generated,
+    district_data.area_draft_map_published,
+    district_data.area_final_promulgation_done
    FROM district_data
 UNION ALL
  SELECT 9999::bigint AS district_id,
@@ -145,6 +163,9 @@ UNION ALL
         CASE
             WHEN sum(district_data.total_villages) > 0::numeric THEN round(sum(district_data.villages_final_promulgation_done) / NULLIF(sum(district_data.total_villages), 0::numeric) * 100::numeric, 2)
             ELSE 0::numeric
-        END AS survey_completed_village_percent
+        END AS survey_completed_village_percent,
+    sum(district_data.area_map1_generated) AS area_map1_generated,
+    sum(district_data.area_draft_map_published) AS area_draft_map_published,
+    sum(district_data.area_final_promulgation_done) AS area_final_promulgation_done
    FROM district_data
   ORDER BY 5, 3;

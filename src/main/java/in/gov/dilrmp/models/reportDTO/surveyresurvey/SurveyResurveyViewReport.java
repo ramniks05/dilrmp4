@@ -83,6 +83,15 @@ public class SurveyResurveyViewReport {
     @Column(name = "survey_completed_village_percent")
     private BigDecimal surveyCompletedVillagePercent;
 
+    @Column(name = "area_map1_generated")
+    private Double areaMap1Generated;
+
+    @Column(name = "area_draft_map_published")
+    private Double areaDraftMapPublished;
+
+    @Column(name = "area_final_promulgation_done")
+    private Double areaFinalPromulgationDone;
+
 //New Added for survey area format
     @Transient
     private String formatetotalRuralRevenueArea;
@@ -93,5 +102,14 @@ public class SurveyResurveyViewReport {
 
     @Transient
     private String formateareaSurveySanctionNotStarted;
+
+    @Transient
+    private String formateareaMap1Generated;
+
+    @Transient
+    private String formateareaDraftMapPublished;
+
+    @Transient
+    private String formateareaFinalPromulgationDone;
 
 }

@@ -156,8 +156,11 @@ public final class DistrictMisRestrictedField {
         fields.add(visible("villagesDroneFlyingCompleted", "30", "Villages where drone flying completed", DistrictMisComponent.SURVEY));
         fields.add(visible("areaDroneFlyingCompleted", "31", "Area of villages where drone flying completed (Sq. Km)", DistrictMisComponent.SURVEY));
         fields.add(visible("villagesMap1Generated", "32", "Villages where Map 1 is generated", DistrictMisComponent.SURVEY));
+        fields.add(visible("areaMap1Generated", "32 (a)", "Area of villages where Map 1 is generated (Sq. Km)", DistrictMisComponent.SURVEY));
         fields.add(visible("villagesDraftMapPublished", "33", "Villages where draft map is published", DistrictMisComponent.SURVEY));
+        fields.add(visible("areaDraftMapPublished", "33 (a)", "Area of villages where draft map is published and objections invited (Sq. Km)", DistrictMisComponent.SURVEY));
         fields.add(visible("villagesFinalPromulgationDone", "34", "Villages where final Promulgation done", DistrictMisComponent.SURVEY));
+        fields.add(visible("areaFinalPromulgationDone", "34 (a)", "Area of villages where final promulgation is done (Sq. Km)", DistrictMisComponent.SURVEY));
         fields.add(visible("villagesSurveySanctionNotStarted", "35", "Villages where survey is sanctioned but not yet started", DistrictMisComponent.SURVEY));
         fields.add(visible("areaSurveySanctionNotStarted", "36", "Area of villages where survey is sanctioned but not yet started (Sq. Km)", DistrictMisComponent.SURVEY));
         fields.add(visible("totalRevenueCourts", "37", "Total number of Revenue Courts", DistrictMisComponent.ERCMS));

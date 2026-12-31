@@ -65,4 +65,13 @@ public class DistrictSurveyResurveyViewReport {
 
     @Column(name = "survey_completed_village_percent")
     private Double surveyCompletedVillagePercent;
+
+    @Column(name = "area_map1_generated")
+    private Double areaMap1Generated;
+
+    @Column(name = "area_draft_map_published")
+    private Double areaDraftMapPublished;
+
+    @Column(name = "area_final_promulgation_done")
+    private Double areaFinalPromulgationDone;
 }

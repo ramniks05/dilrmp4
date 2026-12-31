@@ -58,8 +58,11 @@ public final class DistrictMISIncreaseOnlyEnforcer {
         reverted += enforceUnlessAllowed(allowed, "villagesDroneFlyingCompleted", existing.getVillagesDroneFlyingCompleted(), incoming.getVillagesDroneFlyingCompleted(), incoming::setVillagesDroneFlyingCompleted);
         reverted += enforceDoubleUnlessAllowed(allowed, "areaDroneFlyingCompleted", existing.getAreaDroneFlyingCompleted(), incoming.getAreaDroneFlyingCompleted(), incoming::setAreaDroneFlyingCompleted);
         reverted += enforceUnlessAllowed(allowed, "villagesMap1Generated", existing.getVillagesMap1Generated(), incoming.getVillagesMap1Generated(), incoming::setVillagesMap1Generated);
+        reverted += enforceDoubleUnlessAllowed(allowed, "areaMap1Generated", existing.getAreaMap1Generated(), incoming.getAreaMap1Generated(), incoming::setAreaMap1Generated);
         reverted += enforceUnlessAllowed(allowed, "villagesDraftMapPublished", existing.getVillagesDraftMapPublished(), incoming.getVillagesDraftMapPublished(), incoming::setVillagesDraftMapPublished);
+        reverted += enforceDoubleUnlessAllowed(allowed, "areaDraftMapPublished", existing.getAreaDraftMapPublished(), incoming.getAreaDraftMapPublished(), incoming::setAreaDraftMapPublished);
         reverted += enforceUnlessAllowed(allowed, "villagesFinalPromulgationDone", existing.getVillagesFinalPromulgationDone(), incoming.getVillagesFinalPromulgationDone(), incoming::setVillagesFinalPromulgationDone);
+        reverted += enforceDoubleUnlessAllowed(allowed, "areaFinalPromulgationDone", existing.getAreaFinalPromulgationDone(), incoming.getAreaFinalPromulgationDone(), incoming::setAreaFinalPromulgationDone);
         reverted += enforceUnlessAllowed(allowed, "villagesSurveySanctionNotStarted", existing.getVillagesSurveySanctionNotStarted(), incoming.getVillagesSurveySanctionNotStarted(), incoming::setVillagesSurveySanctionNotStarted);
         reverted += enforceDoubleUnlessAllowed(allowed, "areaSurveySanctionNotStarted", existing.getAreaSurveySanctionNotStarted(), incoming.getAreaSurveySanctionNotStarted(), incoming::setAreaSurveySanctionNotStarted);
         reverted += enforceUnlessAllowed(allowed, "totalRevenueCourts", existing.getTotalRevenueCourts(), incoming.getTotalRevenueCourts(), incoming::setTotalRevenueCourts);

@@ -30,4 +30,7 @@ public class SurveyResurveyViewReportBackup {
     private Double areaSurveySanctionNotStarted;
 
     private BigDecimal surveyCompletedVillagePercent;
+    private Double areaMap1Generated;
+    private Double areaDraftMapPublished;
+    private Double areaFinalPromulgationDone;
 }

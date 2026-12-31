@@ -629,6 +629,19 @@
                     </div>
                   </div>
 
+                  <div class="form-group row">
+                    <label for="areaMap1Generated" class="col-sm-8 col-form-label">
+                      <span>[32 (a)]</span> Area of villages where Map 1 is generated (Sq. Km)<sup style="color: red; font-size: 10px;">NEW</sup>
+                    </label>
+                    <div class="col-sm-4">
+                      <input type="text" step="0.01" id="areaMap1Generated" name="areaMap1Generated"
+                             th:field="*{areaMap1Generated}" onchange="validateSurvey(); if (window.enforceDistrictMisIncreaseOnly) { window.enforceDistrictMisIncreaseOnly(this); }"
+                             onblur="if (window.enforceDistrictMisIncreaseOnly) { window.enforceDistrictMisIncreaseOnly(this); }"
+                             oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                             min="0" maxlength="10" class="form-control">
+                    </div>
+                  </div>
+
 
                   <div class="form-group row">
                     <label for="villagesDraftMapPublished" class="col-sm-8 col-form-label">
@@ -642,6 +655,19 @@
                   </div>
 
                   <div class="form-group row">
+                    <label for="areaDraftMapPublished" class="col-sm-8 col-form-label">
+                      <span>[33 (a)]</span> Area of villages where draft map is published and objections invited (Sq. Km)<sup style="color: red; font-size: 10px;">NEW</sup>
+                    </label>
+                    <div class="col-sm-4">
+                      <input type="text" step="0.01" id="areaDraftMapPublished" name="areaDraftMapPublished"
+                             th:field="*{areaDraftMapPublished}" onchange="validateSurvey(); if (window.enforceDistrictMisIncreaseOnly) { window.enforceDistrictMisIncreaseOnly(this); }"
+                             onblur="if (window.enforceDistrictMisIncreaseOnly) { window.enforceDistrictMisIncreaseOnly(this); }"
+                             oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                             min="0" maxlength="10" class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
                     <label for="villagesFinalPromulgationDone" class="col-sm-8 col-form-label">
                       <span>[34]</span> Number of villages where final Promulgation done
                     </label>
@@ -649,6 +675,19 @@
                       <input type="text" id="villagesFinalPromulgationDone" name="villagesFinalPromulgationDone"
                         th:field="*{villagesFinalPromulgationDone}" onchange="validateVillages()"
                              oninput="this.value = this.value.replace(/[^0-9]/g, '');" min="0" maxlength="10" class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label for="areaFinalPromulgationDone" class="col-sm-8 col-form-label">
+                      <span>[34 (a)]</span> Area of villages where final promulgation is done (Sq. Km)<sup style="color: red; font-size: 10px;">NEW</sup>
+                    </label>
+                    <div class="col-sm-4">
+                      <input type="text" step="0.01" id="areaFinalPromulgationDone" name="areaFinalPromulgationDone"
+                             th:field="*{areaFinalPromulgationDone}" onchange="validateSurvey(); if (window.enforceDistrictMisIncreaseOnly) { window.enforceDistrictMisIncreaseOnly(this); }"
+                             onblur="if (window.enforceDistrictMisIncreaseOnly) { window.enforceDistrictMisIncreaseOnly(this); }"
+                             oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                             min="0" maxlength="10" class="form-control">
                     </div>
                   </div>
 
@@ -1057,8 +1096,11 @@
                   villagesDroneFlyingCompleted: 30,
                   areaDroneFlyingCompleted: 31,
                   villagesMap1Generated: 32,
+                  areaMap1Generated: '32 (a)',
                   villagesDraftMapPublished: 33,
+                  areaDraftMapPublished: '33 (a)',
                   villagesFinalPromulgationDone: 34,
+                  areaFinalPromulgationDone: '34 (a)',
                   villagesSurveyNotStarted: 35,
                   areaSurveyNotStarted: 36,
                   totalRevenueCourts: 37,
@@ -1192,8 +1234,11 @@
                   villagesDroneFlyingCompleted: 'SURVEY',
                   areaDroneFlyingCompleted: 'SURVEY',
                   villagesMap1Generated: 'SURVEY',
+                  areaMap1Generated: 'SURVEY',
                   villagesDraftMapPublished: 'SURVEY',
+                  areaDraftMapPublished: 'SURVEY',
                   villagesFinalPromulgationDone: 'SURVEY',
+                  areaFinalPromulgationDone: 'SURVEY',
                   villagesSurveyNotStarted: 'SURVEY',
                   areaSurveyNotStarted: 'SURVEY',
                   totalRevenueCourts: 'ERCMS',
@@ -1770,6 +1815,9 @@ $(document).ready(function() {
       { group: "mrr", pane: "mrr", component: "Modern Record Room", field: "mrrCompleted", also: ["mrrSanctioned"], max: function () { return intVal("mrrSanctioned"); }, message: "S.No. [27] must be equal to or lesser than S.No. [26]." },
       { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaSanctionedForSurvey", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [29] must be equal to or lesser than S.No. [28]." },
       { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaDroneFlyingCompleted", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [31] must be equal to or lesser than S.No. [28]." },
+      { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaMap1Generated", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [32 (a)] must be equal to or lesser than S.No. [28]." },
+      { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaDraftMapPublished", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [33 (a)] must be equal to or lesser than S.No. [28]." },
+      { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaFinalPromulgationDone", also: ["totalRuralRevenueArea"], decimal: true, max: function () { return decVal("totalRuralRevenueArea"); }, message: "S.No. [34 (a)] must be equal to or lesser than S.No. [28]." },
       { group: "survey", pane: "survey", component: "Survey/Re-Survey", field: "areaSurveyNotStarted", also: ["areaSanctionedForSurvey"], decimal: true, max: function () { return decVal("areaSanctionedForSurvey"); }, message: "S.No. [36] must be equal to or lesser than S.No. [29]." },
       { group: "courts", pane: "e-rcms", component: "e-RCMS", field: "revenueCourtsComputerized", also: ["totalRevenueCourts"], max: function () { return intVal("totalRevenueCourts"); }, message: "S.No. [38] must be equal to or lesser than S.No. [37]." },
       { group: "legacy", pane: "legacy-digitization", component: "Legacy Registered Documents", field: "legacyDigitisedStateFundsPages", also: ["legacyTotalPages"], max: function () { return intVal("legacyTotalPages"); }, message: "S.No. [48] must be equal to or lesser than S.No. [47]." },
@@ -2356,6 +2404,9 @@ function validateTotalMaps() {
    const totalRuralRevenueArea = parseFloat(document.getElementById('totalRuralRevenueArea').value || 0);
    const areaSanctionedForSurvey = parseFloat(document.getElementById('areaSanctionedForSurvey').value || 0);
    const areaDroneFlyingCompleted = parseFloat(document.getElementById('areaDroneFlyingCompleted').value || 0);
+   const areaMap1Generated = parseFloat(document.getElementById('areaMap1Generated').value || 0);
+   const areaDraftMapPublished = parseFloat(document.getElementById('areaDraftMapPublished').value || 0);
+   const areaFinalPromulgationDone = parseFloat(document.getElementById('areaFinalPromulgationDone').value || 0);
    const areaSurveyNotStarted = parseFloat(document.getElementById('areaSurveyNotStarted').value || 0);
 
         if (totalRuralRevenueArea === '' || totalRuralRevenueArea === null) {
@@ -2370,12 +2421,27 @@ function validateTotalMaps() {
         document.getElementById("areaDroneFlyingCompleted").value = 0.0;
         }
 
+        if (areaMap1Generated === '' || areaMap1Generated === null) {
+        document.getElementById("areaMap1Generated").value = 0.0;
+        }
+
+        if (areaDraftMapPublished === '' || areaDraftMapPublished === null) {
+        document.getElementById("areaDraftMapPublished").value = 0.0;
+        }
+
+        if (areaFinalPromulgationDone === '' || areaFinalPromulgationDone === null) {
+        document.getElementById("areaFinalPromulgationDone").value = 0.0;
+        }
+
          if (areaSurveyNotStarted === '' || areaSurveyNotStarted === null) {
         document.getElementById("areaSurveyNotStarted").value = 0.0;
         }
 
          checkMisLimit(document.getElementById("areaSanctionedForSurvey"), totalRuralRevenueArea, "S.No. [29] must be equal to or less than S.No. [28].");
          checkMisLimit(document.getElementById("areaDroneFlyingCompleted"), totalRuralRevenueArea, "S.No. [31] must be equal to or less than S.No. [28].");
+         checkMisLimit(document.getElementById("areaMap1Generated"), totalRuralRevenueArea, "S.No. [32 (a)] must be equal to or less than S.No. [28].");
+         checkMisLimit(document.getElementById("areaDraftMapPublished"), totalRuralRevenueArea, "S.No. [33 (a)] must be equal to or less than S.No. [28].");
+         checkMisLimit(document.getElementById("areaFinalPromulgationDone"), totalRuralRevenueArea, "S.No. [34 (a)] must be equal to or less than S.No. [28].");
          checkMisLimit(document.getElementById("areaSurveyNotStarted"), parseFloat(document.getElementById("areaSanctionedForSurvey").value) || 0, "S.No. [36] must be equal to or less than S.No. [29].");
   }
 
@@ -2522,6 +2588,17 @@ function validateArea(){
     // Attach submit event listener to the form
     $('#districtMisDataForm').submit(function(e) {
         e.preventDefault(); // Prevent the default form submission
+        var surveyAreaIncreaseOnlyIds = ["areaMap1Generated", "areaDraftMapPublished", "areaFinalPromulgationDone"];
+        for (var surveyAreaIndex = 0; surveyAreaIndex < surveyAreaIncreaseOnlyIds.length; surveyAreaIndex++) {
+            var surveyAreaField = document.getElementById(surveyAreaIncreaseOnlyIds[surveyAreaIndex]);
+            if (surveyAreaField && typeof window.enforceDistrictMisIncreaseOnly === "function") {
+                var surveyAreaBefore = surveyAreaField.value;
+                window.enforceDistrictMisIncreaseOnly(surveyAreaField);
+                if (surveyAreaField.value !== surveyAreaBefore) {
+                    return false;
+                }
+            }
+        }
         var q18 = typeof intVal === "function" ? intVal("villagesUpdatedBasedOnMutation") : (parseInt((document.getElementById("villagesUpdatedBasedOnMutation") || {}).value, 10) || 0);
         var q19 = typeof intVal === "function" ? intVal("villagesUpdatedCurrentOwnershipAsOnDate") : (parseInt((document.getElementById("villagesUpdatedCurrentOwnershipAsOnDate") || {}).value, 10) || 0);
         var q3 = typeof intVal === "function" ? intVal("totalVillages") : (parseInt((document.getElementById("totalVillages") || {}).value, 10) || 0);
